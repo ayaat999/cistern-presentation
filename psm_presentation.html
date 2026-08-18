@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="إدارة سلامة العمليات (PSM) في مستودعات الخزن وشبكات خطوط الأنابيب — دليل مرجعي للمعايير العالمية">
+<title>إدارة سلامة العمليات — PSM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   PSM DECK — design tokens
+   Industrial grey + safety orange, dark control-room theme
+   ═══════════════════════════════════════════════════════ */
+:root{
+  --bg:#070A0F;
+  --bg-2:#0B1017;
+  --surface:rgba(255,255,255,.035);
+  --surface-2:rgba(255,255,255,.065);
+  --border:rgba(255,255,255,.09);
+  --border-2:rgba(255,255,255,.17);
+
+  --text:#E9EEF5;
+  --text-2:#A9B4C2;
+  --text-3:#7C8896;
+
+  --accent:#FF7A2F;
+  --accent-2:#FFA361;
+  --accent-soft:rgba(255,122,47,.11);
+  --amber:#FFC53D;
+  --danger:#FF6B6B;
+  --teal:#31D8BC;
+  --blue:#5AA9FF;
+  --violet:#A98BFF;
+
+  --r-sm:8px; --r-md:14px; --r-lg:20px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
+
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --dur:420ms;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans Arabic',system-ui,'Segoe UI',sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::after{ /* vignette + top light */
+  content:'';position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255,122,47,.07), transparent 60%),
+    radial-gradient(100% 100% at 50% 50%, transparent 48%, rgba(0,0,0,.5) 100%);
+}
+
+#scene{position:fixed;inset:0;z-index:0;display:block}
+
+/* readability scrim over the 3D scene — lifted on the cover slide */
+.scrim{
+  position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(7,10,15,.55),rgba(7,10,15,.42) 40%,rgba(7,10,15,.66)),
+    radial-gradient(90% 70% at 50% 45%, rgba(7,10,15,.35), rgba(7,10,15,.72));
+  opacity:.84;transition:opacity 600ms var(--ease);
+}
+body.hero .scrim{opacity:.18}
+
+/* ── Latin/technical text inside Arabic ── */
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.code{font-family:var(--mono);font-size:.88em;letter-spacing:.2px;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ═══════════ chrome: top rail ═══════════ */
+.rail{
+  position:fixed;top:0;right:0;left:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);
+  padding:14px clamp(16px,3vw,34px);
+  background:linear-gradient(180deg,rgba(7,10,15,.92),rgba(7,10,15,0));
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--accent),#C2410C);
+  box-shadow:0 4px 16px rgba(255,122,47,.32);
+}
+.brand-mark svg{width:17px;height:17px;stroke:#0B0704;fill:none;stroke-width:2.1}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25}
+.brand-txt b{font-size:.82rem;font-weight:600;letter-spacing:.2px}
+.brand-txt span{font-size:.62rem;color:var(--text-3);letter-spacing:.6px}
+
+.rail-right{display:flex;align-items:center;gap:var(--s-3);pointer-events:auto}
+.chapter{
+  font-size:.68rem;letter-spacing:.6px;
+  color:var(--accent-2);padding:5px 12px;border:1px solid rgba(255,122,47,.3);
+  border-radius:100px;background:var(--accent-soft);white-space:nowrap;
+}
+.counter{font-family:var(--mono);font-size:.72rem;color:var(--text-3);letter-spacing:1px;direction:ltr}
+
+/* ═══════════ progress ═══════════ */
+.progress{position:fixed;top:0;right:0;left:0;height:2px;z-index:45;background:rgba(255,255,255,.06)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--amber));transition:width var(--dur) var(--ease)}
+
+/* ═══════════ slides ═══════════ */
+.deck{position:fixed;inset:0;z-index:10}
+.slide{
+  position:absolute;inset:0;
+  display:grid;place-items:center;
+  padding:74px clamp(16px,3.4vw,40px) 96px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity 380ms var(--ease),visibility 380ms;
+}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto}
+.slide.active .anim{animation:rise 620ms var(--ease) both;animation-delay:calc(var(--i,0) * 65ms + 90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.wrap{width:min(1220px,100%);max-height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+.wrap::-webkit-scrollbar{width:6px}
+.wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:3px}
+
+/* ── section heading ── */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.68rem;letter-spacing:.8px;color:var(--accent);
+  margin-bottom:10px;
+}
+.eyebrow::before{content:'';width:22px;height:1px;background:var(--accent)}
+h2.title{font-size:clamp(1.35rem,2.9vw,2.1rem);font-weight:600;line-height:1.3;letter-spacing:-.2px}
+h2.title em{font-style:normal;color:var(--accent)}
+.lede{color:var(--text-2);font-size:clamp(.86rem,1.4vw,.98rem);max-width:74ch;margin-top:8px}
+.head{margin-bottom:var(--s-5)}
+
+/* ── panels ── */
+.panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:clamp(16px,2.2vw,24px);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.panel.solid{background:rgba(9,13,19,.72)}
+.panel.accent{border-color:rgba(255,122,47,.34);background:linear-gradient(180deg,rgba(255,122,47,.08),rgba(255,122,47,.02))}
+.panel h3{font-size:.95rem;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h3 .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+.grid{display:grid;gap:var(--s-3)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ── list ── */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:7px}
+ul.list li{position:relative;padding-inline-start:18px;font-size:.85rem;color:var(--text-2);line-height:1.6}
+ul.list li::before{
+  content:'';position:absolute;inset-inline-start:2px;top:.62em;
+  width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.75;
+}
+ul.list li b,ul.list li strong{color:var(--text);font-weight:600}
+ol.steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+ol.steps li{counter-increment:s;position:relative;padding-inline-start:30px;font-size:.85rem;color:var(--text-2)}
+ol.steps li::before{
+  content:counter(s);position:absolute;inset-inline-start:0;top:1px;
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:.66rem;color:var(--accent);
+  background:var(--accent-soft);border:1px solid rgba(255,122,47,.28);
+}
+
+/* ── metric ── */
+.metric{display:flex;flex-direction:column;gap:2px}
+.metric .v{font-family:var(--mono);font-size:clamp(1.5rem,3.4vw,2.3rem);font-weight:600;line-height:1;color:var(--accent);letter-spacing:-1px;direction:ltr;text-align:end}
+.metric .v.teal{color:var(--teal)} .metric .v.red{color:var(--danger)} .metric .v.amber{color:var(--amber)} .metric .v.blue{color:var(--blue)}
+.metric .k{font-size:.7rem;color:var(--text-3);letter-spacing:.4px;margin-top:6px}
+
+/* ── key/value rows ── */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row .k{font-size:.76rem;color:var(--text-3)}
+.row .v{font-size:.82rem;font-weight:600;text-align:end}
+.row .v.a{color:var(--accent)} .row .v.t{color:var(--teal)} .row .v.d{color:var(--danger)}
+
+/* ── tags ── */
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+  font-size:.68rem;padding:4px 11px;border-radius:100px;
+  border:1px solid var(--border);color:var(--text-2);background:rgba(255,255,255,.03);
+}
+.tag.a{color:var(--accent);border-color:rgba(255,122,47,.32);background:var(--accent-soft)}
+.tag.t{color:var(--teal);border-color:rgba(49,216,188,.3);background:rgba(49,216,188,.08)}
+.tag.d{color:var(--danger);border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.08)}
+.tag.b{color:var(--blue);border-color:rgba(90,169,255,.3);background:rgba(90,169,255,.08)}
+
+/* ── table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.tbl th,.tbl td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--border)}
+.tbl thead th{
+  font-size:.7rem;letter-spacing:.4px;color:var(--text-3);
+  font-weight:500;background:rgba(255,255,255,.03);
+}
+.tbl tbody tr:hover{background:rgba(255,255,255,.025)}
+.tbl td b{color:var(--text);font-weight:600}
+.tbl td.a{color:var(--accent)} .tbl td.t{color:var(--teal)} .tbl td.d{color:var(--danger)}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-md);background:rgba(9,13,19,.6)}
+
+/* ── icon card ── */
+.icard{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:16px;transition:border-color 220ms var(--ease),transform 220ms var(--ease),background 220ms var(--ease);
+}
+.icard:hover{border-color:rgba(255,122,47,.34);transform:translateY(-2px);background:rgba(255,122,47,.04)}
+.icard .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid rgba(255,122,47,.24);margin-bottom:10px}
+.icard .ico svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icard h4{font-size:.86rem;font-weight:600;margin-bottom:5px}
+.icard p{font-size:.76rem;color:var(--text-3);line-height:1.55}
+
+/* ── element tile (OSHA 14) ── */
+.etile{
+  position:relative;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:12px 12px 12px 12px;
+  display:flex;flex-direction:column;gap:4px;min-height:82px;
+  transition:all 220ms var(--ease);
+}
+.etile:hover{border-color:rgba(255,122,47,.4);background:rgba(255,122,47,.05)}
+.etile .n{font-family:var(--mono);font-size:.62rem;color:var(--accent);letter-spacing:1px}
+.etile .t{font-size:.78rem;font-weight:600;line-height:1.35}
+.etile .e{font-size:.62rem;color:var(--text-3);font-family:var(--mono);direction:ltr;text-align:start}
+.etile[data-g="2"] .n{color:var(--teal)} .etile[data-g="2"]:hover{border-color:rgba(49,216,188,.4);background:rgba(49,216,188,.05)}
+.etile[data-g="3"] .n{color:var(--blue)} .etile[data-g="3"]:hover{border-color:rgba(90,169,255,.4);background:rgba(90,169,255,.05)}
+.etile[data-g="4"] .n{color:var(--violet)} .etile[data-g="4"]:hover{border-color:rgba(169,139,255,.4);background:rgba(169,139,255,.05)}
+
+/* ── callout ── */
+.callout{
+  border-inline-start:3px solid var(--accent);
+  background:linear-gradient(90deg,rgba(255,122,47,.09),transparent);
+  padding:12px 16px;font-size:.82rem;color:var(--text-2);
+  border-radius:var(--r-sm);border-start-start-radius:0;border-end-start-radius:0;
+}
+.callout b{color:var(--text)}
+.callout.d{border-color:var(--danger);background:linear-gradient(90deg,rgba(255,107,107,.09),transparent)}
+.callout.t{border-color:var(--teal);background:linear-gradient(90deg,rgba(49,216,188,.09),transparent)}
+
+/* ── bottom nav ── */
+.nav{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:50;
+  display:flex;align-items:center;gap:10px;
+  padding:7px 10px;border-radius:100px;
+  background:rgba(10,14,20,.78);border:1px solid var(--border);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+}
+.nbtn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--border);
+  background:rgba(255,255,255,.04);color:var(--text-2);cursor:pointer;
+  display:grid;place-items:center;transition:all 200ms var(--ease);
+}
+.nbtn:hover{background:var(--accent-soft);border-color:rgba(255,122,47,.4);color:var(--accent)}
+.nbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nbtn:disabled{opacity:.32;cursor:not-allowed}
+.nbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ticks{display:flex;gap:4px;align-items:center;max-width:min(46vw,420px);overflow:hidden}
+.tick{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.18);border:none;padding:0;cursor:pointer;transition:all 260ms var(--ease)}
+.tick:hover{background:rgba(255,255,255,.4)}
+.tick.on{width:22px;border-radius:3px;background:var(--accent)}
+.tick:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ── overview overlay ── */
+.ov{
+  position:fixed;inset:0;z-index:70;background:rgba(5,7,11,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:clamp(20px,4vw,48px);overflow-y:auto;
+  opacity:0;visibility:hidden;transition:opacity 260ms var(--ease),visibility 260ms;
+}
+.ov.on{opacity:1;visibility:visible}
+.ov-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ov-head h3{font-size:1rem;font-weight:600}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ov-item{
+  text-align:start;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:12px 14px;cursor:pointer;color:var(--text-2);transition:all 200ms var(--ease);
+  display:flex;flex-direction:column;gap:4px;font-family:inherit;
+}
+.ov-item:hover{border-color:rgba(255,122,47,.4);background:rgba(255,122,47,.05);color:var(--text)}
+.ov-item.on{border-color:var(--accent);background:var(--accent-soft)}
+.ov-item .n{font-family:var(--mono);font-size:.64rem;color:var(--accent)}
+.ov-item .t{font-size:.8rem;font-weight:500;color:var(--text)}
+
+/* ── hint ── */
+.hint{
+  position:fixed;bottom:26px;inset-inline-start:26px;z-index:40;
+  font-size:.64rem;color:var(--text-3);letter-spacing:.4px;
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+}
+.kbd{
+  font-family:var(--mono);font-size:.6rem;padding:2px 6px;border-radius:5px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text-2);
+}
+@media(max-width:860px){.hint{display:none}}
+
+/* ═══════════ cover ═══════════ */
+.cover{text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--s-3)}
+.cover .kicker{
+  font-size:.66rem;letter-spacing:5px;text-transform:uppercase;color:var(--accent);
+  padding:6px 16px;border:1px solid rgba(255,122,47,.3);border-radius:100px;background:var(--accent-soft);
+}
+.cover h1{font-size:clamp(1.9rem,6vw,4.1rem);font-weight:700;line-height:1.15;letter-spacing:-1px;text-shadow:0 4px 34px rgba(4,6,10,.85)}
+.cover h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .sub{font-size:clamp(.85rem,1.7vw,1.05rem);color:var(--text-2);max-width:60ch;text-shadow:0 2px 20px rgba(4,6,10,.9)}
+.cover .rule{width:110px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:6px 0}
+.cover .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;font-size:.74rem;color:var(--text-3)}
+.cover .meta span{display:flex;align-items:center;gap:6px}
+.cover .meta b{color:var(--text-2);font-weight:500}
+
+/* ═══════════ misc visual bits ═══════════ */
+.pyramid{display:flex;flex-direction:column;gap:6px;align-items:center}
+.ptier{
+  border-radius:var(--r-sm);padding:10px 16px;text-align:center;
+  border:1px solid var(--border);background:var(--surface);width:100%;
+}
+.ptier .h{font-family:var(--mono);font-size:.7rem;letter-spacing:1px}
+.ptier .d{font-size:.72rem;color:var(--text-3);margin-top:2px}
+.ptier.t1{background:rgba(255,107,107,.11);border-color:rgba(255,107,107,.34);width:56%}
+.ptier.t2{background:rgba(255,163,97,.11);border-color:rgba(255,163,97,.34);width:70%}
+.ptier.t3{background:rgba(255,197,61,.10);border-color:rgba(255,197,61,.3);width:85%}
+.ptier.t4{background:rgba(49,216,188,.10);border-color:rgba(49,216,188,.3);width:100%}
+.ptier.t1 .h{color:var(--danger)} .ptier.t2 .h{color:var(--accent-2)}
+.ptier.t3 .h{color:var(--amber)} .ptier.t4 .h{color:var(--teal)}
+
+.matrix{display:grid;grid-template-columns:auto repeat(5,1fr);gap:3px;font-size:.62rem}
+.matrix .cell{aspect-ratio:1.9;border-radius:5px;display:grid;place-items:center;font-family:var(--mono);color:#0A0A0A;font-weight:600}
+.matrix .lab{display:grid;place-items:center;color:var(--text-3);font-family:var(--mono);font-size:.58rem;padding:0 4px}
+.m-lo{background:rgba(49,216,188,.75)} .m-md{background:rgba(255,197,61,.8)}
+.m-hi{background:rgba(255,140,66,.85)} .m-cr{background:rgba(255,90,90,.88)}
+
+.flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.fstep{
+  flex:1 1 130px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:10px 12px;position:relative;
+}
+.fstep .n{font-size:.66rem;color:var(--accent);letter-spacing:.3px}
+.fstep .t{font-size:.76rem;font-weight:600;margin-top:2px}
+.fstep .d{font-size:.68rem;color:var(--text-3);margin-top:2px;line-height:1.45}
+
+.why{display:flex;flex-direction:column;gap:5px}
+.wrow{display:flex;align-items:flex-start;gap:10px;font-size:.79rem;color:var(--text-2);padding:7px 10px;background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border)}
+.wrow .q{font-family:var(--mono);font-size:.62rem;color:var(--accent);padding-top:3px;flex-shrink:0}
+.wrow.root{border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.07)}
+.wrow.root .q{color:var(--danger)}
+
+.pdca{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:620px){.pdca{grid-template-columns:repeat(2,1fr)}}
+.pcell{border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;background:var(--surface);text-align:center}
+.pcell .l{font-family:var(--mono);font-size:1rem;font-weight:600;color:var(--accent)}
+.pcell .t{font-size:.74rem;color:var(--text-2);margin-top:3px}
+
+/* density modifier for the two content-heaviest slides */
+.dense .panel{padding:13px 15px}
+.dense .panel h3{font-size:.84rem;margin-bottom:7px}
+.dense ul.list{gap:5px}
+.dense ul.list li{font-size:.76rem;line-height:1.5}
+.dense .grid{gap:10px}
+.dense .head{margin-bottom:16px}
+.dense .row{padding:7px 0}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+@media(max-width:620px){
+  body{font-size:15px}
+  .slide{padding:70px 14px 92px}
+  .rail .chapter{display:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+
+<!-- ═══ icon sprite ═══ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <g id="i-shield"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+  <g id="i-flame"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g>
+  <g id="i-gauge"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></g>
+  <g id="i-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+  <g id="i-doc"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/><path d="M9 13h6"/><path d="M9 17h4"/></g>
+  <g id="i-alert"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g>
+  <g id="i-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.1a4 4 0 0 1 0 7.75"/></g>
+  <g id="i-refresh"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g>
+  <g id="i-search"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g>
+  <g id="i-book"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></g>
+  <g id="i-zap"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></g>
+  <g id="i-drop"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></g>
+  <g id="i-chart"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></g>
+  <g id="i-lock"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
+  <g id="i-route"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></g>
+  <g id="i-tank"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14a7 3 0 0 0 14 0V5"/><path d="M5 12a7 3 0 0 0 14 0"/></g>
+  <g id="i-target"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+  <g id="i-layers"><path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z"/><path d="m6 10-3.4 1.6a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8L18 10"/></g>
+  <g id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></g>
+  <g id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></g>
+  <g id="i-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+  <g id="i-prev"><path d="m15 18-6-6 6-6"/></g>
+  <g id="i-next"><path d="m9 18 6-6-6-6"/></g>
+ </defs>
+</svg>
+
+<div class="progress"><i id="bar"></i></div>
+
+<header class="rail">
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg></div>
+    <div class="brand-txt">
+      <b>إدارة سلامة العمليات</b>
+      <span>شعبة مستودع نفط ديالى</span>
+    </div>
+  </div>
+  <div class="rail-right">
+    <div class="chapter" id="chapter">الغلاف</div>
+    <div class="counter" id="counter">01 / 24</div>
+  </div>
+</header>
+
+<main class="deck" id="deck">
+
+<!-- ══════════ 01 — COVER ══════════ -->
+<section class="slide active" data-chapter="الغلاف" data-title="الغلاف">
+  <div class="wrap">
+    <div class="cover">
+      <div class="kicker anim" style="--i:0">Process Safety Management</div>
+      <h1 class="anim" style="--i:1">إدارة سلامة <em>العمليات</em><br>في مستودعات الخزن وشبكات خطوط الأنابيب</h1>
+      <div class="rule anim" style="--i:2"></div>
+      <p class="sub anim" style="--i:3">دليل مرجعي شامل للمعايير العالمية — <span class="ltr">OSHA · API · ASME · NFPA · IEC</span> — مع توصيات عملية للتطبيق في البيئة العراقية</p>
+      <div class="meta anim" style="--i:4">
+        <span><b>إعداد:</b> م. آيات عباس فاضل</span>
+        <span><b>رقم التسجيل:</b> <span class="num">13333</span></span>
+        <span><b>التاريخ:</b> كانون الأول <span class="num">2025</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 02 — CONTENTS ══════════ -->
+<section class="slide" data-chapter="الفهرس" data-title="جدول المحتويات">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">جدول المحتويات</div>
+      <h2 class="title">محاور <em>التقرير</em></h2>
+      <p class="lede">أحد عشر محوراً تغطي الإطار المفاهيمي لإدارة سلامة العمليات، والمعايير العالمية الحاكمة لها، وتطبيقاتها على الخزانات وخطوط الأنابيب.</p>
+    </div>
+    <div class="grid g3">
+      <div class="icard anim" style="--i:1"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg></div><h4>المقدمة ونطاق التقرير</h4><p>أهمية <span class="ltr">PSM</span>، الحوادث التاريخية التي شكّلت المعايير، وأهداف التقرير.</p></div>
+      <div class="icard anim" style="--i:2"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-layers"/></svg></div><h4>الإطار المفاهيمي</h4><p>تعريف <span class="ltr">PSM</span>، الفرق عن سلامة الأفراد، والمفاهيم الأساسية والمبادئ.</p></div>
+      <div class="icard anim" style="--i:3"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></div><h4>معيار <span class="ltr">OSHA 1910.119</span></h4><p>العناصر الأربعة عشر الإلزامية بالتفصيل مع أمثلة تطبيقية.</p></div>
+      <div class="icard anim" style="--i:4"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-route"/></svg></div><h4>معيار <span class="ltr">API RP 1173</span></h4><p>نظام إدارة سلامة خطوط الأنابيب وعناصره التسعة ودورة <span class="ltr">PDCA</span>.</p></div>
+      <div class="icard anim" style="--i:5"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-tank"/></svg></div><h4>معايير <span class="ltr">API</span> للخزانات</h4><p><span class="ltr">API 650</span> للتصميم، <span class="ltr">653</span> للفحص، <span class="ltr">580/581</span> للفحص القائم على المخاطر، <span class="ltr">754</span> للمؤشرات.</p></div>
+      <div class="icard anim" style="--i:6"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-wrench"/></svg></div><h4>معايير <span class="ltr">ASME · NFPA · IEC</span></h4><p>تصميم الأنابيب وأوعية الضغط، الحماية من الحرائق، والسلامة الوظيفية.</p></div>
+      <div class="icard anim" style="--i:7"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></div><h4>منهجيات تحليل المخاطر</h4><p>مقارنة عملية بين <span class="ltr">HAZOP · What-If · FMEA · LOPA · FTA</span>.</p></div>
+      <div class="icard anim" style="--i:8"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg></div><h4>سلامة خطوط الأنابيب والمستودعات</h4><p>المخاطر الرئيسية، أنظمة الفحص والمراقبة، وسيناريو حريق خزان.</p></div>
+      <div class="icard anim" style="--i:9"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg></div><h4>التوصيات والمراجع</h4><p>تحديات التطبيق في العراق وحلولها المقترحة، وقائمة المراجع المعتمدة.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 03 — WHY PSM ══════════ -->
+<section class="slide" data-chapter="المقدمة" data-title="لماذا إدارة سلامة العمليات؟">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">المقدمة</div>
+      <h2 class="title">حوادث كارثية <em>صنعت</em> المعايير</h2>
+      <p class="lede">صناعة النفط والغاز من أخطر الصناعات عالمياً بسبب التعامل مع مواد هيدروكربونية قابلة للاشتعال والانفجار تحت ضغوط عالية ودرجات حرارة قصوى. إدارة سلامة العمليات نظام إداري متكامل لمنع أو تخفيف الحوادث الكارثية.</p>
+    </div>
+    <div class="grid g3" style="margin-bottom:14px">
+      <div class="panel anim" style="--i:1">
+        <div class="metric"><div class="v red">3,800<span style="font-size:.5em">+</span></div><div class="k">قتيل — و <span class="num">500,000</span> إصابة</div></div>
+        <h3 style="margin-top:14px"><span class="dot" style="background:var(--danger)"></span>كارثة بوبال <span class="num">1984</span></h3>
+        <p style="font-size:.78rem;color:var(--text-3)">تسرّب <span class="num">40</span> طناً من غاز سام من مصنع كيميائي — أسوأ كارثة صناعية في التاريخ.</p>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <div class="metric"><div class="v amber">15</div><div class="k">قتيل — و <span class="num">170</span>+ جريح، <span class="num">2</span> مليار دولار خسائر</div></div>
+        <h3 style="margin-top:14px"><span class="dot" style="background:var(--amber)"></span>انفجار مصفاة <span class="ltr">BP</span> تكساس سيتي <span class="num">2005</span></h3>
+        <p style="font-size:.78rem;color:var(--text-3)">فشل في إجراءات بدء التشغيل وأنظمة الإنذار — الحادث الذي أعاد تعريف ثقافة السلامة.</p>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <div class="metric"><div class="v blue">4.9<span style="font-size:.42em"> مليون</span></div><div class="k">برميل نفط مُتسرّب — و <span class="num">11</span> قتيلاً</div></div>
+        <h3 style="margin-top:14px"><span class="dot" style="background:var(--blue)"></span><span class="ltr">Deepwater Horizon</span></h3>
+        <p style="font-size:.78rem;color:var(--text-3)">انفجار منصة حفر بحرية وأكبر تسرّب نفطي بحري في التاريخ الأمريكي.</p>
+      </div>
+    </div>
+    <div class="callout anim" style="--i:4"><b>الخلاصة:</b> كل معيار من معايير <span class="ltr">PSM</span> اليوم هو نتيجة مباشرة لحادث دُفع ثمنه أرواحاً. المعيار ليس ورقة إجرائية — بل درس مكتوب بالدم.</div>
+  </div>
+</section>
+
+<!-- ══════════ 04 — SCOPE ══════════ -->
+<section class="slide" data-chapter="المقدمة" data-title="نطاق التقرير وأهدافه">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">نطاق وأهداف</div>
+      <h2 class="title">مجالان حيويان تحت <em>المجهر</em></h2>
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      <div class="panel accent anim" style="--i:1">
+        <h3><span class="dot"></span>خطوط الأنابيب</h3>
+        <p style="font-size:.83rem;color:var(--text-2)">شبكات نقل النفط والغاز التي قد تمتد لآلاف الكيلومترات عبر بيئات وتجمّعات سكانية متباينة.</p>
+        <div class="tags" style="margin-top:12px">
+          <span class="tag a">التآكل</span><span class="tag a">الأضرار الميكانيكية</span><span class="tag a">التعديات</span><span class="tag">الفحص الداخلي <span class="ltr">ILI</span></span>
+        </div>
+      </div>
+      <div class="panel accent anim" style="--i:2">
+        <h3><span class="dot"></span>مستودعات الخزن</h3>
+        <p style="font-size:.83rem;color:var(--text-2)">خزانات تخزين السوائل والغازات بسعات تصل إلى ملايين البراميل ضمن مجمّعات خزنية مترابطة.</p>
+        <div class="tags" style="margin-top:12px">
+          <span class="tag a">حرائق الخزانات</span><span class="tag a">التآكل الداخلي</span><span class="tag a">الكهرباء الساكنة</span><span class="tag">الفحص الدوري <span class="ltr">API 653</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="panel anim" style="--i:3">
+      <h3><span class="dot"></span>الأهداف الرئيسية</h3>
+      <div class="grid g4" style="margin-top:6px">
+        <div><div class="metric"><div class="v">01</div><div class="k">شرح المعايير العالمية <span class="ltr">(OSHA, API, ASME, NFPA, IEC)</span> بشكل مبسّط وشامل</div></div></div>
+        <div><div class="metric"><div class="v">02</div><div class="k">توضيح العناصر الأساسية لنظام <span class="ltr">PSM</span> مع أمثلة عملية</div></div></div>
+        <div><div class="metric"><div class="v">03</div><div class="k">تحديد المخاطر الخاصة بكل مجال وكيفية إدارتها</div></div></div>
+        <div><div class="metric"><div class="v">04</div><div class="k">تقديم توصيات عملية للتطبيق في البيئة العراقية</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 05 — PSM vs OSH ══════════ -->
+<section class="slide" data-chapter="الإطار المفاهيمي" data-title="سلامة العمليات مقابل سلامة الأفراد">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">الإطار المفاهيمي</div>
+      <h2 class="title">فرقٌ جوهري بين <em>سلامة العمليات</em> وسلامة الأفراد</h2>
+      <p class="lede">إدارة سلامة العمليات نهج منظّم لإدارة مخاطر العمليات التي تتعامل مع مواد خطرة، بهدف منع الحوادث الكارثية واسعة النطاق — لا الحوادث الفردية اليومية.</p>
+    </div>
+    <div class="tbl-scroll anim" style="--i:1;margin-bottom:14px">
+      <table class="tbl">
+        <thead><tr><th>المعيار</th><th><span class="ltr">PSM</span> — سلامة العمليات</th><th><span class="ltr">OSH</span> — سلامة الأفراد</th></tr></thead>
+        <tbody>
+          <tr><td><b>التركيز</b></td><td class="a">فشل الأنظمة والحواجز</td><td>السلوك الفردي</td></tr>
+          <tr><td><b>النطاق</b></td><td class="a">المنشأة + المجتمع المحيط</td><td>العاملون فقط</td></tr>
+          <tr><td><b>التكرار</b></td><td class="a">نادر — سنوات / عقود</td><td>متكرر — يومي / أسبوعي</td></tr>
+          <tr><td><b>العواقب</b></td><td class="d">كارثية — وفيات جماعية</td><td>محدودة — إصابة فردية</td></tr>
+          <tr><td><b>مثال</b></td><td class="a">انفجار خزان</td><td>سقوط من ارتفاع</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid g3">
+      <div class="panel anim" style="--i:2"><h3><span class="dot" style="background:var(--danger)"></span><span class="ltr">LOPC</span></h3><p style="font-size:.78rem;color:var(--text-3)"><span class="ltr">Loss of Primary Containment</span> — فقدان احتواء المواد الخطرة، أي حدوث تسرّب من الحاجز الأول.</p></div>
+      <div class="panel anim" style="--i:3"><h3><span class="dot" style="background:var(--teal)"></span><span class="ltr">IPL</span></h3><p style="font-size:.78rem;color:var(--text-3)"><span class="ltr">Independent Protection Layer</span> — طبقة حماية مستقلة ذاتية العمل: صمام أمان، إنذار، نظام إيقاف.</p></div>
+      <div class="panel anim" style="--i:4"><h3><span class="dot" style="background:var(--blue)"></span><span class="ltr">SIL</span></h3><p style="font-size:.78rem;color:var(--text-3)"><span class="ltr">Safety Integrity Level</span> — مقياس دقة وموثوقية نظام السلامة على أربعة مستويات <span class="ltr">(SIL 1–4)</span>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 06 — PRINCIPLES ══════════ -->
+<section class="slide" data-chapter="الإطار المفاهيمي" data-title="المبادئ الأساسية للـ PSM">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">المبادئ</div>
+      <h2 class="title">سبعة مبادئ يقوم عليها <em>النظام</em></h2>
+      <p class="lede">غياب أي مبدأ منها يُضعف المنظومة بأكملها مهما بلغت جودة بقية العناصر.</p>
+    </div>
+    <div class="grid g3">
+      <div class="icard anim" style="--i:1"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg></div><h4>القيادة الملتزمة</h4><p>التزام فعلي من الإدارة العليا بالسلامة — موارد مخصّصة + مساءلة واضحة، لا شعارات.</p></div>
+      <div class="icard anim" style="--i:2"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></div><h4>النهج المنهجي</h4><p>استخدام طرق علمية مثبتة لتحليل المخاطر: <span class="ltr">HAZOP</span>، <span class="ltr">LOPA</span>، <span class="ltr">FMEA</span>.</p></div>
+      <div class="icard anim" style="--i:3"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg></div><h4>التحسين المستمر</h4><p>دورة <span class="ltr">PDCA</span>: خطّط — نفّذ — تحقّق — حسّن، بشكل دوري لا ينقطع.</p></div>
+      <div class="icard anim" style="--i:4"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-users"/></svg></div><h4>مشاركة الجميع</h4><p>من الإدارة العليا حتى العمال الميدانيين — السلامة مسؤولية مشتركة لا حكر على قسم.</p></div>
+      <div class="icard anim" style="--i:5"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg></div><h4>الشفافية والمساءلة</h4><p>إبلاغ صادق عن المشاكل والحوادث الوشيكة + محاسبة واضحة دون انتقام من المُبلّغين.</p></div>
+      <div class="icard anim" style="--i:6"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg></div><h4>الكفاءة والتدريب</h4><p>تدريب مستمر لجميع المستويات، موثّق ومُقيَّم باختبارات، لا تدريب شكلي.</p></div>
+      <div class="icard anim" style="--i:7"><div class="ico"><svg viewBox="0 0 24 24"><use href="#i-chart"/></svg></div><h4>إدارة المخاطر</h4><p>تقييم كمّي للمخاطر وفق المعادلة: <span class="code">Risk = Likelihood × Consequence</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 07 — OSHA MAP ══════════ -->
+<section class="slide" data-chapter="OSHA 1910.119" data-title="خريطة العناصر الأربعة عشر">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">معيار <span class="ltr">OSHA 1910.119</span></div>
+      <h2 class="title">أربعة عشر عنصراً <em>إلزامياً</em></h2>
+      <p class="lede">صدر عام <span class="num">1992</span> ويُعد الأساس العالمي لإدارة سلامة العمليات. العناصر مترابطة: كل عنصر يغذّي غيره، وإهمال واحد يفتح ثغرة في المنظومة.</p>
+    </div>
+    <div class="grid g4" style="gap:8px">
+      <div class="etile anim" data-g="1" style="--i:1"><div class="n">01</div><div class="t">معلومات سلامة العمليات</div><div class="e">PSI</div></div>
+      <div class="etile anim" data-g="1" style="--i:1"><div class="n">02</div><div class="t">تحليل مخاطر العمليات</div><div class="e">PHA</div></div>
+      <div class="etile anim" data-g="1" style="--i:2"><div class="n">03</div><div class="t">إجراءات التشغيل</div><div class="e">Operating Procedures</div></div>
+      <div class="etile anim" data-g="1" style="--i:2"><div class="n">04</div><div class="t">التدريب</div><div class="e">Training</div></div>
+      <div class="etile anim" data-g="2" style="--i:3"><div class="n">05</div><div class="t">سلامة المقاولين</div><div class="e">Contractors</div></div>
+      <div class="etile anim" data-g="2" style="--i:3"><div class="n">06</div><div class="t">مراجعة ما قبل بدء التشغيل</div><div class="e">PSSR</div></div>
+      <div class="etile anim" data-g="2" style="--i:4"><div class="n">07</div><div class="t">السلامة الميكانيكية</div><div class="e">Mechanical Integrity</div></div>
+      <div class="etile anim" data-g="2" style="--i:4"><div class="n">08</div><div class="t">تصاريح الأعمال الخطرة</div><div class="e">Hot Work Permits</div></div>
+      <div class="etile anim" data-g="3" style="--i:5"><div class="n">09</div><div class="t">إدارة التغيير</div><div class="e">MOC</div></div>
+      <div class="etile anim" data-g="3" style="--i:5"><div class="n">10</div><div class="t">التحقيق في الحوادث</div><div class="e">Incident Investigation</div></div>
+      <div class="etile anim" data-g="3" style="--i:6"><div class="n">11</div><div class="t">تخطيط الطوارئ</div><div class="e">Emergency Planning</div></div>
+      <div class="etile anim" data-g="3" style="--i:6"><div class="n">12</div><div class="t">تدقيقات المطابقة</div><div class="e">Compliance Audits</div></div>
+      <div class="etile anim" data-g="4" style="--i:7"><div class="n">13</div><div class="t">السرية التجارية</div><div class="e">Trade Secrets</div></div>
+      <div class="etile anim" data-g="4" style="--i:7"><div class="n">14</div><div class="t">مشاركة الموظفين</div><div class="e">Employee Participation</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 08 — PSI + PHA ══════════ -->
+<section class="slide" data-chapter="OSHA 1910.119" data-title="العنصران 1 و 2 — المعلومات وتحليل المخاطر">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">العنصران <span class="num">1</span> و <span class="num">2</span></div>
+      <h2 class="title">المعلومات أولاً، ثم <em>تحليل المخاطر</em></h2>
+    </div>
+    <div class="grid g2">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>العنصر 1: معلومات سلامة العمليات <span class="ltr">PSI</span></h3>
+        <p style="font-size:.8rem;color:var(--text-3);margin-bottom:10px">توثيق شامل لكل المعلومات المتعلقة بالمواد الخطرة والعمليات والمعدات.</p>
+        <ul class="list">
+          <li><b>معلومات المواد:</b> خصائص فيزيائية/كيميائية، سمّية، تفاعلية، حدود التعرض <span class="ltr">(TLV, PEL, IDLH)</span></li>
+          <li><b>حدود الأمان:</b> <span class="ltr">MAWP</span>، درجة الحرارة القصوى، معدلات التدفق</li>
+          <li><b>معلومات المعدات:</b> مواد البناء، شهادات التصنيع، نتائج الاختبارات</li>
+          <li><b>المخططات:</b> <span class="ltr">PFDs</span> مخططات تدفق عامة، و<span class="ltr">P&amp;IDs</span> رسومات تفصيلية لكل أنبوب وصمام وجهاز</li>
+        </ul>
+        <div class="callout anim" style="margin-top:12px"><b>مثال — خزان بنزين:</b> يجب توثيق نقطة الوميض <span class="num">(−11°C)</span>، حدود الانفجار <span class="num">(1.2%–7.8%)</span>، مادة الخزان <span class="ltr">(Carbon Steel)</span>، سُمك الجدار، ضغط التصميم، ونتائج اختبار الضغط الهيدروستاتيكي.</div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--teal)"></span>العنصر 2: تحليل مخاطر العمليات <span class="ltr">PHA</span></h3>
+        <p style="font-size:.8rem;color:var(--text-3);margin-bottom:10px">تحديد وتقييم منظّم للمخاطر باستخدام منهجيات علمية.</p>
+        <div class="rows" style="margin-bottom:10px">
+          <div class="row"><span class="k">إجراء <span class="ltr">PHA</span> لجميع العمليات</span><span class="v a">أولي خلال <span class="num">5</span> سنوات</span></div>
+          <div class="row"><span class="k">إعادة التقييم <span class="ltr">Revalidation</span></span><span class="v a">كل <span class="num">5</span> سنوات</span></div>
+          <div class="row"><span class="k">تشكيلة الفريق</span><span class="v">مهندسون + مشغلون + خبراء سلامة</span></div>
+        </div>
+        <div class="tags" style="margin-bottom:12px">
+          <span class="tag t">HAZOP</span><span class="tag t">What-If</span><span class="tag t">FMEA</span><span class="tag t">LOPA</span><span class="tag t">FTA</span>
+        </div>
+        <div class="panel solid" style="padding:12px">
+          <div style="font-size:.66rem;letter-spacing:.5px;color:var(--teal);margin-bottom:8px">مثال مبسّط — <span class="ltr">HAZOP</span></div>
+          <div class="rows">
+            <div class="row"><span class="k"><span class="ltr">Node</span></span><span class="v">خط تغذية مفاعل</span></div>
+            <div class="row"><span class="k"><span class="ltr">Parameter / Deviation</span></span><span class="v"><span class="ltr">Flow / No Flow</span></span></div>
+            <div class="row"><span class="k"><span class="ltr">Causes</span></span><span class="v">انسداد، فشل مضخة</span></div>
+            <div class="row"><span class="k"><span class="ltr">Consequences</span></span><span class="v d">ارتفاع حرارة المفاعل</span></div>
+            <div class="row"><span class="k"><span class="ltr">Safeguards</span></span><span class="v">إنذار تدفق منخفض + صمام إيقاف أوتوماتيكي</span></div>
+            <div class="row"><span class="k"><span class="ltr">Recommendation</span></span><span class="v t">تركيب مضخة احتياطية</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 09 — ELEMENTS 3–5 ══════════ -->
+<section class="slide" data-chapter="OSHA 1910.119" data-title="العناصر 3–5 — التشغيل والتدريب والمقاولون">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">العناصر <span class="num">3</span> — <span class="num">5</span></div>
+      <h2 class="title">من الإجراء المكتوب إلى <em>الكفاءة الميدانية</em></h2>
+    </div>
+    <div class="grid g3">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>العنصر 3: إجراءات التشغيل</h3>
+        <ul class="list">
+          <li>بدء التشغيل <span class="ltr">(Startup)</span></li>
+          <li>التشغيل الطبيعي <span class="ltr">(Normal Operations)</span></li>
+          <li>الإيقاف — العادي والطارئ <span class="ltr">(Shutdown)</span></li>
+          <li>التشغيل غير العادي <span class="ltr">(Upset Conditions)</span></li>
+          <li>حدود التشغيل الآمنة</li>
+        </ul>
+        <div style="margin-top:12px;font-size:.7rem;letter-spacing:.5px;color:var(--accent)">معايير الجودة</div>
+        <ul class="list" style="margin-top:6px">
+          <li>واضحة ومفصّلة خطوة بخطوة</li>
+          <li>مُحدّثة سنوياً أو عند أي تغيير</li>
+          <li>متاحة للمشغلين في مواقع العمل</li>
+          <li>مكتوبة بلغة المشغلين</li>
+        </ul>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span>العنصر 4: التدريب</h3>
+        <div class="rows">
+          <div class="row"><span class="k">تدريب أولي شامل</span><span class="v a">قبل بدء العمل</span></div>
+          <div class="row"><span class="k">تدريب تنشيطي</span><span class="v a">كل <span class="num">3</span> سنوات</span></div>
+          <div class="row"><span class="k">تدريب عند أي تغيير</span><span class="v"><span class="ltr">MOC</span></span></div>
+          <div class="row"><span class="k">التوثيق</span><span class="v">اسم، تاريخ، مواضيع، نتائج</span></div>
+        </div>
+        <div class="panel solid" style="margin-top:12px;padding:12px">
+          <div style="font-size:.66rem;letter-spacing:.5px;color:var(--accent);margin-bottom:8px">مثال — برنامج تدريب</div>
+          <div class="rows">
+            <div class="row"><span class="k">نظري</span><span class="v"><span class="num">40</span> ساعة — كيمياء، فيزياء العمليات، سلامة</span></div>
+            <div class="row"><span class="k">عملي</span><span class="v"><span class="num">80</span> ساعة — محاكاة وتدريب ميداني مُشرف عليه</span></div>
+            <div class="row"><span class="k">اختبار نهائي</span><span class="v t">درجة النجاح ≥ <span class="num">80%</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot"></span>العنصر 5: سلامة المقاولين</h3>
+        <ul class="list">
+          <li>تقييم أداء السلامة <b>قبل</b> التعاقد</li>
+          <li>تدريب المقاولين على مخاطر الموقع</li>
+          <li>ضمان اتباعهم لنفس معايير السلامة</li>
+          <li>تقييم دوري لأداء المقاولين</li>
+        </ul>
+        <div style="margin-top:12px;font-size:.7rem;letter-spacing:.5px;color:var(--accent)">معلومات يجب توفيرها لهم</div>
+        <div class="tags" style="margin-top:8px">
+          <span class="tag a">مخاطر العملية</span><span class="tag a">خطة الاستجابة للطوارئ</span><span class="tag a">نظام تصاريح العمل</span><span class="tag a">متطلبات <span class="ltr">PPE</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 10 — ELEMENTS 6–8 ══════════ -->
+<section class="slide" data-chapter="OSHA 1910.119" data-title="العناصر 6–8 — الجاهزية والسلامة الميكانيكية">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">العناصر <span class="num">6</span> — <span class="num">8</span></div>
+      <h2 class="title">لا تشغيل قبل <em>اكتمال التحقق</em></h2>
+    </div>
+    <div class="grid g3">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>العنصر 6: مراجعة ما قبل التشغيل <span class="ltr">PSSR</span></h3>
+        <ul class="list">
+          <li>اكتمال البناء حسب التصميم</li>
+          <li>فحص واختبار جميع المعدات</li>
+          <li>مراجعة وتحديث <span class="ltr">PSI</span></li>
+          <li>تدريب جميع الموظفين</li>
+          <li>تنفيذ توصيات <span class="ltr">PHA</span></li>
+          <li>وجود إجراءات التشغيل</li>
+          <li>جاهزية أنظمة السلامة</li>
+        </ul>
+        <div class="callout d" style="margin-top:12px"><b>قاعدة قاطعة:</b> لا يجوز بدء التشغيل قبل استكمال جميع البنود.</div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span>العنصر 7: السلامة الميكانيكية <span class="ltr">MI</span></h3>
+        <p style="font-size:.79rem;color:var(--text-3);margin-bottom:10px">ضمان سلامة المعدات عبر الفحص والاختبار والصيانة المنتظمة.</p>
+        <div class="tags" style="margin-bottom:12px">
+          <span class="tag">أوعية الضغط والخزانات</span><span class="tag">أنظمة الأنابيب</span><span class="tag">صمامات الأمان <span class="ltr">PSV</span></span><span class="tag">أنظمة الإيقاف الطارئ <span class="ltr">ESD</span></span><span class="tag">الضواغط والمضخات</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span class="k">صمامات الأمان</span><span class="v a">فحص كل <span class="num">1–5</span> سنوات</span></div>
+          <div class="row"><span class="k">الخزانات — خارجي</span><span class="v a">كل <span class="num">5</span> سنوات</span></div>
+          <div class="row"><span class="k">الخزانات — داخلي</span><span class="v">حسب معدل التآكل</span></div>
+          <div class="row"><span class="k">معايير القبول</span><span class="v"><span class="ltr">ASME · API</span></span></div>
+        </div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot" style="background:var(--danger)"></span>العنصر 8: تصاريح الأعمال الخطرة</h3>
+        <p style="font-size:.79rem;color:var(--text-3);margin-bottom:10px">نظام تصاريح مكتوب لأي عمل يُنتج شرراً أو لهباً: لحام، قطع بالأكسجين، طحن.</p>
+        <ol class="steps">
+          <li>فحص المنطقة <span class="ltr">(Gas Testing)</span> والتأكد من خلوها من الغازات القابلة للاشتعال</li>
+          <li>إزالة أو عزل المواد القابلة للاشتعال</li>
+          <li>توفير معدات إطفاء في الموقع</li>
+          <li>تعيين حارس حريق <span class="ltr">(Fire Watch)</span></li>
+          <li>مراقبة مستمرة أثناء العمل وبعده <span class="num">(30–60</span> دقيقة<span class="num">)</span></li>
+        </ol>
+        <div class="callout" style="margin-top:12px">طلب تصريح ← فحص الموقع ← موافقة المشرف ← تنفيذ العمل تحت المراقبة</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 11 — ELEMENTS 9–11 ══════════ -->
+<section class="slide" data-chapter="OSHA 1910.119" data-title="العناصر 9–11 — التغيير والحوادث والطوارئ">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">العناصر <span class="num">9</span> — <span class="num">11</span></div>
+      <h2 class="title">إدارة التغيير، والتعلّم من <em>الحادث</em></h2>
+    </div>
+    <div class="grid g3">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>العنصر 9: إدارة التغيير <span class="ltr">MOC</span></h3>
+        <ol class="steps">
+          <li><b>طلب التغيير:</b> وصف التغيير والمبرر</li>
+          <li><b>التحليل الفني:</b> تقييم الأثر على <span class="ltr">PSI</span></li>
+          <li><b>تقييم السلامة:</b> <span class="ltr">PHA</span> مصغّر للمخاطر الجديدة</li>
+          <li><b>الموافقات:</b> من الإدارة والأقسام المعنية</li>
+          <li><b>التحديثات:</b> <span class="ltr">P&amp;IDs</span>، الإجراءات، التدريب</li>
+          <li><b>التنفيذ:</b> تطبيق التغيير</li>
+          <li><b>المراجعة:</b> <span class="ltr">PSSR</span> قبل بدء التشغيل</li>
+        </ol>
+        <div class="callout t" style="margin-top:12px"><b>مستثنى:</b> <span class="ltr">Replacement in Kind</span> — استبدال بمطابق تماماً في المواصفات لا يحتاج <span class="ltr">MOC</span>.</div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--danger)"></span>العنصر 10: التحقيق في الحوادث</h3>
+        <div class="rows" style="margin-bottom:12px">
+          <div class="row"><span class="k">نطاق التحقيق</span><span class="v">كل حادث أدى أو كان يمكن أن يؤدي إلى <span class="ltr">LOPC</span></span></div>
+          <div class="row"><span class="k">بدء التحقيق</span><span class="v d">خلال <span class="num">48</span> ساعة</span></div>
+          <div class="row"><span class="k">التقرير</span><span class="v a">خلال نهاية الأسبوع</span></div>
+        </div>
+        <div style="font-size:.66rem;letter-spacing:.5px;color:var(--danger);margin-bottom:6px">تحليل السبب الجذري — <span class="ltr">5 Whys</span></div>
+        <div class="why">
+          <div class="wrow"><span class="q">1</span><span>لماذا انفجر الخزان؟ ← لأن الضغط تجاوز الحد</span></div>
+          <div class="wrow"><span class="q">2</span><span>لماذا تجاوز الضغط؟ ← لأن صمام الأمان فشل</span></div>
+          <div class="wrow"><span class="q">3</span><span>لماذا فشل الصمام؟ ← لأنه كان مسدوداً</span></div>
+          <div class="wrow"><span class="q">4</span><span>لماذا كان مسدوداً؟ ← لأن الصيانة لم تُجرَ</span></div>
+          <div class="wrow root"><span class="q">5</span><span>لماذا لم تُجرَ الصيانة؟ ← لأن الجدول لم يُحدَّث <b>(السبب الجذري)</b></span></div>
+        </div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot" style="background:var(--amber)"></span>العنصر 11: تخطيط الطوارئ</h3>
+        <ul class="list">
+          <li>سيناريوهات الطوارئ المحتملة: حريق، انفجار، تسرّب</li>
+          <li>إجراءات الإخلاء ونقطة التجمع <span class="ltr">(Assembly Point)</span></li>
+          <li>أدوار ومسؤوليات كل شخص</li>
+          <li>معدات الطوارئ ومواقعها وأرقام الاتصال</li>
+        </ul>
+        <div class="rows" style="margin-top:12px">
+          <div class="row"><span class="k">التدريبات <span class="ltr">(Drills)</span></span><span class="v a">مرة سنوياً على الأقل</span></div>
+          <div class="row"><span class="k"><span class="ltr">Desktop Exercise</span></span><span class="v">مناقشة نظرية</span></div>
+          <div class="row"><span class="k"><span class="ltr">Full-Scale Drill</span></span><span class="v">محاكاة واقعية كاملة</span></div>
+          <div class="row"><span class="k">التنسيق الخارجي</span><span class="v">الدفاع المدني والمستشفيات</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 12 — ELEMENTS 12–14 ══════════ -->
+<section class="slide" data-chapter="OSHA 1910.119" data-title="العناصر 12–14 — التدقيق والشفافية والمشاركة">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">العناصر <span class="num">12</span> — <span class="num">14</span></div>
+      <h2 class="title">التحقق المستقل و<em>ثقافة الإبلاغ</em></h2>
+    </div>
+    <div class="grid g3">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>العنصر 12: تدقيقات المطابقة</h3>
+        <div class="rows" style="margin-bottom:12px">
+          <div class="row"><span class="k">تدقيق شامل</span><span class="v a">كل <span class="num">3</span> سنوات على الأقل</span></div>
+          <div class="row"><span class="k">الفريق</span><span class="v">مؤهل — بينهم خبير بالعملية</span></div>
+          <div class="row"><span class="k">المخرجات</span><span class="v">تقرير مكتوب</span></div>
+          <div class="row"><span class="k">السجلات</span><span class="v">الاحتفاظ بآخر تقريري تدقيق</span></div>
+        </div>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--accent);margin-bottom:6px">نطاق التدقيق</div>
+        <div class="tags"><span class="tag a">مراجعة العناصر الـ<span class="num">14</span></span><span class="tag">فحص السجلات</span><span class="tag">مقابلات الموظفين</span><span class="tag">فحص ميداني</span></div>
+        <div class="callout" style="margin-top:12px">متابعة النتائج: تحديد الإجراءات التصحيحية ← جدول زمني للتنفيذ ← توثيق الإنجاز.</div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--blue)"></span>العنصر 13: السرية التجارية</h3>
+        <ul class="list">
+          <li>يجب توفير معلومات <span class="ltr">PSM</span> للموظفين المعنيين</li>
+          <li>يمكن طلب سرية معيّنة باتفاقية عدم إفشاء</li>
+          <li><b>لا يجوز</b> حجب معلومات السلامة لأسباب تجارية فقط</li>
+        </ul>
+        <div class="callout t" style="margin-top:12px">المبدأ: السرية التجارية لا تعلو على حق العامل في معرفة المخاطر التي يتعرض لها.</div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot" style="background:var(--teal)"></span>العنصر 14: مشاركة الموظفين</h3>
+        <ul class="list">
+          <li>استشارة الموظفين في تطوير <span class="ltr">PSM</span></li>
+          <li>الوصول للمعلومات <span class="ltr">(PSI, PHA)</span></li>
+          <li>المشاركة في التحقيقات</li>
+          <li><b>عدم الانتقام</b> من المُبلّغين عن المخاطر</li>
+        </ul>
+        <div class="callout" style="margin-top:12px">المشغّل الميداني هو أول من يرى الانحراف — إن لم يكن آمناً في الإبلاغ، فقدت المنظومة عينها الأولى.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 13 — API RP 1173 ══════════ -->
+<section class="slide" data-chapter="API RP 1173" data-title="نظام إدارة سلامة خطوط الأنابيب">
+  <div class="wrap dense">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">معيار <span class="ltr">API RP 1173</span> — <span class="num">2015</span></div>
+      <h2 class="title">تسعة عناصر تدور في حلقة <em><span class="ltr">PDCA</span></em></h2>
+      <p class="lede">معيار مُخصّص لخطوط الأنابيب، يتبع نموذج <span class="ltr">Plan-Do-Check-Act</span> بحيث لا ينتهي النظام عند التنفيذ بل يعود ليُقاس ويُحسّن.</p>
+    </div>
+    <div class="grid g3" style="margin-bottom:14px">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>1. القيادة والمساءلة</h3>
+        <ul class="list"><li>التزام الإدارة العليا المرئي</li><li>تخصيص موارد كافية</li><li>مساءلة واضحة على كل المستويات</li></ul>
+        <div style="font-size:.72rem;color:var(--text-3);margin-top:8px">مثال: الرئيس التنفيذي يزور المواقع شهرياً.</div>
+      </div>
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>2. مشاركة أصحاب المصلحة</h3>
+        <ul class="list"><li>العاملون</li><li>المجتمعات المحلية</li><li>الجهات التنظيمية</li></ul>
+        <div style="font-size:.72rem;color:var(--text-3);margin-top:8px">مثال: اجتماعات عامة سنوية لشرح خطط السلامة.</div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span>3. إدارة المخاطر</h3>
+        <ul class="list"><li>تحديد المخاطر <span class="ltr">(Hazard Identification)</span></li><li>تقييم المخاطر <span class="ltr">(Risk Assessment)</span></li><li>تخفيف المخاطر <span class="ltr">(Risk Mitigation)</span></li></ul>
+        <div class="tags" style="margin-top:8px"><span class="tag a">HAZOP</span><span class="tag a">FMEA</span><span class="tag a">Risk Matrix</span></div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span>4. التصميم والبناء</h3>
+        <ul class="list"><li>معايير التصميم <span class="ltr">ASME B31.4 / B31.8</span></li><li>اختيار مواد مناسبة</li><li>جودة البناء واللحام</li></ul>
+        <div style="font-size:.72rem;color:var(--text-3);margin-top:8px">مثال: فحص بالأشعة <span class="ltr">(RT)</span> لـ<span class="num">100%</span> من اللحامات في المناطق الحرجة.</div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot"></span>5. سلامة الأصول</h3>
+        <ul class="list"><li>الفحص الدوري الداخلي <span class="ltr">(ILI)</span></li><li>الصيانة الوقائية</li><li>إدارة التآكل</li></ul>
+        <div style="font-size:.72rem;color:var(--text-3);margin-top:8px">مثال: تشغيل أداة <span class="ltr">ILI</span> كل <span class="num">5</span> سنوات.</div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot"></span>6. إدارة التغيير</h3>
+        <ul class="list"><li>نفس مبادئ <span class="ltr">OSHA MOC</span></li><li>تطبيق على تغييرات التصميم والتشغيل والإجراءات</li></ul>
+      </div>
+      <div class="panel anim" style="--i:4">
+        <h3><span class="dot"></span>7. الاستجابة للطوارئ</h3>
+        <ul class="list"><li>خطة طوارئ شاملة</li><li>معدات استجابة جاهزة</li><li>تدريبات سنوية</li></ul>
+      </div>
+      <div class="panel anim" style="--i:4">
+        <h3><span class="dot"></span>8. قياس الأداء</h3>
+        <ul class="list"><li><b><span class="ltr">Leading</span>:</b> عدد تدقيقات السلامة والتدريبات</li><li><b><span class="ltr">Lagging</span>:</b> عدد حوادث <span class="ltr">LOPC</span></li><li>القياس وفق <span class="ltr">API RP 754</span></li></ul>
+      </div>
+      <div class="panel anim" style="--i:5">
+        <h3><span class="dot"></span>9. المراجعة الإدارية</h3>
+        <ul class="list"><li>مراجعة دورية من الإدارة العليا</li><li>تدقيقات مستقلة</li><li>التحسين المستمر</li></ul>
+      </div>
+    </div>
+    <div class="pdca anim" style="--i:6">
+      <div class="pcell"><div class="l">Plan</div><div class="t">تحديد الأهداف والإجراءات</div></div>
+      <div class="pcell"><div class="l">Do</div><div class="t">تنفيذ الخطة</div></div>
+      <div class="pcell"><div class="l">Check</div><div class="t">مراقبة وقياس النتائج</div></div>
+      <div class="pcell"><div class="l">Act</div><div class="t">تحسين بناءً على النتائج</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 14 — API 650 / 653 ══════════ -->
+<section class="slide" data-chapter="معايير API" data-title="API 650 و 653 — تصميم وفحص الخزانات">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">معايير <span class="ltr">API</span> للخزانات</div>
+      <h2 class="title">من <em>التصميم</em> إلى الفحص وإعادة البناء</h2>
+    </div>
+    <div class="grid g2">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span><span class="ltr">API Standard 650</span> — التصميم والبناء</h3>
+        <p style="font-size:.79rem;color:var(--text-3);margin-bottom:10px">النطاق: خزانات التخزين الفولاذية الملحومة العمودية للضغط الجوي، بضغط داخلي أقل من <span class="num">2.5 psi</span> <span class="ltr">(0.17 bar)</span>.</p>
+        <ul class="list">
+          <li><b>اختيار المواد:</b> <span class="ltr">Carbon Steel</span> أو <span class="ltr">Stainless Steel</span> حسب درجة الحرارة والتآكل</li>
+          <li><b>سُمك الجدار:</b> يُحسب حسب الضغط الهيدروستاتيكي <span class="ltr">+ Corrosion Allowance</span> (عادة <span class="num">3</span> مم)</li>
+          <li><b>القاعدة:</b> <span class="ltr">Annular Plate</span> — حلقة مُعزّزة</li>
+          <li><b>الأسقف:</b> <span class="ltr">Cone Roof</span> ثابت، <span class="ltr">Dome Roof</span> قبة، <span class="ltr">Floating Roof</span> عائم يقلل التبخر</li>
+          <li><b>التهوية:</b> <span class="ltr">Normal Vents</span> للتنفس، و<span class="ltr">Emergency Vents</span> للحرائق</li>
+          <li><b>الملحقات:</b> سلالم، درابزين، <span class="ltr">Manholes</span>، <span class="ltr">Nozzles</span></li>
+        </ul>
+        <div class="panel solid" style="margin-top:12px;padding:12px">
+          <div style="font-size:.66rem;letter-spacing:.5px;color:var(--accent);margin-bottom:8px">مثال — خزان <span class="num">10,000</span> م<sup>3</sup> <span class="ltr">(63,000 bbl)</span></div>
+          <div class="rows">
+            <div class="row"><span class="k">القطر</span><span class="v"><span class="num">30</span> متر</span></div>
+            <div class="row"><span class="k">الارتفاع</span><span class="v"><span class="num">14</span> متر</span></div>
+            <div class="row"><span class="k">سُمك الجدار — الصف السفلي</span><span class="v a"><span class="num">12</span> ملم</span></div>
+            <div class="row"><span class="k">المادة</span><span class="v"><span class="ltr">SA-283 Grade C Carbon Steel</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--teal)"></span><span class="ltr">API Standard 653</span> — الفحص والإصلاح</h3>
+        <p style="font-size:.79rem;color:var(--text-3);margin-bottom:10px">النطاق: فحص وإصلاح وتعديل وإعادة بناء خزانات <span class="ltr">API 650</span> القائمة.</p>
+        <div class="rows" style="margin-bottom:12px">
+          <div class="row"><span class="k">فحص خارجي</span><span class="v a">كل <span class="num">5</span> سنوات</span></div>
+          <div class="row"><span class="k">فحص داخلي</span><span class="v">حسب معدل التآكل — عادة <span class="num">10–20</span> سنة</span></div>
+          <div class="row"><span class="k">تقنية القياس</span><span class="v"><span class="ltr">Ultrasonic Thickness (UT)</span></span></div>
+        </div>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--teal);margin-bottom:6px">المناطق الحرجة للفحص</div>
+        <ul class="list">
+          <li><b>القاع:</b> <span class="ltr">Annular Plate</span> الأكثر عرضة للتآكل، والتآكل من الأسفل <span class="ltr">(Underside Corrosion)</span></li>
+          <li><b>الجدار:</b> الصف السفلي (أعلى إجهاد) واللحامات</li>
+          <li><b>السقف:</b> التآكل من الداخل، خاصة في <span class="ltr">Cone Roofs</span></li>
+        </ul>
+        <div class="callout t" style="margin-top:12px"><b>معيار القبول <span class="ltr">MRT</span>:</b> السُمك المتبقي يجب أن يبقى فوق الحد الأدنى المطلوب للسلامة — وإلا وجب الإصلاح أو التعزيز.</div>
+        <div class="tags" style="margin-top:10px">
+          <span class="tag">لحام رقع <span class="ltr">Patch Plates</span></span><span class="tag">استبدال صفائح كاملة</span><span class="tag">تعزيز بحلقات <span class="ltr">Ring Girders</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 15 — RBI ══════════ -->
+<section class="slide" data-chapter="معايير API" data-title="API RP 580/581 — الفحص القائم على المخاطر">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow"><span class="ltr">API RP 580 / 581</span></div>
+      <h2 class="title">وجّه موارد الفحص إلى ما <em>يستحقها فعلاً</em></h2>
+      <p class="lede">مبدأ <span class="ltr">Risk-Based Inspection</span>: تركيز موارد الفحص على المعدات الأكثر خطورة بدلاً من فحص كل شيء بنفس التكرار.</p>
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>خطوات المنهجية</h3>
+        <ol class="steps">
+          <li><b>تقييم احتمال الفشل <span class="ltr">(POF)</span>:</b> حسب العمر، التآكل، ظروف التشغيل</li>
+          <li><b>تقييم عاقبة الفشل <span class="ltr">(COF)</span>:</b> حسب الكمية، السمّية، القابلية للاشتعال</li>
+          <li><b>حساب المخاطرة:</b> <span class="code">Risk = POF × COF</span></li>
+          <li><b>تصنيف المعدات:</b> عالية / متوسطة / منخفضة المخاطر وتحديد تكرار الفحص</li>
+        </ol>
+        <div class="callout" style="margin-top:12px"><b><span class="ltr">API RP 581</span></b> يوفّر أدوات حسابية لتطبيق <span class="ltr">RBI</span>: جداول، معادلات، وبرامج.</div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span>مصفوفة المخاطر</h3>
+        <div class="matrix" style="margin:10px 0 6px">
+          <div class="lab">احتمال<br>عالٍ</div><div class="cell m-md">M</div><div class="cell m-hi">H</div><div class="cell m-cr">C</div><div class="cell m-cr">C</div><div class="cell m-cr">C</div>
+          <div class="lab">مرتفع</div><div class="cell m-lo">L</div><div class="cell m-md">M</div><div class="cell m-hi">H</div><div class="cell m-cr">C</div><div class="cell m-cr">C</div>
+          <div class="lab">متوسط</div><div class="cell m-lo">L</div><div class="cell m-lo">L</div><div class="cell m-md">M</div><div class="cell m-hi">H</div><div class="cell m-cr">C</div>
+          <div class="lab">منخفض</div><div class="cell m-lo">L</div><div class="cell m-lo">L</div><div class="cell m-lo">L</div><div class="cell m-md">M</div><div class="cell m-hi">H</div>
+          <div class="lab">نادر</div><div class="cell m-lo">L</div><div class="cell m-lo">L</div><div class="cell m-lo">L</div><div class="cell m-lo">L</div><div class="cell m-md">M</div>
+          <div class="lab"></div><div class="lab">طفيفة</div><div class="lab">محدودة</div><div class="lab">كبيرة</div><div class="lab">خطيرة</div><div class="lab">كارثية</div>
+        </div>
+        <div style="font-size:.68rem;color:var(--text-3);text-align:center">المحور الأفقي: عاقبة الفشل <span class="ltr">COF</span> — المحور العمودي: احتمال الفشل <span class="ltr">POF</span></div>
+        <div class="grid g2" style="margin-top:14px">
+          <div class="callout d"><b>خزان نفط قديم <span class="num">(30</span> سنة<span class="num">)</span></b> بقرب مدينة ← <span class="ltr">High Risk</span> ← فحص كل <span class="num">3</span> سنوات</div>
+          <div class="callout t"><b>خزان ماء جديد <span class="num">(5</span> سنوات<span class="num">)</span></b> في منطقة نائية ← <span class="ltr">Low Risk</span> ← فحص كل <span class="num">10</span> سنوات</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 16 — API 754 ══════════ -->
+<section class="slide" data-chapter="معايير API" data-title="API RP 754 — مؤشرات أداء السلامة">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow"><span class="ltr">API RP 754</span></div>
+      <h2 class="title">أربعة مستويات لقياس <em>أداء السلامة</em></h2>
+      <p class="lede">الهدف: قياس أداء <span class="ltr">PSM</span> بشكل كمّي للتحسين المستمر. المستويان الأول والثاني يقيسان النتائج بعد وقوعها، والثالث والرابع يتنبآن بالمشاكل قبل حدوثها.</p>
+    </div>
+    <div class="grid g2">
+      <div class="anim" style="--i:1">
+        <div class="pyramid">
+          <div class="ptier t1"><div class="h">TIER 1</div><div class="d">حوادث <span class="ltr">LOPC</span> كبرى — وفاة أو إصابة خطيرة، إخلاء مجتمع، حريق/انفجار كبير، تسرّب فوق عتبة معينة (مثال: <span class="num">100</span> كجم من مادة سامة)</div></div>
+          <div class="ptier t2"><div class="h">TIER 2</div><div class="d">حوادث <span class="ltr">LOPC</span> أقل خطورة — تسرّبات أصغر، تفعيل نظام إطفاء (مثال: <span class="num">10</span> كجم من مادة سامة)</div></div>
+          <div class="ptier t3"><div class="h">TIER 3</div><div class="d">مؤشرات طليعية — عدد طلبات صيانة <span class="ltr">Safety Devices</span>، عدد تجاوزات حدود الأمان، عدد إنذارات أنظمة السلامة</div></div>
+          <div class="ptier t4"><div class="h">TIER 4</div><div class="d">تشغيل الأنظمة — عدد تفعيلات صمامات الأمان <span class="ltr">PSV</span>، تجاوزات <span class="ltr">Operating Limits</span>، الإنذارات العالية/المنخفضة</div></div>
+        </div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="panel anim" style="--i:2">
+          <h3><span class="dot" style="background:var(--danger)"></span><span class="ltr">Lagging Indicators</span> — المستويان <span class="num">1</span> و <span class="num">2</span></h3>
+          <p style="font-size:.8rem;color:var(--text-2)">تقيس النتائج بعد وقوع الحادث. قيمتها في المحاسبة والمقارنة، لكنها لا تمنع الحادث القادم.</p>
+        </div>
+        <div class="panel anim" style="--i:3">
+          <h3><span class="dot" style="background:var(--teal)"></span><span class="ltr">Leading Indicators</span> — المستويان <span class="num">3</span> و <span class="num">4</span></h3>
+          <p style="font-size:.8rem;color:var(--text-2)">تتنبأ بالمشاكل قبل حدوثها. ارتفاع عدد تجاوزات حدود التشغيل اليوم هو إنذار بحادث <span class="ltr">Tier 1</span> غداً.</p>
+        </div>
+        <div class="callout anim" style="--i:4"><b>القاعدة العملية:</b> المنشأة التي تراقب <span class="ltr">Tier 3 &amp; 4</span> فقط بعد وقوع حادث <span class="ltr">Tier 1</span> تكون قد تأخرت سنوات.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 17 — ASME ══════════ -->
+<section class="slide" data-chapter="ASME · NFPA · IEC" data-title="معايير ASME — التصميم والبناء">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">معايير <span class="ltr">ASME</span></div>
+      <h2 class="title">حسابات <em>السُمك</em> وتصنيف المواقع</h2>
+      <p class="lede">الجمعية الأمريكية للمهندسين الميكانيكيين — معايير التصميم والبناء لأنظمة الأنابيب وأوعية الضغط.</p>
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span><span class="ltr">ASME B31.3</span> — <span class="ltr">Process Piping</span></h3>
+        <p style="font-size:.79rem;color:var(--text-3)">أنابيب داخل المصافي والمصانع.</p>
+        <div class="panel solid" style="margin-top:10px;padding:14px;text-align:center">
+          <div class="code" style="font-size:1.15rem;color:var(--accent)">t = PD / (2SE + PY)</div>
+        </div>
+        <div class="rows" style="margin-top:10px">
+          <div class="row"><span class="k"><span class="code">t</span> السُمك</span><span class="v"><span class="code">P</span> الضغط</span></div>
+          <div class="row"><span class="k"><span class="code">D</span> القطر</span><span class="v"><span class="code">S</span> الإجهاد المسموح</span></div>
+          <div class="row"><span class="k"><span class="code">E</span> كفاءة اللحام</span><span class="v"><span class="code">Y</span> معامل المادة</span></div>
+        </div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span><span class="ltr">ASME B31.8</span> — <span class="ltr">Gas Transmission</span></h3>
+        <p style="font-size:.79rem;color:var(--text-3);margin-bottom:8px">خطوط نقل الغاز الطبيعي — تصنيف حسب الكثافة السكانية <span class="ltr">(Location Class)</span>. كلما زادت الخطورة زاد السُمك المطلوب.</p>
+        <div class="rows">
+          <div class="row"><span class="k"><span class="ltr">Class 1</span> — مناطق نائية</span><span class="v t">Factor 0.72</span></div>
+          <div class="row"><span class="k"><span class="ltr">Class 2</span> — قرى صغيرة</span><span class="v">Factor 0.60</span></div>
+          <div class="row"><span class="k"><span class="ltr">Class 3</span> — مناطق حضرية</span><span class="v a">Factor 0.50</span></div>
+          <div class="row"><span class="k"><span class="ltr">Class 4</span> — مبانٍ شاهقة</span><span class="v d">Factor 0.40</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot"></span><span class="ltr">ASME B31.4</span> — <span class="ltr">Liquid Transportation</span></h3>
+        <p style="font-size:.8rem;color:var(--text-2)">خطوط نقل النفط والمنتجات السائلة — معايير السُمك والاختبار والصيانة.</p>
+      </div>
+      <div class="panel anim" style="--i:4">
+        <h3><span class="dot"></span><span class="ltr">ASME Section VIII</span> — <span class="ltr">Pressure Vessels</span></h3>
+        <p style="font-size:.8rem;color:var(--text-2)"><b><span class="ltr">Division 1</span>:</b> معادلات بسيطة للضغوط المعتدلة. <b><span class="ltr">Division 2</span>:</b> تحليل إجهاد متقدم للضغوط العالية.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 18 — NFPA ══════════ -->
+<section class="slide" data-chapter="ASME · NFPA · IEC" data-title="معايير NFPA — الحماية من الحرائق">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">معايير <span class="ltr">NFPA</span></div>
+      <h2 class="title">تصنيف السوائل ومنع <em>مصادر الإشعال</em></h2>
+    </div>
+    <div class="grid g3">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot" style="background:var(--danger)"></span><span class="ltr">NFPA 30</span> — السوائل القابلة للاشتعال</h3>
+        <div class="rows" style="margin-bottom:10px">
+          <div class="row"><span class="k"><span class="ltr">Class IA</span></span><span class="v d">&lt; <span class="num">73°F</span> + <span class="ltr">BP</span> &lt; <span class="num">100°F</span> — الإيثر</span></div>
+          <div class="row"><span class="k"><span class="ltr">Class IB</span></span><span class="v d">&lt; <span class="num">73°F</span> + <span class="ltr">BP</span> ≥ <span class="num">100°F</span> — البنزين</span></div>
+          <div class="row"><span class="k"><span class="ltr">Class IC</span></span><span class="v a"><span class="num">73–100°F</span> — الزيلين</span></div>
+          <div class="row"><span class="k"><span class="ltr">Class II–III</span></span><span class="v">&gt; <span class="num">100°F</span> — الديزل والزيوت</span></div>
+        </div>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--accent);margin-bottom:6px">متطلبات التخزين</div>
+        <ul class="list"><li>مسافات الأمان من المباني</li><li>التهوية الكافية</li><li>التأريض لمنع الكهرباء الساكنة</li></ul>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--amber)"></span><span class="ltr">NFPA 77</span> — الكهرباء الساكنة</h3>
+        <p style="font-size:.8rem;color:var(--text-2);margin-bottom:10px">الكهرباء الساكنة يمكن أن تشعل الأبخرة — وهي سبب متكرر لحرائق الخزانات أثناء الملء السريع.</p>
+        <ul class="list">
+          <li><b><span class="ltr">Bonding</span>:</b> ربط معدني بين الحاويات</li>
+          <li><b><span class="ltr">Grounding</span>:</b> توصيل بالأرض</li>
+          <li><b>الحد من سرعة التدفق:</b> أقل من <span class="num">1 m/s</span> عند ملء الخزانات</li>
+        </ul>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot" style="background:var(--blue)"></span><span class="ltr">NFPA 780</span> — الحماية من الصواعق</h3>
+        <p style="font-size:.8rem;color:var(--text-2);margin-bottom:10px">أنظمة الحماية من الصواعق — أحد الأسباب الرئيسية لحرائق خزانات النفط الخام.</p>
+        <ul class="list">
+          <li>مانعات الصواعق <span class="ltr">(Lightning Rods)</span></li>
+          <li>موصلات التأريض وشبكة الأرضي</li>
+          <li>فحص دوري لاستمرارية التأريض</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 19 — IEC / SIL ══════════ -->
+<section class="slide" data-chapter="ASME · NFPA · IEC" data-title="معايير IEC — السلامة الوظيفية و SIL">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">معايير <span class="ltr">IEC</span></div>
+      <h2 class="title">السلامة الوظيفية ومستوى <em>موثوقية</em> نظام الأمان</h2>
+      <p class="lede"><span class="ltr">SIL</span> هو مقياس موثوقية نظام الأمان في منع الحوادث — لا رقم تصنيفي شكلي.</p>
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span><span class="ltr">IEC 61508</span> — <span class="ltr">Functional Safety</span></h3>
+        <ul class="list">
+          <li>إطار عام للسلامة الوظيفية للأنظمة الكهربائية والإلكترونية القابلة للبرمجة</li>
+          <li><b><span class="ltr">Safety Lifecycle</span>:</b> دورة حياة كاملة من التصميم إلى التخريد</li>
+          <li>تحديد مستوى <span class="ltr">SIL</span> المطلوب لكل وظيفة سلامة</li>
+        </ul>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span><span class="ltr">IEC 61511</span> — <span class="ltr">Process Industry SIS</span></h3>
+        <p style="font-size:.79rem;color:var(--text-3);margin-bottom:8px">تطبيق <span class="ltr">IEC 61508</span> على صناعة العمليات. نظام <span class="ltr">SIS</span> نظام مستقل تماماً عن نظام التحكم العادي.</p>
+        <div class="grid g3" style="gap:8px">
+          <div class="etile"><div class="n">01</div><div class="t">مستشعرات</div><div class="e">Sensors</div></div>
+          <div class="etile"><div class="n">02</div><div class="t">وحدة منطقية</div><div class="e">Logic Solver</div></div>
+          <div class="etile"><div class="n">03</div><div class="t">عناصر تنفيذية</div><div class="e">Final Elements</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel accent anim" style="--i:3">
+      <h3><span class="dot"></span>مثال تطبيقي على نظام <span class="ltr">SIS</span></h3>
+      <div class="flow" style="margin-top:8px">
+        <div class="fstep"><div class="n">01</div><div class="t">مستشعر ضغط عالٍ</div><div class="d">يرصد تجاوز حد الأمان</div></div>
+        <div class="fstep"><div class="n">02</div><div class="t"><span class="ltr">Logic Solver</span></div><div class="d">يتحقق من الشرط ويصدر الأمر</div></div>
+        <div class="fstep"><div class="n">03</div><div class="t">إيقاف المضخة أوتوماتيكياً</div><div class="d">قبل وصول الضغط للفشل</div></div>
+        <div class="fstep"><div class="n">04</div><div class="t"><span class="ltr">SIL 2</span> مطلوب</div><div class="d"><span class="code">PFD &lt; 0.01</span> — يفشل في أقل من <span class="num">1%</span> من الطلبات</div></div>
+      </div>
+      <div class="callout t" style="margin-top:12px"><b><span class="ltr">Validation</span>:</b> اختبار كامل للتأكد من تحقيق مستوى <span class="ltr">SIL</span> المطلوب قبل الاعتماد على النظام.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 20 — PHA COMPARISON ══════════ -->
+<section class="slide" data-chapter="تحليل المخاطر" data-title="مقارنة منهجيات تحليل المخاطر">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">منهجيات <span class="ltr">PHA</span></div>
+      <h2 class="title">أي منهجية <em>لأي حالة</em>؟</h2>
+    </div>
+    <div class="tbl-scroll anim" style="--i:1;margin-bottom:14px">
+      <table class="tbl">
+        <thead><tr><th>المنهجية</th><th>الاستخدام الأمثل</th><th>التعقيد</th><th>الوقت</th><th>القوة</th></tr></thead>
+        <tbody>
+          <tr><td><b><span class="ltr">HAZOP</span></b></td><td>عمليات معقدة مع <span class="ltr">P&amp;IDs</span> مفصلة</td><td class="d">عالٍ</td><td>أسابيع</td><td class="t">شامل جداً</td></tr>
+          <tr><td><b><span class="ltr">What-If</span></b></td><td>عمليات بسيطة ومراجعات سريعة</td><td class="t">منخفض</td><td>أيام</td><td class="t">سريع ومرن</td></tr>
+          <tr><td><b><span class="ltr">FMEA</span></b></td><td>تقييم موثوقية المعدات</td><td class="a">متوسط</td><td>أيام – أسابيع</td><td class="t">تفصيلي للمعدات</td></tr>
+          <tr><td><b><span class="ltr">LOPA</span></b></td><td>تحديد <span class="ltr">SIL</span> وتقييم كمّي</td><td class="a">متوسط – عالٍ</td><td>أيام</td><td class="t">كمّي / شبه كمّي</td></tr>
+          <tr><td><b><span class="ltr">FTA</span></b></td><td>تحليل حوادث محددة</td><td class="d">عالٍ</td><td>أيام – أسابيع</td><td class="t">دقيق رياضياً</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout anim" style="--i:2"><b>التوصية:</b> استخدم <span class="ltr">HAZOP</span> للتحليل الأساسي الشامل، ثم <span class="ltr">LOPA</span> للسيناريوهات عالية المخاطر التي تحتاج قراراً كمّياً بشأن طبقات الحماية.</div>
+  </div>
+</section>
+
+<!-- ══════════ 21 — PIPELINE SAFETY ══════════ -->
+<section class="slide" data-chapter="خطوط الأنابيب" data-title="إدارة سلامة خطوط الأنابيب">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">خطوط الأنابيب</div>
+      <h2 class="title">المخاطر الرئيسية وأنظمة <em>الكشف المبكر</em></h2>
+    </div>
+    <div class="grid g3" style="margin-bottom:14px">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot" style="background:var(--danger)"></span>1. التآكل <span class="ltr">Corrosion</span></h3>
+        <ul class="list">
+          <li><b>خارجي:</b> من التربة والرطوبة</li>
+          <li><b>داخلي:</b> من المواد المنقولة <span class="ltr">(H₂S, CO₂,</span> ماء<span class="ltr">)</span></li>
+        </ul>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--teal);margin:10px 0 6px">الوقاية</div>
+        <ul class="list">
+          <li><b>الحماية الكاثودية <span class="ltr">(CP)</span>:</b> جعل الأنبوب كاثوداً بتيار كهربائي</li>
+          <li><span class="ltr">Impressed Current</span> — مصدر طاقة خارجي</li>
+          <li><span class="ltr">Sacrificial Anodes</span> — أنودات مغنيسيوم/زنك تتآكل بدلاً من الأنبوب</li>
+          <li><b>الطلاء:</b> <span class="ltr">FBE</span> أو <span class="ltr">Polyethylene</span></li>
+        </ul>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--amber)"></span>2. الأضرار الميكانيكية</h3>
+        <ul class="list">
+          <li>الحفريات والمعدات الثقيلة</li>
+          <li>أعمال البنى التحتية القريبة</li>
+        </ul>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--teal);margin:10px 0 6px">الوقاية</div>
+        <div class="tags"><span class="tag t">علامات تحذيرية</span><span class="tag t">تنسيق مع أعمال الحفر</span><span class="tag t">دوريات ميدانية</span></div>
+        <h3 style="margin-top:16px"><span class="dot" style="background:var(--violet)"></span>3. التعديات <span class="ltr">Third Party</span></h3>
+        <ul class="list"><li>سرقة وتخريب</li></ul>
+        <div class="tags" style="margin-top:8px"><span class="tag t">المراقبة</span><span class="tag t">الأمن</span><span class="tag t">التوعية المجتمعية</span></div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot" style="background:var(--blue)"></span>الفحص والمراقبة</h3>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--blue);margin-bottom:6px"><span class="ltr">ILI</span> — الفحص الداخلي</div>
+        <ul class="list">
+          <li><b><span class="ltr">MFL</span>:</b> كشف تآكل المعدن وفقدان السُمك</li>
+          <li><b><span class="ltr">UT</span>:</b> قياس دقيق للسُمك وكشف التشققات</li>
+          <li><b>التكرار:</b> كل <span class="num">5–10</span> سنوات حسب حالة الخط</li>
+        </ul>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--blue);margin:12px 0 6px"><span class="ltr">SCADA</span> وأنظمة كشف التسرّب</div>
+        <ul class="list">
+          <li>مراقبة لحظية للضغط والتدفق ودرجة الحرارة</li>
+          <li>كشف التسرّبات عبر الانخفاض المفاجئ في الضغط</li>
+          <li>إيقاف أوتوماتيكي عند الأعطال</li>
+          <li>أنظمة حسابية <span class="ltr">(Computational)</span> ومستشعرات هيدروكربونات في التربة</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel accent anim" style="--i:4">
+      <h3><span class="dot"></span>تطبيق <span class="ltr">API RP 1173</span> على الخطوط الحرجة <span class="ltr">(Class 3, 4)</span></h3>
+      <div class="tags" style="margin-top:8px">
+        <span class="tag a">تقييم مخاطر شامل <span class="ltr">Integrity Assessment</span></span>
+        <span class="tag a">فحص متكرر كل <span class="num">3–5</span> سنوات</span>
+        <span class="tag a">خطة استجابة طوارئ متقدمة</span>
+        <span class="tag a">تدريبات دورية</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 22 — DEPOT SAFETY / FIRE ══════════ -->
+<section class="slide" data-chapter="مستودعات الخزن" data-title="سلامة المستودعات وسيناريو حريق خزان">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">مستودعات الخزن</div>
+      <h2 class="title">الحماية من الحرائق و<em>الاستجابة</em> للسيناريو الأسوأ</h2>
+    </div>
+    <div class="grid g3" style="margin-bottom:14px">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot"></span>الحماية الثابتة</h3>
+        <ul class="list">
+          <li><b><span class="ltr">Dikes</span>:</b> حواجز ترابية تحتوي الانسكاب حتى <span class="num">110%</span> من سعة الخزان</li>
+          <li><b>مسافات الأمان</b> بين الخزانات حسب القطر</li>
+          <li><b><span class="ltr">Fireproofing</span>:</b> عزل حراري للهياكل الحاملة</li>
+        </ul>
+        <h3 style="margin-top:14px"><span class="dot"></span>التهوية</h3>
+        <ul class="list">
+          <li><span class="ltr">Emergency Vents</span> تفتح عند الحريق بضغط <span class="num">2.5 psi</span></li>
+          <li>حساب الحجم وفق <span class="ltr">API 2000</span></li>
+        </ul>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--teal)"></span>الحماية النشطة</h3>
+        <ul class="list">
+          <li><b><span class="ltr">Fixed Foam Systems</span>:</b> رغوة إطفاء ثابتة لخزانات <span class="ltr">Floating Roof</span></li>
+          <li><b><span class="ltr">Monitor Nozzles</span>:</b> رشاشات مياه ثابتة قابلة للتوجيه</li>
+          <li><b><span class="ltr">Semi-Fixed Systems</span>:</b> نظام إطفاء بالتغذية المتنقلة</li>
+        </ul>
+        <h3 style="margin-top:14px"><span class="dot" style="background:var(--danger)"></span>أسباب حرائق الخزانات</h3>
+        <div class="tags" style="margin-top:8px">
+          <span class="tag d">الصواعق</span><span class="tag d">الكهرباء الساكنة عند الملء السريع</span><span class="tag d">أعمال ساخنة قريبة</span>
+        </div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot"></span>الفحص وفق <span class="ltr">API 650/653</span></h3>
+        <div class="rows">
+          <div class="row"><span class="k">سُمك الجدار</span><span class="v">ضغط هيدروستاتيكي <span class="ltr">+ CA (3–6mm)</span></span></div>
+          <div class="row"><span class="k">فحص خارجي</span><span class="v a">كل <span class="num">5</span> سنوات</span></div>
+          <div class="row"><span class="k">فحص داخلي</span><span class="v">حسب معدل التآكل</span></div>
+          <div class="row"><span class="k">التآكل الحرج</span><span class="v d"><span class="ltr">Annular Plate</span></span></div>
+        </div>
+        <div style="font-size:.7rem;letter-spacing:.5px;color:var(--accent);margin:12px 0 6px">اختبار الضغط الهيدروستاتيكي</div>
+        <ol class="steps">
+          <li>ملء الخزان بالماء</li>
+          <li>مراقبة لمدة <span class="num">24–48</span> ساعة</li>
+          <li>فحص التسرّبات والتشوّه</li>
+        </ol>
+      </div>
+    </div>
+    <div class="panel solid anim" style="--i:4">
+      <h3><span class="dot" style="background:var(--danger)"></span>سيناريو حريق خزان نفط خام <span class="ltr">(Floating Roof)</span></h3>
+      <div class="flow" style="margin-top:10px">
+        <div class="fstep"><div class="n">الكشف</div><div class="t"><span class="ltr">Fire &amp; Gas Detectors</span></div><div class="d">كاشفات حرارة ولهب وغاز</div></div>
+        <div class="fstep"><div class="n">الإنذار</div><div class="t">تنبيه غرفة التحكم</div><div class="d">+ إنذار موقعي مسموع</div></div>
+        <div class="fstep"><div class="n">الاستجابة</div><div class="t">إيقاف الضخ وإغلاق الصمامات</div><div class="d">وتفعيل نظام الرغوة</div></div>
+        <div class="fstep"><div class="n">الإخلاء</div><div class="t">إخلاء <span class="num">500</span> متر</div><div class="d">إلى نقطة التجمع</div></div>
+        <div class="fstep"><div class="n">الإطفاء</div><div class="t">الإطفاء الصناعي + الدفاع المدني</div><div class="d">هجوم بالرغوة</div></div>
+        <div class="fstep"><div class="n">التبريد</div><div class="t">رش الخزانات المجاورة</div><div class="d">لمنع انتشار الحريق</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 23 — IRAQ RECOMMENDATIONS ══════════ -->
+<section class="slide" data-chapter="التطبيق المحلي" data-title="التوصيات للتطبيق في العراق">
+  <div class="wrap">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">التطبيق في العراق</div>
+      <h2 class="title">أربعة تحديات محلية — و<em>حلول عملية</em></h2>
+    </div>
+    <div class="grid g2">
+      <div class="panel anim" style="--i:1">
+        <h3><span class="dot" style="background:var(--danger)"></span>1. البنية التحتية القديمة</h3>
+        <p style="font-size:.82rem;color:var(--text-2)">خطوط أنابيب وخزانات يتجاوز عمرها <span class="num">30–40</span> سنة، بمعدلات تآكل عالية.</p>
+        <div class="callout t" style="margin-top:10px"><b>الحل:</b> برنامج فحص وتأهيل متسارع، يبدأ بالأصول الأعلى مخاطرة ويُبنى على سجل تآكل موثّق.</div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot" style="background:var(--amber)"></span>2. قيود الميزانية</h3>
+        <p style="font-size:.82rem;color:var(--text-2)">محدودية الموارد المالية أمام حجم الأصول المطلوب فحصها وتأهيلها.</p>
+        <div class="callout t" style="margin-top:10px"><b>الحل:</b> تطبيق <span class="ltr">RBI</span> لإعطاء الأولوية للمعدات عالية المخاطر، والاعتماد على التدريب المحلي بدلاً من استقدام الخبراء.</div>
+      </div>
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot" style="background:var(--blue)"></span>3. الفجوة المعرفية</h3>
+        <p style="font-size:.82rem;color:var(--text-2)">نقص الخبرة في ممارسات <span class="ltr">PSM</span> الحديثة وأدوات التحليل الكمّي.</p>
+        <div class="callout t" style="margin-top:10px"><b>الحل:</b> شراكات مع شركات عالمية للتدريب، وإنشاء مركز تدريب وطني متخصص في <span class="ltr">PSM</span>.</div>
+      </div>
+      <div class="panel anim" style="--i:4">
+        <h3><span class="dot" style="background:var(--violet)"></span>4. الظروف الأمنية</h3>
+        <p style="font-size:.82rem;color:var(--text-2)">التعديات على خطوط الأنابيب في المناطق المفتوحة.</p>
+        <div class="callout t" style="margin-top:10px"><b>الحل:</b> تعاون مع المجتمعات المحلية، برامج توعية، وأنظمة مراقبة متقدمة <span class="ltr">(SCADA + Drones)</span>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 24 — CONCLUSION ══════════ -->
+<section class="slide" data-chapter="الخاتمة" data-title="الخاتمة والمراجع">
+  <div class="wrap dense">
+    <div class="head anim" style="--i:0">
+      <div class="eyebrow">الخاتمة</div>
+      <h2 class="title">السلامة <em>استثمار</em> وليست تكلفة</h2>
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      <div class="panel accent anim" style="--i:1">
+        <p style="font-size:.92rem;line-height:1.8;color:var(--text)">إدارة سلامة العمليات ليست رفاهية، بل ضرورة حيوية في صناعة النفط والغاز. التطبيق الصحيح للمعايير العالمية <span class="ltr">(OSHA, API, ASME, NFPA, IEC)</span> يحمي الأرواح والممتلكات والبيئة، ويحقق استدامة اقتصادية على المدى الطويل.</p>
+        <div class="callout" style="margin-top:14px;font-size:.88rem"><b>الرسالة النهائية:</b> «السلامة استثمار وليست تكلفة. حادث واحد كبير قد يكلّف أكثر من عشرات السنين من الاستثمار في <span class="ltr">PSM</span>».</div>
+        <div class="rows" style="margin-top:14px">
+          <div class="row"><span class="k">إعداد</span><span class="v a">م. آيات عباس فاضل</span></div>
+          <div class="row"><span class="k">الجهة</span><span class="v">شعبة مستودع نفط ديالى</span></div>
+          <div class="row"><span class="k">التاريخ</span><span class="v">كانون الأول <span class="num">2025</span></span></div>
+        </div>
+      </div>
+      <div class="panel anim" style="--i:2">
+        <h3><span class="dot"></span>المراجع — المعايير والأكواد</h3>
+        <ul class="list" style="font-size:.78rem">
+          <li><span class="ltr">OSHA 1910.119 (1992) — Process Safety Management of Highly Hazardous Chemicals</span></li>
+          <li><span class="ltr">API RP 1173 (2015) — Pipeline Safety Management System Requirements</span></li>
+          <li><span class="ltr">API Std 650 (14th Ed., 2020) — Welded Tanks for Oil Storage</span></li>
+          <li><span class="ltr">API Std 653 (5th Ed., 2014) — Tank Inspection, Repair, Alteration &amp; Reconstruction</span></li>
+          <li><span class="ltr">API RP 580 / 581 (3rd Ed., 2016) — Risk-Based Inspection</span></li>
+          <li><span class="ltr">API RP 754 (2nd Ed., 2016) — Process Safety Performance Indicators</span></li>
+          <li><span class="ltr">API RP 1160 (2nd Ed., 2013) — Managing System Integrity for Hazardous Liquid Pipelines</span></li>
+          <li><span class="ltr">ASME B31.3 / B31.4 / B31.8 · ASME BPVC Section VIII</span></li>
+          <li><span class="ltr">NFPA 30 (2021) · NFPA 77 (2019) · NFPA 780 (2020)</span></li>
+          <li><span class="ltr">IEC 61508 (2010) · IEC 61511 (2016) · ISO 45001 (2018)</span></li>
+          <li><span class="ltr">Seveso Directive (2012/18/EU)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="panel anim" style="--i:3">
+        <h3><span class="dot"></span>الكتب والمراجع العلمية</h3>
+        <ul class="list" style="font-size:.78rem">
+          <li><span class="ltr">CCPS — Guidelines for Hazard Evaluation Procedures (3rd Ed., 2008)</span></li>
+          <li><span class="ltr">CCPS — Layer of Protection Analysis (2001)</span></li>
+          <li><span class="ltr">Trevor Kletz — What Went Wrong? (6th Ed., 2019)</span></li>
+          <li><span class="ltr">Frank P. Lees — Loss Prevention in the Process Industries (4th Ed., 2012)</span></li>
+          <li><span class="ltr">U.S. CSB — BP Texas City (2005), Chevron Richmond (2012)</span></li>
+          <li><span class="ltr">Baker Panel Report (2007)</span></li>
+        </ul>
+      </div>
+      <div class="panel anim" style="--i:4">
+        <h3><span class="dot"></span>موارد إلكترونية</h3>
+        <div class="rows">
+          <div class="row"><span class="k"><span class="ltr">OSHA</span></span><span class="v"><span class="ltr">osha.gov/process-safety-management</span></span></div>
+          <div class="row"><span class="k"><span class="ltr">API</span></span><span class="v"><span class="ltr">api.org</span></span></div>
+          <div class="row"><span class="k"><span class="ltr">Pipeline SMS</span></span><span class="v"><span class="ltr">pipelinesms.org</span></span></div>
+          <div class="row"><span class="k"><span class="ltr">CCPS</span></span><span class="v"><span class="ltr">aiche.org/ccps</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══ overview ═══ -->
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="فهرس الشرائح">
+  <div class="ov-head">
+    <h3>فهرس الشرائح</h3>
+    <button class="nbtn" id="ovClose" aria-label="إغلاق الفهرس"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="ov-grid" id="ovGrid"></div>
+</div>
+
+<!-- ═══ nav ═══ -->
+<nav class="nav" aria-label="التنقل بين الشرائح">
+  <button class="nbtn" id="prev" aria-label="الشريحة السابقة"><svg viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+  <div class="ticks" id="ticks"></div>
+  <button class="nbtn" id="next" aria-label="الشريحة التالية"><svg viewBox="0 0 24 24"><use href="#i-prev"/></svg></button>
+  <button class="nbtn" id="ovOpen" aria-label="عرض فهرس الشرائح"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></button>
+</nav>
+
+<div class="hint">
+  <span class="kbd">←</span><span class="kbd">→</span> للتنقل
+  <span class="kbd">G</span> الفهرس
+  <span class="kbd">F</span> ملء الشاشة
+</div>
+
+<!-- three.js is vendored next to this file so the deck runs offline, even from a
+     plain file:// double-click. The CDNs below are only a fallback. -->
+<script src="./vendor/three.global.js"></script>
+
+<!-- ══════════════════ 3D SCENE ══════════════════ -->
+<script type="module">
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let setShot = () => {};
+
+const CDNS = [
+  'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js',
+  'https://unpkg.com/three@0.169.0/build/three.module.js',
+];
+async function loadThree() {
+  if (window.THREE) return window.THREE;          // vendored copy, no network
+  let last;
+  for (const src of CDNS) {
+    try { return await import(src); } catch (e) { last = e; }
+  }
+  throw last;
+}
+
+try {
+  const THREE = await loadThree();
+
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:'high-performance' });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070A0F);
+  scene.fog = new THREE.FogExp2(0x070A0F, 0.0092);
+
+  const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.5, 400);
+
+  /* ── lighting: cold industrial night + warm safety key ── */
+  scene.add(new THREE.HemisphereLight(0x2f4459, 0x080b11, 0.95));
+  const key = new THREE.DirectionalLight(0xffd9b8, 1.75);
+  key.position.set(34, 40, 22);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 5; key.shadow.camera.far = 160;
+  key.shadow.camera.left = -70; key.shadow.camera.right = 70;
+  key.shadow.camera.top = 70; key.shadow.camera.bottom = -70;
+  key.shadow.bias = -0.0012;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xff7a2f, 0.8); rim.position.set(-30, 14, -26); scene.add(rim);
+  const cool = new THREE.DirectionalLight(0x5f92e0, 0.55); cool.position.set(6, 10, 44); scene.add(cool);
+
+  /* ── ground ── */
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(400, 400),
+    new THREE.MeshStandardMaterial({ color:0x0e141c, roughness:0.95, metalness:0.06 })
+  );
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+
+  const grid = new THREE.GridHelper(300, 100, 0x1d2b3a, 0x152030);
+  grid.material.transparent = true; grid.material.opacity = 0.5; grid.position.y = 0.02;
+  scene.add(grid);
+
+  /* ── materials ── */
+  const steel = new THREE.MeshStandardMaterial({ color:0x515f70, roughness:0.48, metalness:0.68 });
+  const steelDark = new THREE.MeshStandardMaterial({ color:0x323d4b, roughness:0.66, metalness:0.6 });
+  const band = new THREE.MeshStandardMaterial({ color:0xff7a2f, roughness:0.45, metalness:0.3, emissive:0xff7a2f, emissiveIntensity:0.35 });
+  const concrete = new THREE.MeshStandardMaterial({ color:0x1b232d, roughness:1, metalness:0 });
+
+  /* ── storage tank factory ── */
+  function tank(x, z, r, h, stripe = true) {
+    const g = new THREE.Group();
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 56, 1, true), steel);
+    shell.position.y = h/2; shell.castShadow = true; shell.receiveShadow = true;
+    g.add(shell);
+
+    const roof = new THREE.Mesh(new THREE.CylinderGeometry(r*1.01, r*1.01, h*0.045, 56), steelDark);
+    roof.position.y = h + h*0.02; roof.castShadow = true; g.add(roof);
+
+    // wind girders
+    for (const f of [0.34, 0.68, 0.94]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r*1.012, r*0.016, 8, 60), steelDark);
+      ring.rotation.x = Math.PI/2; ring.position.y = h*f; g.add(ring);
+    }
+    if (stripe) {
+      const s = new THREE.Mesh(new THREE.TorusGeometry(r*1.015, r*0.011, 8, 60), band);
+      s.rotation.x = Math.PI/2; s.position.y = h*0.5; g.add(s);
+    }
+    // stair spiral
+    const steps = 26;
+    for (let i = 0; i < steps; i++) {
+      const a = (i/steps) * Math.PI * 1.6;
+      const st = new THREE.Mesh(new THREE.BoxGeometry(r*0.2, 0.06, 0.5), steelDark);
+      st.position.set(Math.cos(a)*(r*1.12), (i/steps)*h*0.98 + 0.4, Math.sin(a)*(r*1.12));
+      st.rotation.y = -a; g.add(st);
+    }
+    // containment dike
+    const dike = new THREE.Mesh(new THREE.CylinderGeometry(r*1.85, r*1.95, 1.1, 40, 1, true), concrete);
+    dike.position.y = 0.55; dike.receiveShadow = true; g.add(dike);
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(r*1.9, 48), concrete);
+    pad.rotation.x = -Math.PI/2; pad.position.y = 0.03; pad.receiveShadow = true; g.add(pad);
+
+    g.position.set(x, 0, z);
+    scene.add(g);
+    return g;
+  }
+
+  const farm = [
+    tank(-26,  -6, 8.5, 13),
+    tank(  0,   0, 10.5, 15),
+    tank( 26,  -4, 8, 12),
+    tank(-14, -34, 6.5, 10, false),
+    tank( 15, -32, 7, 11, false),
+  ];
+
+  /* ── pipe network with flowing product ── */
+  const pipeMat = new THREE.MeshStandardMaterial({ color:0x5b6a7d, roughness:0.4, metalness:0.8 });
+  const pulseMat = new THREE.MeshBasicMaterial({ color:0xffb066 });
+  const curves = [];
+
+  function pipe(points, radius = 0.42) {
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 140, radius, 10, false), pipeMat);
+    mesh.castShadow = true; scene.add(mesh);
+    curves.push(curve);
+    // supports
+    for (let t = 0.06; t < 1; t += 0.14) {
+      const p = curve.getPointAt(t);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.4, p.y, 0.4), steelDark);
+      leg.position.set(p.x, p.y/2, p.z); leg.castShadow = true; scene.add(leg);
+    }
+    return curve;
+  }
+
+  pipe([[-42,2.6,10],[-26,2.6,10],[-8,2.9,12],[10,2.6,12],[30,2.6,10],[46,2.9,6]]);
+  pipe([[-26,2.0,-6],[-26,2.0,10]], 0.3);
+  pipe([[0,2.2,0],[0,2.2,12]], 0.3);
+  pipe([[26,2.0,-4],[26,2.0,10]], 0.3);
+  pipe([[-14,1.8,-34],[-14,1.8,-18],[2,2.1,-16],[15,1.8,-18],[15,1.8,-32]], 0.32);
+
+  const pulses = curves.flatMap((c, ci) =>
+    [0, 0.33, 0.66].map(off => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), pulseMat);
+      scene.add(m);
+      return { m, c, off, speed: 0.055 + ci * 0.012 };
+    })
+  );
+
+  /* ── flare stack ── */
+  const flareBase = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, 26, 16), steelDark);
+  flareBase.position.set(44, 13, -26); flareBase.castShadow = true; scene.add(flareBase);
+  const flareTip = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 16), new THREE.MeshBasicMaterial({ color:0xff8a3d }));
+  flareTip.position.set(44, 26.6, -26); scene.add(flareTip);
+  const flareLight = new THREE.PointLight(0xff7a2f, 60, 70, 2);
+  flareLight.position.copy(flareTip.position); scene.add(flareLight);
+
+  /* ── perimeter marker lights ── */
+  const markers = new THREE.Group();
+  for (let i = 0; i < 26; i++) {
+    const a = (i/26) * Math.PI * 2;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color:0xff7a2f }));
+    m.position.set(Math.cos(a)*64, 0.6, Math.sin(a)*64 - 8);
+    markers.add(m);
+  }
+  scene.add(markers);
+
+  /* ── atmospheric dust ── */
+  const N = 900, pos = new Float32Array(N*3);
+  for (let i = 0; i < N; i++) {
+    pos[i*3] = (Math.random()-0.5)*190;
+    pos[i*3+1] = Math.random()*46;
+    pos[i*3+2] = (Math.random()-0.5)*190;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color:0x8aa0b8, size:0.16, transparent:true, opacity:0.42, depthWrite:false }));
+  scene.add(dust);
+
+  /* ── camera shots, one per slide family ── */
+  const SHOTS = [
+    { r:78, h:26, a:0.55, t:[0,9,-8] },    // wide establishing shot of the farm
+    { r:86, h:16, a:1.35, t:[-4,9,2] },    // long low pass across the tanks
+    { r:74, h:40, a:2.30, t:[0,7,-12] },   // high three-quarter
+    { r:92, h:22, a:3.40, t:[6,8,6] },     // pipe rack leading the eye
+    { r:80, h:34, a:4.20, t:[0,9,-22] },   // over the back row
+    { r:70, h:20, a:5.30, t:[0,9,0] },     // main tank, framed low
+  ];
+  const cam = { r:78, h:26, a:0.55, tx:0, ty:9, tz:-8 };
+  const want = { ...cam };
+
+  setShot = (i) => {
+    const s = SHOTS[i % SHOTS.length];
+    want.r = s.r; want.h = s.h; want.a = s.a;
+    want.tx = s.t[0]; want.ty = s.t[1]; want.tz = s.t[2];
+  };
+
+  const target = new THREE.Vector3();
+  function place() {
+    camera.position.set(cam.tx + Math.sin(cam.a)*cam.r, cam.h, cam.tz + Math.cos(cam.a)*cam.r);
+    target.set(cam.tx, cam.ty, cam.tz);
+    camera.lookAt(target);
+  }
+  place();
+
+  const clock = new THREE.Clock();
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    if (!reduced) {
+      want.a += dt * 0.018;                       // slow continuous orbit
+      pulses.forEach(p => {
+        const u = ((t * p.speed) + p.off) % 1;
+        p.m.position.copy(p.c.getPointAt(u));
+      });
+      flareTip.scale.setScalar(1 + Math.sin(t*7)*0.12 + Math.sin(t*13)*0.05);
+      flareLight.intensity = 55 + Math.sin(t*7)*14;
+      dust.rotation.y = t * 0.006;
+      markers.children.forEach((m, i) => m.material.opacity = 1);
+    }
+
+    const k = 1 - Math.pow(0.0016, dt);          // frame-rate independent easing
+    cam.r += (want.r - cam.r) * k;
+    cam.h += (want.h - cam.h) * k;
+    cam.a += (want.a - cam.a) * k;
+    cam.tx += (want.tx - cam.tx) * k;
+    cam.ty += (want.ty - cam.ty) * k;
+    cam.tz += (want.tz - cam.tz) * k;
+    place();
+
+    renderer.render(scene, camera);
+  }
+  frame();
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  });
+
+} catch (err) {
+  // WebGL or CDN unavailable — fall back to a static gradient backdrop
+  console.warn('3D scene unavailable:', err);
+  document.getElementById('scene').style.background =
+    'radial-gradient(120% 90% at 60% 15%, #12202e 0%, #0a0f16 45%, #070a0f 100%)';
+}
+
+window.__setShot = setShot;
+</script>
+
+<!-- ══════════════════ DECK LOGIC ══════════════════ -->
+<script>
+(function () {
+  const slides  = Array.from(document.querySelectorAll('.slide'));
+  const total   = slides.length;
+  const ticks   = document.getElementById('ticks');
+  const ovGrid  = document.getElementById('ovGrid');
+  const ov      = document.getElementById('ov');
+  const counter = document.getElementById('counter');
+  const chapter = document.getElementById('chapter');
+  const bar     = document.getElementById('bar');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+
+  let current = 0;
+  const pad = n => String(n).padStart(2, '0');
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'tick' + (i === 0 ? ' on' : '');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'الشريحة ' + (i + 1) + ': ' + s.dataset.title);
+    b.addEventListener('click', () => go(i));
+    ticks.appendChild(b);
+
+    const o = document.createElement('button');
+    o.className = 'ov-item' + (i === 0 ? ' on' : '');
+    o.type = 'button';
+    o.innerHTML = '<span class="n">' + pad(i + 1) + '</span><span class="t"></span>';
+    o.querySelector('.t').textContent = s.dataset.title;
+    o.addEventListener('click', () => { go(i); toggleOv(false); });
+    ovGrid.appendChild(o);
+  });
+
+  const tickEls = Array.from(ticks.children);
+  const ovEls   = Array.from(ovGrid.children);
+
+  function go(n) {
+    const i = Math.max(0, Math.min(total - 1, n));
+    if (i === current) return;
+    slides[current].classList.remove('active');
+    current = i;
+    const s = slides[current];
+    s.classList.add('active');
+    s.querySelector('.wrap').scrollTop = 0;
+
+    tickEls.forEach((t, k) => t.classList.toggle('on', k === current));
+    ovEls.forEach((t, k) => t.classList.toggle('on', k === current));
+    counter.textContent = pad(current + 1) + ' / ' + pad(total);
+    chapter.textContent = s.dataset.chapter;
+    bar.style.width = ((current) / (total - 1) * 100) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    history.replaceState(null, '', '#' + (current + 1));
+    document.body.classList.toggle('hero', current === 0);
+    if (typeof window.__setShot === 'function') window.__setShot(current);
+
+    // keep the active tick in view inside the pill
+    tickEls[current].scrollIntoView({ block:'nearest', inline:'center' });
+  }
+
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+
+  /* ── overview ── */
+  function toggleOv(on) {
+    const show = on === undefined ? !ov.classList.contains('on') : on;
+    ov.classList.toggle('on', show);
+    if (show) ovEls[current].focus();
+  }
+  document.getElementById('ovOpen').addEventListener('click', () => toggleOv(true));
+  document.getElementById('ovClose').addEventListener('click', () => toggleOv(false));
+
+  /* ── keyboard: RTL — left arrow moves forward ── */
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowLeft': case 'PageDown': case ' ': next(); e.preventDefault(); break;
+      case 'ArrowRight': case 'PageUp': prev(); e.preventDefault(); break;
+      case 'ArrowDown': next(); e.preventDefault(); break;
+      case 'ArrowUp': prev(); e.preventDefault(); break;
+      case 'Home': go(0); break;
+      case 'End': go(total - 1); break;
+      case 'Escape': toggleOv(false); break;
+      case 'g': case 'G': case 'ط': toggleOv(); break;
+      case 'f': case 'F': case 'ب':
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen?.();
+        break;
+    }
+  });
+
+  /* ── touch swipe ── */
+  let x0 = null, y0 = null;
+  addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    const dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx > 0 ? next : prev)();
+    x0 = y0 = null;
+  }, { passive:true });
+
+  /* ── deep link (#7) ── */
+  addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    if (n >= 1 && n <= total) go(n - 1);
+  });
+
+  document.body.classList.add('hero');
+  const start = parseInt(location.hash.replace('#', ''), 10);
+  counter.textContent = pad(1) + ' / ' + pad(total);
+  prevBtn.disabled = true;
+  if (start >= 1 && start <= total) go(start - 1);
+})();
+</script>
+</body>
+</html>
