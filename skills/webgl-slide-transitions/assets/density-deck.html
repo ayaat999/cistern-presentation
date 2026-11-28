@@ -1,0 +1,743 @@
+<title>شرائح الكثافة القياسية</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* One full-window picture. Scenes are WebGL, authored beats advance them, a liquid line carries you between slides.
+   Palette and type follow the density-calculator system (dark first, violet accent, Cairo 400/600). */
+:root{
+  --bg:#202020; --panel:#2B2B2BF2; --text:#FFFFFF; --text-2:#FFFFFFC9; --text-3:#FFFFFF5D; --line:#FFFFFF14;
+  --accent:#B4A0FF; --on-accent:#000000E6;
+  --c-bg:#202020; --c-ink:#C4C4C4; --c-dim:#4A4A4A; --c-acc:#B4A0FF;
+  --ease-soft:cubic-bezier(.44,0,.56,1);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F3F3F3; --panel:#FFFFFFF2; --text:#1A1A1A; --text-2:#5D5D5D; --text-3:#9E9E9E; --line:#0000001F;
+    --accent:#6B4FD8; --on-accent:#FFFFFF;
+    --c-bg:#F3F3F3; --c-ink:#3A3A3A; --c-dim:#CFCBDD; --c-acc:#6B4FD8;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F3F3F3; --panel:#FFFFFFF2; --text:#1A1A1A; --text-2:#5D5D5D; --text-3:#9E9E9E; --line:#0000001F;
+  --accent:#6B4FD8; --on-accent:#FFFFFF;
+  --c-bg:#F3F3F3; --c-ink:#3A3A3A; --c-dim:#CFCBDD; --c-acc:#6B4FD8;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#202020; --panel:#2B2B2BF2; --text:#FFFFFF; --text-2:#FFFFFFC9; --text-3:#FFFFFF5D; --line:#FFFFFF14;
+  --accent:#B4A0FF; --on-accent:#000000E6;
+  --c-bg:#202020; --c-ink:#C4C4C4; --c-dim:#4A4A4A; --c-acc:#B4A0FF;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:400 18px/26px Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+body.idle{cursor:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* text over the picture */
+.hud{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(46vw,640px);display:flex;flex-direction:column;justify-content:center;gap:21px;
+  padding-block:48px;padding-inline:max(31px,env(safe-area-inset-right,0px)) 16px;pointer-events:none;transition:opacity .3s var(--ease-soft)}
+.hud.hide{opacity:0}
+.kick{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--text-2)}
+.kn{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);flex:none}
+.head{margin:0;font-size:36px;line-height:47px;font-weight:600;text-wrap:balance}
+.big{display:flex;align-items:baseline;gap:16px;direction:ltr;justify-content:flex-end;color:var(--accent);font-weight:600;
+  font-size:clamp(76px,10.5vw,168px);line-height:1;letter-spacing:-.02em}
+.bigu{font-size:26px;line-height:36px;color:var(--text-2);font-weight:400;letter-spacing:0}
+.sub{margin:0;color:var(--text-2);max-width:48ch}
+.w{display:inline-block;opacity:0;transform:translateY(15px);filter:blur(10px);
+  transition:opacity 1s var(--ease-soft),transform 1s var(--ease-soft),filter 1s var(--ease-soft)}
+.in .w{opacity:1;transform:none;filter:none}
+.out .w{opacity:0;transition-duration:.2s;transition-delay:0s!important}
+
+.ticks{position:fixed;inset-inline-start:max(31px,env(safe-area-inset-right,0px));bottom:max(21px,env(safe-area-inset-bottom,0px));display:flex;gap:5px;align-items:center;transition:opacity .5s}
+.ticks i{width:16px;height:3px;border-radius:3px;background:var(--text-3);display:block;transition:background .4s,width .4s}
+.ticks i.on{background:var(--accent);width:31px}
+.ticks b{width:10px}
+.hint{position:fixed;inset-inline-end:max(31px,env(safe-area-inset-left,0px));bottom:max(21px,env(safe-area-inset-bottom,0px));color:var(--text-3);transition:opacity .5s}
+body.idle .ticks,body.idle .hint{opacity:0}
+
+.notes{position:fixed;inset-inline:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);
+  padding:16px max(31px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(31px,env(safe-area-inset-right,0px));
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 31px;align-items:start;user-select:text;-webkit-user-select:text}
+.notes p{margin:0;max-width:70ch}
+.notes .meta{color:var(--text-3);white-space:nowrap}
+.over{position:fixed;inset:0;background:var(--panel);overflow:auto;padding:31px max(31px,env(safe-area-inset-left,0px));display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:21px;align-content:start}
+.over button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:21px;border-radius:5px;border:1px solid var(--line);background:var(--bg);min-height:140px}
+.over button:hover,.over button:focus-visible,.over button[aria-current="true"]{border-color:var(--accent)}
+.over small{color:var(--accent);font-size:18px;font-weight:600}
+.help{position:fixed;inset-inline-end:max(31px,env(safe-area-inset-left,0px));bottom:max(31px,env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);
+  border-radius:5px;padding:21px;display:grid;grid-template-columns:auto auto;gap:5px 21px;max-width:calc(100vw - 62px)}
+.help span{color:var(--text-2)}.help b{font-weight:600;direction:ltr;text-align:right}
+.toast{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:5px 16px;border-radius:5px;transition:opacity .4s;pointer-events:none}
+.nogl{position:fixed;inset:0;display:grid;place-items:center;color:var(--text-2);padding:31px;text-align:center}
+
+@media (max-width:860px),(max-aspect-ratio:1/1){
+  .hud{width:auto;inset-inline:0;top:54%;bottom:0;justify-content:flex-start;gap:10px;padding:0 max(21px,env(safe-area-inset-left,0px)) 62px max(21px,env(safe-area-inset-right,0px))}
+  .head{font-size:26px;line-height:36px}
+  .big{font-size:clamp(64px,19vw,110px);justify-content:flex-start}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){.w{transition:none}.hud{transition:none}}
+</style>
+
+<canvas id="gl" tabindex="0" aria-label="العرض التقديمي: ثلاث شرائح عن الكثافة القياسية"></canvas>
+<main class="hud" id="hud" dir="rtl" lang="ar" aria-live="polite">
+  <div class="kick"><span class="kn" id="kn">1</span><span id="kt"></span></div>
+  <h1 class="head" id="head"></h1>
+  <div class="big" id="big"><span id="bigv">0</span><span class="bigu" id="bigu"></span></div>
+  <p class="sub" id="sub"></p>
+</main>
+<div class="ticks" id="ticks" dir="rtl" aria-hidden="true"></div>
+<div class="hint" id="hint" dir="rtl">التالي: السهم الأيسر أو النقر. المساعدة: ؟</div>
+<div class="notes" id="notes" dir="rtl" lang="ar" hidden><p id="notet"></p><span class="meta" id="notem"></span></div>
+<div class="over" id="over" dir="rtl" lang="ar" hidden></div>
+<div class="help" id="help" dir="rtl" lang="ar" hidden>
+  <span>التالي</span><b>← / Space / Click</b>
+  <span>السابق</span><b>→ / Backspace</b>
+  <span>ملاحظات المقدّم</span><b>N</b>
+  <span>نظرة عامة</span><b>O</b>
+  <span>ملء الشاشة</span><b>F</b>
+  <span>تشغيل الحركة والتمزق</span><b>M</b>
+  <span>هذه النافذة</span><b>?</b>
+</div>
+<div class="toast" id="toast" dir="rtl" lang="ar" style="opacity:0"></div>
+
+<script>
+(function(){
+"use strict";
+/* ============ physics: ASTM D1250-80 style, kg/m3 and deg C ============ */
+var K = [186.9696, 0.4862];                       // diesel / fuel oil
+function vcf(r15,T){ var a=(K[0]+K[1]*r15)/(r15*r15), d=T-15; return Math.exp(-a*d*(1+.8*a*d)); }
+function r15From(obs,T){ var r=obs; for(var i=0;i<40;i++) r=obs/vcf(r,T); return r; }
+function f1(x){ return x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}); }
+
+/* ============ the nine beats (3 slides x 3 beats) ============ */
+var STEPS = [];
+(function(){
+  // slide 1: 1000 m3 of diesel, rho15 = 840
+  var t1=[15,45,5], V1=t1.map(function(T){ return 1000/vcf(840,T); });
+  var h1=["خزان ديزل في الصباح: 1,000 م³ عند 15 °م.","ارتفعت الحرارة إلى 45 °م، فصار العدّاد يقرأ حجماً أكبر.","ثم بردت إلى 5 °م، فصار العدّاد يقرأ حجماً أصغر."];
+  var s1=["الكثافة القياسية 840 كغم/م³. الكتلة 840.0 طن.","لم يدخل الخزان شيء. تمدّد الحجم فقط، والكتلة ما زالت 840.0 طن.","لم يخرج من الخزان شيء. انكمش الحجم فقط، والكتلة ما زالت 840.0 طن."];
+  var n1=["نبدأ بخزان ديزل ممتلئ إلى المستوى المرجعي. كل نقطة في الرسم كمية ثابتة من المنتج.","نرفع الحرارة. النقاط تتحرك أسرع وتتباعد، فيرتفع السائل. عدد النقاط لم يتغير، أي أن الكتلة لم تتغير.","نبرّد الخزان. تقترب النقاط من بعضها وينزل المستوى. هذا سبب أننا نعيد كل قراءة إلى 15 °م قبل أي مقارنة."];
+  // beat 0 is a sheet of paper laid over the tank; the next click tears it open (q1 = how far the tear has run)
+  STEPS.push({slide:0,beat:0,cover:true,kick:"الحجم يتغير مع الحرارة",head:"",big:0,unit:"",sub:"",
+    note:"الغلاف: ورقة تغطي الخزان. انقر لتمزيقها. السؤال الذي نبدأ به: كيف نعرف كمية المنتج في الخزان إذا كان حجمه يتغير مع الحرارة؟",
+    p:{x:(V1[0]/1000-1)*6,y:.04+.2*t1[0]/50,z:t1[0]/50,w:0,q1:0,q2:0}});
+  for (var i=0;i<3;i++) STEPS.push({slide:0,beat:i+1,kick:"الحجم يتغير مع الحرارة",head:h1[i],big:V1[i],unit:"م³",sub:s1[i],note:n1[i],
+    p:{x:(V1[i]/1000-1)*6,y:.04+.2*t1[i]/50,z:t1[i]/50,w:0,q1:1,q2:0}});
+
+  // slide 2: sample with rho15 = 835
+  var r15=835, T2=30, v2=vcf(r15,T2), obs=r15*v2;
+  var exp0=0, exp1=(1/v2-1)*6;
+  var h2=["عيّنة ديزل عند 15 °م. الهيدروميتر يقرأ 835.0.","سخنت العيّنة إلى 30 °م، فنزلت القراءة إلى "+f1(obs)+".","نقسم على VCF ونعيد القراءة إلى 15 °م."];
+  var s2=["الحرارة 15.0 °م، فالقراءة هي القياسية أصلاً.","العيّنة نفسها، لكن الحجم تمدّد فقلّت الكثافة. الهيدروميتر يغطس أعمق.",f1(obs)+" ÷ "+v2.toFixed(5)+" = "+f1(r15Calc())+" كغم/م³"];
+  function r15Calc(){ return r15From(obs,T2); }
+  var n2=["نقرأ الهيدروميتر عند 15 °م. لا حاجة لأي تصحيح.","نسخّن العيّنة. الهيدروميتر يغطس أعمق فتنخفض القراءة، رغم أن المنتج هو نفسه.","VCF يعتمد على الكثافة القياسية نفسها، لذلك نحسبه بالتكرار حتى يستقر الرقم. النتيجة ترجع إلى 835.0."];
+  var bigs2=[835,obs,r15Calc()], T2s=[15,30,30], ex=[exp0,exp1,exp1], mk=[0,0,1], rhoS=[835,obs,obs];
+  for (i=0;i<3;i++) STEPS.push({slide:1,beat:i,kick:"من المرصودة إلى القياسية",head:h2[i],big:bigs2[i],unit:"كغم/م³",sub:s2[i],note:n2[i],
+    p:{x:rhoS[i],y:T2s[i],z:ex[i],w:mk[i],q1:0,q2:0}});
+
+  // slide 3: 2500 m3 measured at 30 C, rho15 = 835
+  var V=2500, v3=vcf(835,30), V15=V*v3, mass=V15*835/1000, wB=Math.max(.3,1-(1-v3)*8);
+  var h3=["خزان ديزل: 2,500 م³ عند 30 °م.","نضرب في VCF فنعيد الحجم إلى 15 °م.","ثم نضرب في الكثافة القياسية فنحصل على الكتلة."];
+  var s3=["الحجم المقاس. هذه النقاط هي كل ما في الخزان.","× "+v3.toFixed(5)+". الفرق مضخّم 8 مرات في الرسم.",f1(V15)+" م³ × 835.0 كغم/م³"];
+  var n3=["نبدأ من الحجم المقاس عند حرارة الخزان.","نضرب في VCF. النقاط هي نفسها، لكنها صارت أقرب من بعضها. الانكماش في الرسم مضخّم لنراه.","الكتلة = الحجم عند 15 °م × الكثافة القياسية. وهي بالضبط الحجم المقاس × الكثافة المرصودة، فلا تعتمد على الحرارة."];
+  var bigs3=[V,V15,mass], u3=["م³","م³","طن"];
+  var wd=[1,wB,.42], yo=[0,0,-.3], co=[0,0,1];
+  for (i=0;i<3;i++) STEPS.push({slide:2,beat:i,kick:"من الحجم إلى الكتلة",head:h3[i],big:bigs3[i],unit:u3[i],sub:s3[i],note:n3[i],
+    p:{x:wd[i],y:yo[i],z:co[i],w:.05,q1:wB,q2:i>=1?1:0}});
+})();
+var NSTEP = STEPS.length, SLIDE_START = [0,4,7], BEATS = [4,3,3];
+function slideOf(n){ return STEPS[n].slide; }
+
+/* ============ state ============ */
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var g = 0, tr = null, time = 0;
+var cur = [{},{},{}], vel = [{},{},{}];
+function copyP(i,p){ cur[i]={}; vel[i]={}; for (var k in p){ cur[i][k]=p[k]; vel[i][k]=0; } }
+copyP(0,STEPS[0].p); copyP(1,STEPS[4].p); copyP(2,STEPS[7].p);
+
+/* ============ HUD ============ */
+function $(id){ return document.getElementById(id); }
+var head=$('head'), sub=$('sub'), kt=$('kt'), kn=$('kn'), bigv=$('bigv'), bigu=$('bigu'), hud=$('hud');
+function swap(el,text,delay){
+  el.classList.remove('in'); if (!reduce) el.classList.add('out');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){
+    el.textContent=''; el.classList.remove('out');
+    text.split(' ').forEach(function(w,i){
+      var s=document.createElement('span'); s.className='w'; s.textContent=w; s.style.transitionDelay=((delay||0)+i*.05)+'s';
+      el.appendChild(s); el.appendChild(document.createTextNode(' '));
+    });
+    void el.offsetWidth; requestAnimationFrame(function(){ el.classList.add('in'); });
+  }, reduce ? 0 : 220);
+}
+var numFrom = 0, numAnim = null;
+function countTo(v,dur){
+  if (numAnim) cancelAnimationFrame(numAnim);
+  var from = numFrom, t0 = performance.now();
+  if (reduce){ numFrom=v; bigv.textContent=f1(v); return; }
+  (function step(now){
+    var p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+    numFrom = from+(v-from)*e; bigv.textContent=f1(numFrom);
+    if (p<1) numAnim=requestAnimationFrame(step);
+  })(t0);
+}
+function fillStatic(el,text){
+  clearTimeout(el._t); el.classList.remove('out'); el.textContent='';
+  text.split(' ').forEach(function(w){ var s=document.createElement('span'); s.className='w'; s.style.transition='none'; s.textContent=w; el.appendChild(s); el.appendChild(document.createTextNode(' ')); });
+  el.classList.add('in');
+}
+function populateStatic(n){
+  var s=STEPS[n]; kn.textContent=s.slide+1; kt.textContent=s.kick; fillStatic(head,s.head); fillStatic(sub,s.sub);
+  bigu.textContent=s.unit; if (numAnim) cancelAnimationFrame(numAnim); numFrom=s.big; bigv.textContent=f1(s.big);
+}
+var pendingStep=null;
+function showStep(n,st){
+  pendingStep=null; var s=STEPS[n];
+  kn.textContent = s.slide+1; kt.textContent = s.kick;
+  if (s.cover){
+    hud.classList.add('hide'); numFrom=0; if (numAnim) cancelAnimationFrame(numAnim); bigv.textContent=''; bigu.textContent='';
+    swap(head,'',0); swap(sub,'',0);
+  } else {
+    hud.classList.remove('hide');
+    if (st){ populateStatic(n); }
+    else { swap(head,s.head,.1); swap(sub,s.sub,.35); bigu.textContent = s.unit; countTo(s.big,1300); }
+  }
+  $('notet').textContent = s.note; $('notem').textContent = (s.slide+1)+' / 3 · '+(s.beat+1)+' / '+BEATS[s.slide];
+  $all('#ticks i').forEach(function(t,i){ t.classList.toggle('on', i===n); });
+  $all('.over button').forEach(function(b,i){ b.setAttribute('aria-current', String(slideOf(n)===i)); });
+  try { history.replaceState(null,'','#s-'+(n+1)); } catch(e){}
+}
+function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+(function buildChrome(){
+  var t=$('ticks'); for (var i=0;i<NSTEP;i++){ t.appendChild(document.createElement('i')); if (i<NSTEP-1 && STEPS[i].slide!==STEPS[i+1].slide) t.appendChild(document.createElement('b')); }
+  var o=$('over'); for (var s=0;s<3;s++){
+    var b=document.createElement('button'); b.type='button';
+    var first=STEPS[SLIDE_START[s]+(s===0?1:0)];
+    b.innerHTML='<small>'+(s+1)+'</small><span>'+first.kick+'</span><span style="color:var(--text-2)">'+first.head+'</span>';
+    (function(s){ b.addEventListener('click',function(ev){ ev.stopPropagation(); $('over').hidden=true; go(SLIDE_START[s]); }); })(s);
+    o.appendChild(b);
+  }
+})();
+
+/* ============ navigation ============ */
+var DUR = 1500;
+function go(n){
+  n = Math.max(0, Math.min(NSTEP-1, n)); if (n===g || tr) return;
+  var from = slideOf(g), to = slideOf(n), wasCover = !!STEPS[g].cover, hadText = !STEPS[g].cover && !hud.classList.contains('hide'); g = n;
+  if (from===to){
+    // leaving the cover: keep the words back until the paper has mostly opened
+    if (wasCover && !STEPS[g].cover && !reduce){ pendingStep = g; } else showStep(g);
+    return;
+  }
+  var dir = to>from ? 1 : -1;
+  copyP(to, STEPS[g].p);
+  var tearIt = (dir>0 && !reduce), revIt = (dir<0 && !reduce);   // forward: the picture tears. back: the earlier picture heals back over the current one
+  tr = { from:from, to:to, dir:dir, tear:tearIt, rev:revIt, t0:performance.now(), dur: reduce ? 1 : ((tearIt||revIt) ? 2800 : DUR), swapped:false, overlay:false, ovTo:false };
+  // the words become part of the picture: snapshot them onto each slide so they tear / heal with it
+  if (gl && ready && !reduce){
+    if (hadText) tr.overlay = snapshotHud(ovTex);
+    if (revIt){ populateStatic(g); tr.ovTo = snapshotHud(ovTex2); }
+  }
+  if (tr.overlay || tr.ovTo){ hud.style.transition='none'; hud.classList.add('hide'); void hud.offsetWidth; requestAnimationFrame(function(){ hud.style.transition=''; }); }
+  else hud.classList.add('hide');
+}
+function toast(t,ms){ var el=$('toast'); el.textContent=t; el.style.opacity=1; clearTimeout(toast._t); toast._t=setTimeout(function(){ el.style.opacity=0; },ms||1600); }
+function toggle(id,label){ var el=$(id); el.hidden=!el.hidden; }
+document.addEventListener('keydown', function(e){
+  if (e.ctrlKey||e.metaKey||e.altKey) return;
+  var k=e.key;
+  if (k==='ArrowLeft'||k==='PageDown'||k===' '||k==='Enter'||k==='ArrowDown'){ e.preventDefault(); go(g+1); }
+  else if (k==='ArrowRight'||k==='PageUp'||k==='Backspace'||k==='ArrowUp'){ e.preventDefault(); go(g-1); }
+  else if (k==='Home') go(0); else if (k==='End') go(NSTEP-1);
+  else if (k==='m'||k==='M'||k==='ة'){ reduce=!reduce; toast(reduce?'الحركة مخفّضة: لا تمزق':'الحركة مفعّلة: التمزق يعمل',2400); }
+  else if (k==='n'||k==='N') toggle('notes');
+  else if (k==='o'||k==='O') toggle('over');
+  else if (k==='?'||k==='h'||k==='H'||k==='؟') toggle('help');
+  else if (k==='f'||k==='F'){ try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){ toast('ملء الشاشة غير متاح هنا'); }); } catch(x){ toast('ملء الشاشة غير متاح هنا'); } }
+  else if (k==='Escape'){ $('over').hidden=true; $('help').hidden=true; $('notes').hidden=true; }
+});
+var down=null;
+document.addEventListener('pointerdown', function(e){ down={x:e.clientX,y:e.clientY}; });
+document.addEventListener('pointerup', function(e){
+  if (!down) return; var dx=e.clientX-down.x, dy=e.clientY-down.y; down=null;
+  if (!$('over').hidden || e.target.closest('.help,.notes')) return;
+  if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) go(dx<0 ? g+1 : g-1);   // RTL: swipe left = forward
+  else if (Math.abs(dx)<10 && Math.abs(dy)<10) go(g+1);
+});
+if (reduce) setTimeout(function(){ toast('نظامك يخفّض الحركة، فالتمزق متوقف. اضغط M لتشغيله.',7000); },600);
+var idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT=setTimeout(function(){ document.body.classList.add('idle'); },2600); }
+document.addEventListener('pointermove', wake); wake();
+setTimeout(function(){ var h=$('hint'); if (h) h.style.opacity=0; },6000);
+
+/* ============ WebGL ============ */
+var canvas=$('gl'), gl=canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:false});
+var HEAD=[
+ '#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+ 'uniform vec2 uRes,uC; uniform float uDpr,uTime,uS; uniform vec4 uP,uQ; uniform vec3 uBg,uInk,uDim,uAcc,uOn; uniform sampler2D tPaper;',
+ 'float fillA(float d){ return 1.-smoothstep(-.75,.75,d); }',
+ 'float sdBox(vec2 p,vec2 b){ vec2 d=abs(p)-b; return length(max(d,0.))+min(max(d.x,d.y),0.); }',
+ 'vec2 hash22(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }',
+ 'float ambient(vec2 q){ vec2 u=q/56.+vec2(0.,uTime*.03); vec2 id=floor(u); vec2 f=fract(u); vec2 h=hash22(id);',
+ '  return fillA(length((f-(.2+.6*h))*56.)-1.1)*step(.55,hash22(id+7.).x)*.55; }',
+ // fixed grid of dots in "material space": stretch the region and the same dots spread apart
+ 'float dots(vec2 q,vec2 size,vec2 grid,float amp,float r){',
+ '  vec2 u=q/size*grid; vec2 b=floor(u); float cov=0.;',
+ '  for(int j=-1;j<=1;j++){ for(int i=-1;i<=1;i++){',
+ '    vec2 id=b+vec2(float(i),float(j));',
+ '    if(id.x<0.||id.y<0.||id.x>=grid.x||id.y>=grid.y) continue;',
+ '    vec2 h=hash22(id);',
+ '    vec2 w=(h-.5)*.3+amp*vec2(sin(uTime*(1.+h.x*2.)+h.y*6.2832),cos(uTime*(1.+h.y*2.)+h.x*6.2832));',
+ '    cov=max(cov,fillA(length(q-(id+.5+w)*size/grid)-r));',
+ '  } }',
+ '  return cov;',
+ '}',
+ 'float seg(float v,float a,float b){ return step(a,v)*step(v,b); }',
+ 'void main(){ vec2 W=uRes/uDpr; vec2 q=gl_FragCoord.xy/uDpr; float S=uS; vec2 l=q-uC; vec3 col=uBg;',
+ ' col=mix(col,uDim,ambient(q));'
+].join('\n');
+var TAIL='\n gl_FragColor=vec4(col,1.); }';
+
+// Slide 1: the tank. x = level rise, y = shake, z = heat
+var FS0=HEAD+[
+ 'float tw=.64*S, th=.9*S; vec2 b=l+vec2(tw*.5,th*.5);',
+ 'float h0=th*.52; float h=h0*(1.+uP.x); float hw=h+sin(b.x*.06+uTime*2.)*(.6+4.*uP.y);',
+ 'float inX=seg(b.x,3.,tw-3.);',
+ 'float liq=inX*step(3.,b.y)*(1.-smoothstep(hw-.5,hw+.5,b.y));',
+ 'col=mix(col,mix(uBg,uAcc,.12+.16*uP.z),liq);',
+ 'col=mix(col,uDim,(1.-smoothstep(.5,1.2,abs(b.y-h0)))*inX*step(.5,fract(b.x/10.)));',
+ 'col=mix(col,uAcc,(1.-smoothstep(.6,1.4,abs(b.y-hw)))*inX);',
+ 'float dv=dots(b-vec2(3.,3.),vec2(tw-6.,h-3.),vec2(12.,11.),uP.y,.0075*S)*inX*step(3.,b.y)*step(b.y,hw);',
+ 'col=mix(col,uAcc,dv*.95);',
+ 'col=mix(col,uInk,fillA(abs(sdBox(b-vec2(tw*.5,th*.5),vec2(tw*.5,th*.5)))-1.25)*step(b.y,th-2.));',
+ 'col=mix(col,uInk,fillA(sdBox(l-vec2(0.,-th*.5-.012*S),vec2(tw*.58,.006*S))));',
+ // meter ticks and a pointer that rides the surface
+ 'float tk=th/20.; float dtk=abs(fract(b.y/tk+.5)-.5)*tk; float lng=step(abs(fract(b.y/(tk*5.)+.5)-.5)*tk*5.,1.);',
+ 'col=mix(col,uDim,(1.-smoothstep(.3,1.,dtk))*seg(b.x,tw+6.,tw+11.+8.*lng)*step(0.,b.y)*step(b.y,th));',
+ 'float wd=b.x-(tw+6.); col=mix(col,uAcc,step(abs(b.y-hw),.45*wd)*seg(wd,0.,18.)*step(0.,b.y));',
+ // a dial that never moves: the mass
+ 'float gr=.1*S; vec2 gc=vec2(max(-tw*.5-.21*S,-uC.x+gr+12.),th*.28); vec2 gp=l-gc;',
+ 'col=mix(col,uInk,fillA(abs(length(gp)-gr)-1.2));',
+ 'float ang=atan(gp.x,gp.y); float tkd=abs(fract(ang/.5236+.5)-.5)*.5236*gr; col=mix(col,uDim,(1.-smoothstep(.3,1.,tkd))*seg(length(gp),gr*.8,gr*.94)*step(abs(ang),2.1));',
+ 'vec2 nd=vec2(sin(.7),cos(.7)); float dn=abs(dot(gp,vec2(nd.y,-nd.x))); col=mix(col,uAcc,(1.-smoothstep(.6,1.6,dn))*step(0.,dot(gp,nd))*step(dot(gp,nd),gr*.78));',
+ 'col=mix(col,uAcc,fillA(length(gp)-.012*S));'
+].join('\n')+TAIL;
+
+// Slide 2: cylinder, hydrometer, thermometer. x = observed density, y = T, z = expansion, w = 835 marker
+var FS1=HEAD+[
+ 'float cw=.34*S, ch=.94*S; float cb=-ch*.5;',
+ 'float yl=cb+ch*(.58+.25*uP.z)+.8*sin(l.x*.2+uTime*1.5);',
+ 'float inC=step(abs(l.x),cw*.5-1.5)*step(cb+1.5,l.y);',
+ 'col=mix(col,mix(uBg,uAcc,.14),inC*(1.-smoothstep(yl-.5,yl+.5,l.y)));',
+ 'col=mix(col,uAcc,inC*(1.-smoothstep(.6,1.4,abs(l.y-yl))));',
+ 'col=mix(col,uDim,fillA(abs(sdBox(l-vec2(0.,0.),vec2(cw*.5,ch*.5)))-1.)*step(l.y,ch*.5-2.));',
+ 'float ppu=.0032*S; float yT=yl+(uP.x-780.)*ppu;',
+ 'float dS=sdBox(l-vec2(0.,yT-50.*ppu),vec2(.011*S,50.*ppu));',
+ 'float dB=(length((l-vec2(0.,yT-100.*ppu-.085*S))/vec2(.04*S,.09*S))-1.)*.04*S;',
+ 'col=mix(col,uInk,fillA(min(dS,dB)));',
+ 'float val=780.+(yT-l.y)/ppu; float tkv=abs(fract(val/2.+.5)-.5)*2.*ppu; float lg=step(abs(fract(val/10.+.5)-.5)*10.*ppu,.9);',
+ 'float inS=step(abs(l.x),.011*S)*step(yT-100.*ppu,l.y)*step(l.y,yT);',
+ 'col=mix(col,uBg,(1.-smoothstep(.2,.9,tkv))*inS*step(abs(l.x),mix(.005*S,.011*S,lg)));',
+ 'float tx=.40*S;',
+ 'col=mix(col,uAcc,(1.-smoothstep(.6,1.4,abs(l.y-yl)))*step(.014*S,l.x)*step(l.x,tx-.06*S)*step(.5,fract(l.x/8.)));',
+ 'col=mix(col,uAcc,fillA(length(l-vec2(.014*S,yl))-3.5));',
+ // the same stem, read where it should be at 15 C
+ 'float y2=yT-(835.-780.)*ppu; float m=uP.w;',
+ 'col=mix(col,uAcc,m*(1.-smoothstep(.6,1.4,abs(l.y-y2)))*step(.014*S,l.x)*step(l.x,.12*S));',
+ 'col=mix(col,uAcc,m*fillA(abs(length(l-vec2(.014*S,y2))-6.)-1.4));',
+ 'col=mix(col,uAcc,m*(1.-smoothstep(.6,1.4,abs(l.x-.1*S)))*seg(l.y,min(yl,y2),max(yl,y2)));',
+ // thermometer
+ 'float y0=cb+.05*S, tt=ch*.5-.02*S, ln=tt-.03*S-y0;',
+ 'float tube=sdBox(l-vec2(tx,(y0+tt)*.5),vec2(.014*S,(tt-y0)*.5))-3.; float bulb=length(l-vec2(tx,y0))-.03*S;',
+ 'col=mix(col,uDim,fillA(abs(min(tube,bulb))-1.));',
+ 'float my=y0+clamp(uP.y/50.,0.,1.)*ln;',
+ 'col=mix(col,uAcc,fillA(min(sdBox(l-vec2(tx,(y0+my)*.5),vec2(.007*S,(my-y0)*.5)),length(l-vec2(tx,y0))-.022*S)));',
+ 'float tv=(l.y-y0)/ln*50.; float inT=step(0.,tv)*step(tv,50.1); float dT=abs(fract(tv/5.+.5)-.5)*5./50.*ln;',
+ 'float tl=mix(.012*S,.022*S,step(abs(fract(tv/10.+.5)-.5)*10.,.2));',
+ 'col=mix(col,uInk,(1.-smoothstep(.2,.9,dT))*inT*step(tx-.02*S-tl,l.x)*step(l.x,tx-.02*S));',
+ 'col=mix(col,uAcc,(1.-smoothstep(.4,1.2,abs(l.y-(y0+15./50.*ln))))*step(tx-.06*S,l.x)*step(l.x,tx-.02*S));'
+].join('\n')+TAIL;
+
+// Slide 3: one strip of dots. x = width, y = vertical offset, z = ink to accent, w = shake, uQ = ghost bracket
+var FS2=HEAD+[
+ 'float RW=1.05*S; float xr=RW*.5; float hh=.2*S;',
+ 'float wd=RW*uP.x; float yc=uP.y*S;',
+ 'float r=.0075*S;',
+ 'float c=dots(l-vec2(xr-wd,yc-hh*.5),vec2(wd,hh),vec2(24.,5.),uP.w,r);',
+ 'col=mix(col,mix(uInk,uAcc,uP.z),c);',
+ 'float yb=hh*.5+.05*S;',
+ // ghost brackets stay where the dots were
+ 'float x0=xr-RW; float inA=seg(l.x,x0,xr);',
+ 'col=mix(col,uDim,max((1.-smoothstep(.5,1.3,abs(l.y-yb)))*inA,(1.-smoothstep(.5,1.3,min(abs(l.x-x0),abs(l.x-xr))))*step(abs(l.y-(yb-5.)),5.5)));',
+ 'float xB=xr-RW*uQ.x; float inB=seg(l.x,xB,xr); float yb2=yb+.045*S;',
+ 'col=mix(col,uAcc,uQ.y*max((1.-smoothstep(.5,1.3,abs(l.y-yb2)))*inB,(1.-smoothstep(.5,1.3,min(abs(l.x-xB),abs(l.x-xr))))*step(abs(l.y-(yb2-5.)),5.5)));'
+].join('\n')+TAIL;
+
+// Transition: a liquid line sweeps the screen. Going forward it rises, going back it drains.
+var FST=[
+ '#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+ 'uniform sampler2D tA,tB; uniform vec2 uRes; uniform float uP,uDir,uTime; uniform vec3 uAcc;',
+ 'void main(){ vec2 uv=gl_FragCoord.xy/uRes;',
+ ' float line=uDir>0.?uP*1.2-.1:(1.-uP)*1.2-.1;',
+ ' float wave=.012*sin(uv.x*10.+uTime*3.)+.006*sin(uv.x*27.-uTime*4.1)+.004*sin(uv.x*61.+uTime*6.);',
+ ' float dd=uv.y-(line+wave);',
+ ' vec2 off=vec2(0.,.01*exp(-abs(dd)*14.)*sin(uv.x*40.+uTime*4.));',
+ ' vec3 a=texture2D(tA,uv+off).rgb; vec3 b=texture2D(tB,uv+off).rgb;',
+ ' vec3 below=uDir>0.?b:a; vec3 above=uDir>0.?a:b;',
+ ' vec3 col=mix(above,below,step(dd,0.));',
+ ' col=mix(col,uAcc,.14*(1.-smoothstep(0.,.1,-dd))*step(dd,0.));',
+ ' col=mix(col,uAcc,1.-smoothstep(0.,.003,abs(dd)));',
+ ' gl_FragColor=vec4(col,1.); }'
+].join('\n');
+
+
+/* ---- the torn paper: a 3D sheet, ported from the original deck's tear transition ---- */
+var PNOISE=[
+ 'float hash21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
+ 'vec2 hash22(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }',
+ 'float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.,1.)),f.x),f.y); }',
+ 'float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vnoise(p); p=p*2.03+7.1; a*=.5; } return s/.96875; }'
+].join('\n');
+var PCOMMON=[
+ 'uniform float uAsp,uP,uYf,uW2;',
+ 'float slow(float y){ return .075*sin(y*2.1+.8)+.034*sin(y*5.3+2.)+.012*sin(y*13.+.5); }',
+ 'float openAt(float y){ return max(0.,y-uYf); }'
+].join('\n');
+var PVS=[
+ 'attribute vec3 position; varying vec2 vP; varying float vPhi,vOver,vSg; const float CAM=3.0;',
+ PCOMMON,
+ // a point (X,Y) of one half of the sheet -> world position; phi = how far it has turned around the curl
+ 'vec3 curl(vec2 P,float sg,out float phi,out float over){ float h=openAt(P.y); float d=(P.x-slow(P.y))*sg; float R=.21+.10*smoothstep(0.,1.6,uW2)+.03*P.y; float w=.36*pow(h,1.5)+uW2*smoothstep(0.,.3,h)*(1.+sg*.045+.10*P.y); float s=w-d; float pull=sg*(.010*smoothstep(0.,.10,h)+.050*h+.02*h*h); float x=P.x, z=0.; phi=0.; over=exp(-max(d-w,0.)/(R*.9))*smoothstep(.15,1.5,w/R);',
+ ' if(s>0.){ phi=s/R; float xc=slow(P.y)+sg*w; if(phi<3.14159){ x=xc-sg*R*sin(phi); z=R*(1.-cos(phi)); } else { x=xc+sg*(s-3.14159*R); z=2.*R+.06*(s-3.14159*R); phi=3.14159; } }',
+ ' z+=.02*sin(P.y*4.+uP*17.+sg)*smoothstep(0.,1.,max(s,0.))*1.5; return vec3(x+pull,P.y-.02*max(s,0.)*smoothstep(.2,1.,h),z); }',
+ 'vec4 proj(vec3 w){ float k=(CAM-w.z)/CAM; return vec4(w.x/uAsp,w.y,0.,k); }',
+ 'void main(){ float sg=position.z; float y=mix(-1.,1.,position.y); float outer=sg*uAsp, inner=slow(y)-sg*.085; float x=mix(outer,inner,position.x);',
+ ' vP=vec2(x,y); vSg=sg; float phi,over; vec3 w=curl(vP,sg,phi,over); vPhi=phi; vOver=over; gl_Position=proj(w); }'
+].join('\n');
+var PFS_BODY=[
+ 'precision highp float; varying vec2 vP; varying float vPhi,vOver,vSg; uniform sampler2D tA,tB; uniform vec2 uRes; uniform vec3 uAcc;',
+ PNOISE, PCOMMON,
+ 'float tearFine(float y){ return .022*(fbm(vec2(y*9.,3.))-.5)*2.+.007*(vnoise(vec2(y*60.,7.))-.5)+.003*(vnoise(vec2(y*190.,2.))-.5); }',
+ // fibres sticking out of the torn edge: coverage for a point e (distance into the sheet, negative outside) at height y
+ 'float fibres(float e,float y,float px,float seed){ float a=0.; for(int L=0;L<3;L++){ float n=L==0?70.:(L==1?150.:260.); float c=floor(y*n); for(int j=-2;j<=2;j++){ float id=c+float(j); vec2 h=hash22(vec2(id,seed+float(L)*7.)); vec2 h2=hash22(vec2(id+31.,seed+float(L)*3.));',
+ '  float len=(L==0?.030:(L==1?.016:.009))*h.y*h.y*(.4+.6*h2.y); float y0=(id+h.x)/n; float k=clamp(-e/max(len,1e-4),0.,1.); float yy=y0+(h2.x-.5)*len*1.3*k+(h2.y-.5)*len*1.6*k*k; float wd=(L==0?.0012:.0008)*(1.-.75*k); float dd=abs(y-yy)-wd; float en=len+e;',
+ '  a=max(a,smoothstep(px*.7,-px*.5,dd)*smoothstep(0.,.0025,en)*(L==0?.95:.8)); } } return a; }',
+ 'void main(){ float y=vP.y, h=openAt(y); float op=h>0.?smoothstep(.002,.05,h+.006*(vnoise(vec2(y*40.,1.))-.5)):0.;',
+ ' float e0=(vP.x-slow(y))*vSg; bool nr=e0<.15; vec2 uv=vec2(vP.x/uAsp,y)*.5+.5; bool front=gl_FrontFacing;',
+ ' float e=nr?(vP.x-slow(y)-tearFine(y))*vSg:e0;',
+ ' float px=max(fwidth(e0),1e-5);',
+ ' float al=1.; if(e<.16){ float f=e<.004?fibres(e,y,max(px,fwidth(y)),vSg*5.):0.; float body=smoothstep(-px*.7,px*.7,e+mix(.02,0.,smoothstep(0.,.012,h))); al=max(body,f*op); } if(al<=.003) discard;',
+ ' vec3 n=vec3(vSg*sin(vPhi),0.,cos(vPhi)); vec3 L=normalize(vec3(-.38,.42,.82));',
+ // the bevel: where the print lifts off and the white core shows; whatever one half keeps the other has lost
+ ' float core=0.; if(nr&&op>0.){ float share=smoothstep(.38,.62,fbm(vec2(y*5.5,11.))); float wide=.006+.050*(vSg<0.?share:1.-share)*(.55+.9*fbm(vec2(y*14.,vSg*5.))); float jag=.010*(fbm(vec2(y*38.,vSg*9.))-.5)+.004*(vnoise(vec2(y*170.,vSg))-.5); core=(wide+jag)*op; if(!front) core*=.42; }',
+ ' vec3 ink; if(front){ ink=texture2D(tA,uv).rgb*(.965+.07*vnoise(vP*vec2(300.,260.))); } else { float fb=fbm(vP*vec2(70.,55.)); ink=mix(uAcc,vec3(1.),.38)*(.74+.34*fb); }',
+ ' float edge=core>0.?smoothstep(-px,px,e-core):1.; vec3 c=ink;',
+ ' float tone=1.;',
+ ' if(e<core+.02&&op>0.){',
+ '  float q=clamp(e/max(core,.001),0.,1.); float l1=.34+.22*(fbm(vec2(y*24.,3.+vSg))-.5)*2., l2=.68+.2*(fbm(vec2(y*33.,8.+vSg))-.5)*2.; vec2 fq=vec2(e*70.+y*9.*(vnoise(vec2(y*13.,1.))-.5),y*300.); float str=vnoise(fq)*.5+vnoise(fq*vec2(2.1,1.9)+7.)*.5; float fine=vnoise(vec2(e*900.,y*700.));',
+ '  vec3 w=vec3(.93,.915,.885)*(.80+.16*str+.08*fine); float st1=smoothstep(.10,0.,abs(q-l1)), st2=smoothstep(.10,0.,abs(q-l2)); w*=1.-.16*st1*step(q,l1)-.20*st2*step(q,l2)+.06*st1*step(l1,q); w*=mix(.90,1.,smoothstep(0.,.5,q));',
+ '  vec3 bl=texture2D(tB,gl_FragCoord.xy/uRes).rgb; float thin=(1.-smoothstep(0.,.75,q))*.55; w=mix(w,w*(.35+.75*bl)+bl*.10,thin);',
+ '  w*=1.-.30*exp(-max(core-e,0.)/.0045);',
+ '  c=mix(w,ink,edge); c+=edge*exp(-max(e-core,0.)/.0016)*vec3(.16)*op*(front?1.:.5); tone=mix(1.,0.,edge); }',
+ ' vec3 N=front?n:-n; float dl=max(dot(N,L),0.); float eL=front?mix(1.,(.34+.66*dl/L.z),smoothstep(0.,.25,vPhi)):(.16+1.25*dl*dl); c*=eL;',
+ ' vec3 H=normalize(L+vec3(0.,0.,1.)); float glo=pow(max(dot(N,H),0.),front?26.:14.)*smoothstep(0.,.35,vPhi);',
+ ' if(!front){ float rim=pow(1.-abs(N.z),3.); c+=vec3(.5,.6,.75)*.035*rim; } c+=vec3(.9,.95,1.)*glo*(front?.06:.05)*(1.-tone*.8);',
+ ' c*=1.-.72*vOver*(1.-smoothstep(0.,.9,vPhi));',
+ ' gl_FragColor=vec4(c*al,al); }'
+].join('\n');
+var PFS=(gl && gl.getExtension('OES_standard_derivatives')) ? '#extension GL_OES_standard_derivatives : enable\n'+PFS_BODY : '#define fwidth(x) .002\n'+PFS_BODY;
+// composite: scene, then the paper layer with a near and a far soft shadow
+var CFS=[
+ 'precision highp float; uniform sampler2D tB,tL; uniform vec2 uRes; uniform float uAsp,uS;',
+ 'float blur(vec2 uv,vec2 off,float rad){ float s=0.; for(int i=0;i<12;i++){ float a=float(i)*2.39996; float r=sqrt((float(i)+.5)/12.)*rad; s+=texture2D(tL,uv+off+vec2(cos(a)*r/uAsp,sin(a)*r)).a; } return s/12.; }',
+ 'void main(){ vec2 uv=gl_FragCoord.xy/uRes; vec4 b=texture2D(tB,uv); vec4 l=texture2D(tL,uv);',
+ ' float n=blur(uv,vec2(.006/uAsp,.010),.006), f=blur(uv,vec2(.020/uAsp,.045),.022);',
+ ' float s=1.-(1.-.62*n*uS)*(1.-.55*f*uS);',
+ ' vec3 c=b.rgb*mix(vec3(1.),vec3(.40,.43,.52),s); c=c*(1.-l.a)+l.rgb; gl_FragColor=vec4(c,1.); }'
+].join('\n');
+function makeMesh(sg){
+  var nx=96, ny=72, v=[], idx=[];
+  for (var b=0;b<=nx;b++) for (var y=0;y<=ny;y++) v.push(b/nx,y/ny,sg);
+  for (b=0;b<nx;b++) for (y=0;y<ny;y++){ var S=b*(ny+1)+y, M=S+ny+1; if (sg<0) idx.push(S,M,M+1,S,M+1,S+1); else idx.push(S,M+1,M,S,S+1,M+1); }
+  var vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+  var ib=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return {vb:vb,ib:ib,n:idx.length};
+}
+
+
+/* ---- confetti: pieces of torn paper, released by the tear front, tumbling and falling (ported from the original) ---- */
+var NPIECE=46, TEAR_DUR=2.8;
+var CVS=[
+ 'attribute vec3 position; varying vec2 vQ; varying vec4 vS; varying float vK; const float CAM=3.0; uniform float uT;',
+ PCOMMON,
+ 'vec2 hf(float x){ return fract(sin(vec2(x*127.1,x*311.7))*43758.5453); }',
+ 'vec4 proj(vec3 w){ float k=(CAM-w.z)/CAM; return vec4(w.x/uAsp,w.y,0.,k); }',
+ 'void main(){ float i=position.z; vec2 h=hf(i*1.7+2.), h2=hf(i*3.1+9.), h3=hf(i*5.7+4.);',
+ ' float y0=mix(-.98,1.02,(i+h.x)/'+NPIECE.toFixed(1)+'); float k=clamp((1.08-y0)/2.4,0.,1.); float t0=(.02+.54*k)*'+TEAR_DUR.toFixed(2)+'+h.y*.12; float t=uT-t0;',
+ ' if(t<=0.){ gl_Position=vec4(2.,2.,2.,1.); vQ=vec2(0.); vS=vec4(0.); vK=0.; return; }',
+ ' float sz=mix(.007,.034,h2.x*h2.x); float drag=1.-exp(-t*1.6);',
+ ' vec3 c=vec3(slow(y0)+(h2.y-.5)*1.1*drag+.05*sin(t*(5.+6.*h3.x)+i)*min(t,1.),y0+(.25*h3.x+.05)*drag-(.55+.5*h3.y)*t*t-.35*t*sz*8.,.05+.5*h3.x*drag);',
+ ' float a1=t*(4.+9.*h3.y)*(h.x>.5?1.:-1.)+i, a2=t*(5.+8.*h.y)+i*2.; vec2 q=position.xy*sz*vec2(1.,.75);',
+ ' float ca=cos(a1),sa=sin(a1); vec3 P=vec3(q.x*ca-q.y*sa,q.x*sa+q.y*ca,0.); float cb=cos(a2),sb=sin(a2); P=vec3(P.x,P.y*cb,P.y*sb);',
+ ' gl_Position=proj(c+P); vQ=position.xy; vS=vec4(h,h2); vK=sb; }'
+].join('\n');
+var CPFS_BODY=[
+ 'precision highp float; varying vec2 vQ; varying vec4 vS; varying float vK; uniform vec3 uAcc;',
+ PNOISE,
+ 'void main(){ float a=atan(vQ.y,vQ.x), r=length(vQ); float sd=3.+floor(vS.z*2.99), aa=a+vS.w*6.28;',
+ ' float R=.50/cos(mod(aa,6.2832/sd)-3.14159/sd)+.26*(vnoise(vec2(cos(a),sin(a))*1.7+vS.xy*40.)-.5)+.14*(vnoise(vec2(cos(a),sin(a))*9.+vS.zw*30.)-.5);',
+ ' float px=fwidth(r); float al=smoothstep(R+px,R-px,r); if(al<.01) discard;',
+ ' float ink=smoothstep(0.,px*1.5,R-.07-.26*vnoise(vQ*2.+vS.xy*9.)*step(.0,vQ.x)-r);',
+ ' vec3 w=vec3(.9,.885,.86)*(.82+.2*vnoise(vQ*9.)); vec3 c=mix(w,gl_FrontFacing?uAcc:w*.96,ink);',
+ ' c*=.62+.38*abs(vK)+.25*max(vK,0.); gl_FragColor=vec4(c*al,al); }'
+].join('\n');
+var CPFS=(gl && gl.getExtension('OES_standard_derivatives')) ? '#extension GL_OES_standard_derivatives : enable\n'+CPFS_BODY : '#define fwidth(x) .01\n'+CPFS_BODY;
+function makeConfetti(){
+  var v=[], idx=[], c=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  for (var i=0;i<NPIECE;i++){ for (var k=0;k<4;k++) v.push(c[k][0],c[k][1],i); var o=i*4; idx.push(o,o+1,o+2,o,o+2,o+3); }
+  var vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+  var ib=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return {vb:vb,ib:ib,n:idx.length};
+}
+
+var progs=[], pT, pP, pC, pF, cmesh, meshes, quad, ready=false, fbo=[null,null], fw=0, fh=0;
+var paperTex=null, paperCv=document.createElement('canvas'), paperW=0, paperH=0, paperDirty=true, paperKey='';
+function compile(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ console.error(gl.getShaderInfoLog(s)); return null; } return s; }
+function build(fsSrc,vsSrc){
+  var vs=compile(gl.VERTEX_SHADER,vsSrc||'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'), fs=compile(gl.FRAGMENT_SHADER,fsSrc);
+  if(!vs||!fs) return null;
+  var p=gl.createProgram(); gl.attachShader(p,vs); gl.attachShader(p,fs); gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(p)); return null; }
+  var u={}; ['uRes','uC','uDpr','uTime','uS','uP','uQ','uBg','uInk','uDim','uAcc','uOn','tPaper','tA','tB','uDir','tL','uAsp','uP2','uYf','uW2','uS','uT','tO'].forEach(function(n){ u[n]=gl.getUniformLocation(p,n); });
+  return {p:p,u:u,a:gl.getAttribLocation(p,vsSrc?'position':'a')};
+}
+function makeTarget(w,h){
+  var tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  var fb=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  return {tex:tex,fb:fb};
+}
+if (gl){
+  progs=[build(FS0),build(FS1),build(FS2)]; pT=build(FST); pP=build(PFS,PVS); pC=build(CFS); pO=build('precision mediump float; uniform sampler2D tO; uniform vec2 uRes; void main(){ gl_FragColor=texture2D(tO,gl_FragCoord.xy/uRes); }'); ovTex=gl.createTexture(); ovTex2=gl.createTexture(); pF=build(CPFS,CVS); ready=progs.every(Boolean)&&!!pT&&!!pP&&!!pC&&!!pF;
+  quad=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  paperTex=gl.createTexture(); if (pP) { meshes=[makeMesh(-1),makeMesh(1)]; cmesh=makeConfetti(); }
+}
+// what is printed on the paper (drawn with the 2D canvas so Arabic keeps its joins)
+function paperDraw(w,h,dpr){
+  var c=paperCv; c.width=w; c.height=h;
+  var x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w/dpr,h/dpr);
+  var cw=w/dpr, ch=h/dpr, portrait=(cw<=860||cw/ch<=1), pad=portrait?24:Math.max(48,cw*.06), R=cw-pad;
+  var big=portrait?Math.min(cw*.2,92):Math.min(cw*.105,168), fam='Cairo,"Segoe UI",Tahoma,sans-serif', cy=ch*(portrait?.46:.5);
+  var hx=function(a){ return 'rgb('+a.map(function(v){ return Math.round(v*255); }).join(',')+')'; };
+  x.fillStyle=hx(colors.acc); x.fillRect(0,0,cw,ch); x.globalAlpha=1;
+  x.direction='rtl'; x.textAlign='right'; x.textBaseline='alphabetic'; x.fillStyle=hx(colors.on);
+  x.globalAlpha=.85; x.font='600 '+(portrait?20:24)+'px '+fam; x.fillText('حاسبة الكثافة',R,cy-big*1.45);
+  x.globalAlpha=1; x.font='600 '+big+'px '+fam; x.fillText('الحجم يتغير',R,cy); x.fillText('مع الحرارة',R,cy+big*1.15);
+  x.globalAlpha=.85; x.font='400 '+(portrait?20:26)+'px '+fam; x.fillText('كيف نعرف كمية المنتج في الخزان؟',R,cy+big*1.15+(portrait?44:62));
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,paperTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+}
+if (document.fonts && document.fonts.load) document.fonts.load('600 40px Cairo').then(function(){ paperDirty=true; }).catch(function(){});
+if (!ready){ var m=document.createElement('div'); m.className='nogl'; m.textContent='الرسم يحتاج WebGL وهو غير متاح في هذا المتصفح. النص والأرقام تعمل كما هي.'; document.body.appendChild(m); }
+
+var rootEl=document.documentElement;
+function col3(name){ var v=getComputedStyle(rootEl).getPropertyValue(name).trim(), m=/^#([0-9a-f]{6})/i.exec(v); if(!m) return [.5,.5,.5]; var n=parseInt(m[1],16); return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]; }
+var colors={bg:[0,0,0],ink:[0,0,0],dim:[0,0,0],acc:[0,0,0],on:[1,1,1]};
+function readColors(){ colors.bg=col3('--c-bg'); colors.ink=col3('--c-ink'); colors.dim=col3('--c-dim'); colors.acc=col3('--c-acc'); colors.on=col3('--on-accent'); }
+function useQuad(pr){ gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.enableVertexAttribArray(pr.a); gl.vertexAttribPointer(pr.a,2,gl.FLOAT,false,0,0); }
+
+function drawScene(i,w,h,dpr){
+  var pr=progs[i]; gl.useProgram(pr.p); useQuad(pr);
+  var cssW=w/dpr, cssH=h/dpr, portrait=(cssW<=860||cssW/cssH<=1), cx,cy,S;
+  if (portrait){ S=Math.min(cssW*.9,cssH*.5); cx=cssW*.5; cy=cssH*.74; }      // y measured from the bottom
+  else { S=Math.min(cssW*.5,cssH*.82); cx=cssW*.33; cy=cssH*.5; }
+  gl.uniform2f(pr.u.uRes,w,h); gl.uniform1f(pr.u.uDpr,dpr); gl.uniform1f(pr.u.uTime,reduce?0:time);
+  gl.uniform2f(pr.u.uC,cx,cy); gl.uniform1f(pr.u.uS,S);
+  var p=cur[i];
+  gl.uniform4f(pr.u.uP,p.x||0,p.y||0,p.z||0,p.w||0); gl.uniform4f(pr.u.uQ,p.q1||0,p.q2||0,0,0);
+  gl.uniform3fv(pr.u.uBg,colors.bg); gl.uniform3fv(pr.u.uInk,colors.ink); gl.uniform3fv(pr.u.uDim,colors.dim); gl.uniform3fv(pr.u.uAcc,colors.acc); gl.uniform3fv(pr.u.uOn,colors.on);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,paperTex); gl.uniform1i(pr.u.tPaper,2);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.activeTexture(gl.TEXTURE0);
+}
+function ensureTargets(w,h){
+  if (fbo[0] && fw===w && fh===h) return;
+  fbo=[makeTarget(w,h),makeTarget(w,h),makeTarget(w,h),makeTarget(w,h)]; fw=w; fh=h; gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+
+
+/* ---- words that travel with the picture ---- */
+var ovCv=document.createElement('canvas'); var ovTex, ovTex2, pO;
+// Draws every visible word of the HUD at exactly the place the DOM put it, so swapping DOM -> canvas does not move anything.
+function snapshotHud(tex){
+  if (!gl || !tex || !pO) return false;
+  var w=canvas.width, h=canvas.height; if (!w||!h) return false;
+  var dpr=w/canvas.clientWidth, x=ovCv.getContext('2d');
+  ovCv.width=w; ovCv.height=h; x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w/dpr,h/dpr); x.textBaseline='alphabetic'; x.textAlign='left';
+  function put(el,txt){
+    var r=el.getBoundingClientRect(); if(!r.width||!txt) return;
+    var cs=getComputedStyle(el);
+    x.font=cs.font||(cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily); x.fillStyle=cs.color; x.direction=cs.direction;
+    if ('letterSpacing' in x) x.letterSpacing=(cs.letterSpacing==='normal')?'0px':cs.letterSpacing;
+    var m=x.measureText(txt), asc=m.fontBoundingBoxAscent||0, desc=m.fontBoundingBoxDescent||0;
+    x.fillText(txt,r.left,r.top+(r.height-(asc+desc))/2+asc);
+  }
+  var kr=kn.getBoundingClientRect(), kcs=getComputedStyle(kn);
+  if (kr.width){ x.fillStyle=kcs.backgroundColor; x.beginPath(); x.arc(kr.left+kr.width/2,kr.top+kr.height/2,kr.width/2,0,6.2832); x.fill();
+    x.fillStyle=kcs.color; x.font=kcs.font||'600 18px Cairo'; x.textAlign='center'; x.direction='ltr';
+    var km=x.measureText(kn.textContent); x.fillText(kn.textContent,kr.left+kr.width/2,kr.top+(kr.height-((km.fontBoundingBoxAscent||0)+(km.fontBoundingBoxDescent||0)))/2+(km.fontBoundingBoxAscent||0)); x.textAlign='left'; }
+  put(kt,kt.textContent);
+  $all('#head .w, #sub .w').forEach(function(el){ put(el,el.textContent); });
+  put(bigv,bigv.textContent); put(bigu,bigu.textContent);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ovCv);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+  return true;
+}
+function drawOverlay(target,w,h,tex){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target.fb); gl.viewport(0,0,w,h);
+  gl.useProgram(pO.p); useQuad(pO);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(pO.u.tO,2); gl.uniform2f(pO.u.uRes,w,h);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); gl.disable(gl.BLEND);
+  gl.activeTexture(gl.TEXTURE0);
+}
+
+function norm(x,a,b){ return Math.min(1,Math.max(0,(x-a)/(b-a))); }
+function sm(x){ return x*x*(3-2*x); }
+// same timing curves as the original deck's tear: front of the tear runs down, then the halves roll away
+function tearParams(p,asp){
+  var s0=norm(p,.02,.56), s=s0+(sm(s0)-s0)*.55; s+=(.012*Math.sin(s*26)+.005*Math.sin(s*61))*Math.sin(Math.PI*s);
+  var m=norm(p,.37,.995);
+  return { yf:1.08-2.4*s, w2:(asp+.98)*Math.pow(m,2.1)*(1.35-.35*m), shadow:1-sm(norm(p,.88,.985)) };
+}
+function renderSlide(i,target,w,h,dpr){
+  var tear=Math.min(1,Math.max(0,cur[0].q1||0));
+  if (i!==0 || tear>=.999){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.fb:null); gl.viewport(0,0,w,h); drawScene(i,w,h,dpr); return;
+  }
+  ensureTargets(w,h);
+  // the tank goes underneath, the printed sheet tears over it
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[2].fb); gl.viewport(0,0,w,h); drawScene(0,w,h,dpr);
+  tearPass(fbo[2].tex,paperTex,tear,target,w,h);
+}
+// sceneTex = what is revealed, printTex = the sheet that tears, p = tear progress 0..1
+function tearPass(sceneTex,printTex,tear,target,w,h){
+  ensureTargets(w,h);
+  var asp=w/h, tp=tearParams(tear,asp);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[3].fb); gl.viewport(0,0,w,h); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(pP.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,sceneTex); gl.uniform1i(pP.u.tB,0);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,printTex); gl.uniform1i(pP.u.tA,2);
+  gl.uniform1f(pP.u.uAsp,asp); gl.uniform1f(pP.u.uP,tear); gl.uniform1f(pP.u.uYf,tp.yf); gl.uniform1f(pP.u.uW2,tp.w2);
+  gl.uniform2f(pP.u.uRes,w,h); gl.uniform3fv(pP.u.uAcc,colors.acc);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  for (var k=0;k<2;k++){
+    var ms=meshes[k]; gl.bindBuffer(gl.ARRAY_BUFFER,ms.vb); gl.enableVertexAttribArray(pP.a); gl.vertexAttribPointer(pP.a,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ms.ib); gl.drawElements(gl.TRIANGLES,ms.n,gl.UNSIGNED_SHORT,0);
+  }
+  gl.disableVertexAttribArray(pP.a);
+  // the pieces the tear throws off
+  gl.useProgram(pF.p);
+  gl.uniform1f(pF.u.uAsp,asp); gl.uniform1f(pF.u.uP,tear); gl.uniform1f(pF.u.uYf,tp.yf); gl.uniform1f(pF.u.uW2,tp.w2);
+  gl.uniform1f(pF.u.uT,tear*TEAR_DUR); gl.uniform3fv(pF.u.uAcc,colors.acc);
+  gl.bindBuffer(gl.ARRAY_BUFFER,cmesh.vb); gl.enableVertexAttribArray(pF.a); gl.vertexAttribPointer(pF.a,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,cmesh.ib); gl.drawElements(gl.TRIANGLES,cmesh.n,gl.UNSIGNED_SHORT,0);
+  gl.disableVertexAttribArray(pF.a); gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.fb:null); gl.viewport(0,0,w,h);
+  gl.useProgram(pC.p); useQuad(pC);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,sceneTex); gl.uniform1i(pC.u.tB,0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,fbo[3].tex); gl.uniform1i(pC.u.tL,1);
+  gl.uniform2f(pC.u.uRes,w,h); gl.uniform1f(pC.u.uAsp,asp); gl.uniform1f(pC.u.uS,tp.shadow);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4); gl.activeTexture(gl.TEXTURE0);
+}
+
+/* springs: a little overshoot so the liquid settles instead of sliding */
+function stepSprings(dt){
+  var tgt=STEPS[g].p, slide=slideOf(g), w=7, z=.8;
+  for (var s=0;s<3;s++){
+    var tp = s===slide ? tgt : cur[s];
+    for (var k in tp){
+      if (reduce || s!==slide){ cur[s][k]=tp[k]; vel[s][k]=0; continue; }
+      var x=cur[s][k], v=vel[s][k]||0, n=Math.max(1,Math.ceil(dt/.008)), h=dt/n;
+      var ww=w, zz=z; if (s===0 && k==='q1'){ ww=2.1; zz=1.05; }       // the tear runs slow and does not bounce
+      for (var j=0;j<n;j++){ v += ((tp[k]-x)*ww*ww - 2*zz*ww*v)*h; x += v*h; }
+      cur[s][k]=x; vel[s][k]=v;
+    }
+  }
+}
+function ease(p){ return p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2; }
+
+var last=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  var dt=last?Math.min(.05,(ts-last)/1000):.016; last=ts; time+=dt;
+  stepSprings(dt);
+  if (pendingStep!==null && cur[0].q1>.68){ showStep(pendingStep); }
+  if (tr){
+    var p=Math.min(1,(ts-tr.t0)/tr.dur);
+    if (!tr.swapped && p>=(tr.rev?.97:(tr.tear?.62:.5))){
+      tr.swapped=true; if (tr.rev) hud.style.transition='none';
+      showStep(g,tr.rev); if (!STEPS[g].cover) hud.classList.remove('hide');
+      if (tr.rev) requestAnimationFrame(function(){ hud.style.transition=''; }); }
+    if (p>=1) tr=null;
+  }
+  if (!ready) return;
+  var dpr=Math.min(window.devicePixelRatio||1,2), w=Math.max(1,Math.round(canvas.clientWidth*dpr)), h=Math.max(1,Math.round(canvas.clientHeight*dpr));
+  if (canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; }
+  readColors(); var accKey=colors.acc.join(','); if (accKey!==paperKey){ paperKey=accKey; paperDirty=true; }
+  if (paperDirty || paperW!==w || paperH!==h){ paperDraw(w,h,dpr); paperW=w; paperH=h; paperDirty=false; }
+  if (!tr){ renderSlide(slideOf(g),null,w,h,dpr); return; }
+  ensureTargets(w,h);
+  // render both scenes into textures, then let the liquid line decide which one you see
+  if (tr.rev){
+    var rp=Math.min(1,(ts-tr.t0)/tr.dur);
+    renderSlide(tr.to,fbo[0],w,h,dpr);   if (tr.ovTo)    drawOverlay(fbo[0],w,h,ovTex2);
+    renderSlide(tr.from,fbo[1],w,h,dpr); if (tr.overlay) drawOverlay(fbo[1],w,h,ovTex);
+    tearPass(fbo[1].tex,fbo[0].tex,1-rp,null,w,h); return;
+  }
+  for (var n=0;n<2;n++){
+    renderSlide(n===0?tr.from:tr.to,fbo[n],w,h,dpr);
+    if (n===0 && tr.overlay) drawOverlay(fbo[0],w,h,ovTex);
+  }
+  if (tr.tear){ tearPass(fbo[1].tex,fbo[0].tex,Math.min(1,(ts-tr.t0)/tr.dur),null,w,h); return; }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,w,h);
+  gl.useProgram(pT.p); useQuad(pT);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,fbo[0].tex); gl.uniform1i(pT.u.tA,0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,fbo[1].tex); gl.uniform1i(pT.u.tB,1);
+  gl.uniform2f(pT.u.uRes,w,h); gl.uniform1f(pT.u.uTime,time); gl.uniform1f(pT.u.uDir,tr.dir);
+  gl.uniform1f(pT.u.uP,ease(Math.min(1,(ts-tr.t0)/tr.dur))); gl.uniform3fv(pT.u.uAcc,colors.acc);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.activeTexture(gl.TEXTURE0);
+}
+window.addEventListener('hashchange',function(){ var m=/^#s-(\d+)$/.exec(location.hash); if(m && +m[1]-1!==g && +m[1]<=NSTEP){ go(+m[1]-1); } });
+requestAnimationFrame(frame);
+
+/* start (a hash like #s-5 opens that beat) */
+(function(){
+  var m=/^#s-(\d+)$/.exec(location.hash), n=m&&+m[1]>=1&&+m[1]<=NSTEP?+m[1]-1:0;
+  g=n; var s=slideOf(n); copyP(s,STEPS[n].p); showStep(n);
+})();
+})();
+</script>

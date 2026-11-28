@@ -1,0 +1,221 @@
+<title>نموذج انتقال القطرة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* A test bench, not a deck: one transition on two sample slides, with a scrubber so every frame can be judged. */
+:root{
+  --bg:#202020; --panel:#2B2B2B; --text:#FFFFFF; --text-2:#FFFFFFC9; --text-3:#FFFFFF5D; --line:#FFFFFF14; --control:#3B3B3B;
+  --accent:#B4A0FF; --on-accent:#000000E6;
+  --c-bg:#202020; --c-ink:#C4C4C4; --c-dim:#3A3A3A; --c-acc:#B4A0FF;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F3F3F3; --panel:#FFFFFF; --text:#1A1A1A; --text-2:#5D5D5D; --text-3:#9E9E9E; --line:#0000001F; --control:#EDEAFA;
+    --accent:#6B4FD8; --on-accent:#FFFFFF;
+    --c-bg:#F3F3F3; --c-ink:#3A3A3A; --c-dim:#D8D4E6; --c-acc:#6B4FD8; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F3F3F3; --panel:#FFFFFF; --text:#1A1A1A; --text-2:#5D5D5D; --text-3:#9E9E9E; --line:#0000001F; --control:#EDEAFA;
+  --accent:#6B4FD8; --on-accent:#FFFFFF;
+  --c-bg:#F3F3F3; --c-ink:#3A3A3A; --c-dim:#D8D4E6; --c-acc:#6B4FD8; color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#202020; --panel:#2B2B2B; --text:#FFFFFF; --text-2:#FFFFFFC9; --text-3:#FFFFFF5D; --line:#FFFFFF14; --control:#3B3B3B;
+  --accent:#B4A0FF; --on-accent:#000000E6;
+  --c-bg:#202020; --c-ink:#C4C4C4; --c-dim:#3A3A3A; --c-acc:#B4A0FF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 18px/26px Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+.app{height:100%;max-width:1400px;margin-inline:auto;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px}
+.stage{position:relative;border-radius:5px;overflow:hidden;border:1px solid var(--line);min-height:240px}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:16px 21px;display:grid;gap:16px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.btn{height:47px;padding-inline:21px;border-radius:5px;border:1px solid var(--line);background:var(--control);color:var(--text);font:inherit;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600;border-color:transparent}
+.btn.pri{background:var(--accent);color:var(--on-accent);font-weight:600;border-color:transparent;min-width:96px}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--accent);height:21px}
+.ro{color:var(--text-2);min-width:130px;direction:ltr;text-align:right}
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.thumbs button{all:unset;cursor:pointer;display:grid;gap:5px;text-align:center;color:var(--text-2)}
+.thumbs canvas{width:100%;aspect-ratio:16/9;border-radius:5px;border:1px solid var(--line);display:block}
+.thumbs button:hover canvas,.thumbs button:focus-visible canvas{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:31px;text-align:center;color:var(--text-2)}
+@media (max-width:700px){.thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}.btn{padding-inline:16px}}
+</style>
+
+<div class="app" dir="rtl" lang="ar">
+  <div class="stage"><canvas id="gl" aria-label="انتقال القطرة بين شريحتين"></canvas></div>
+  <section class="panel">
+    <div class="row">
+      <button class="btn pri" id="play" type="button">تشغيل</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="زمن الانتقال">
+      <span class="ro" id="ro">0.00 ث</span>
+    </div>
+    <div class="row">
+      <span style="color:var(--text-2)">الأسلوب</span>
+      <button class="btn" id="mFlat" type="button" aria-pressed="false">مسطّح</button>
+      <button class="btn" id="mReal" type="button" aria-pressed="true">شبه واقعي</button>
+      <span style="color:var(--text-2)">المدة</span>
+      <button class="btn" id="d3" type="button" aria-pressed="true">3 ث</button>
+      <button class="btn" id="d6" type="button" aria-pressed="false">6 ث (بطيء)</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var canvas=document.getElementById('gl'), gl=canvas.getContext('webgl',{antialias:false,alpha:false});
+var dur=3, real=1, tNow=0, playing=false, lastTs=0;
+var FRAMES=[[.10,'القطرة تسقط'],[.22,'لحظة الارتطام'],[.32,'الرذاذ والنفث'],[.48,'الموجات تتسع'],[.68,'الشريحة الجديدة'],[.92,'تهدأ']];
+
+var FS=[
+ '#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+ 'uniform sampler2D tA,tB; uniform vec2 uRes; uniform float uD,uReal; uniform vec3 uAcc;',
+ 'const float TI=.22; const float TOT=3.;',
+ 'vec2 hash12(float n){ return fract(sin(vec2(n*127.1,n*311.7))*43758.5453); }',
+ 'float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }',
+ // height of the ripple at distance r, s seconds after impact: a packet that rides the leading edge and decays behind it
+ 'float frontR(float s){ return .58*pow(max(s,0.),1.1); }',
+ 'float hgt(float r,float s){ float x=r-frontR(s); float env=exp(-pow(max(-x,0.)/.15,1.3))*smoothstep(.02,-.01,x);',
+ '  float amp=.0052/(1.+r*4.)*exp(-s*.75); return amp*sin(x*27.)*env*smoothstep(0.,.05,s); }',
+ 'vec2 uv; float asp; vec2 P; float useB;',
+ // glass: lens (inverted, magnified picture), tint, darker rim, one highlight on the upper-left edge
+ 'vec3 glass(vec3 col,float d,vec2 lc){ float inside=1.-smoothstep(-.0016,.0016,d); if(inside<=0.) return col;',
+ '  vec2 cuv=lc/vec2(asp,1.)+.5; vec2 su=cuv+(uv-cuv)*-.6; vec3 lens=mix(texture2D(tA,su).rgb,texture2D(tB,su).rgb,useB);',
+ '  vec3 g=mix(lens,uAcc,.38); vec3 c2=mix(uAcc,g,uReal); float rim=smoothstep(-.011,0.,d);',
+ '  c2*=1.-.30*rim*uReal; vec2 dir=normalize(P-lc+vec2(1e-4)); float spec=pow(max(dot(dir,normalize(vec2(-.6,.8))),0.),10.)*smoothstep(-.028,-.009,d)*(1.-smoothstep(-.009,-.002,d));',
+ '  c2+=vec3(1.)*spec*.55*uReal; return mix(col,c2,inside); }',
+ 'void main(){ uv=gl_FragCoord.xy/uRes; asp=uRes.x/uRes.y; P=(uv-.5)*vec2(asp,1.); float t=uD;',
+ ' if(t>=.999){ gl_FragColor=vec4(texture2D(tB,uv).rgb,1.); return; }',
+ ' vec2 c=vec2(0.,-.04); float s=(t-TI)*TOT; useB=step(.35,s);',
+ ' vec2 q=P-c; float r=length(q); vec2 grad=vec2(0.);',
+ ' if(s>0.){ float e=.003; float dh=(hgt(r+e,s)-hgt(r-e,s))/(2.*e); grad=dh*q/max(r,1e-4); }',
+ ' vec2 off=grad*2.0*uReal; vec2 uvr=uv+off/vec2(asp,1.);',
+ ' vec3 a=texture2D(tA,uvr).rgb, b=texture2D(tB,uvr).rgb;',
+ ' float Rr=frontR(s); float reveal=s>0.?1.-smoothstep(Rr-.006,Rr+.002,r+hgt(r,s)*.8):0.;',
+ ' vec3 col=mix(a,b,reveal);',
+ ' if(s>0.){ float lit=dot(grad,normalize(vec2(-.6,.8)))*uReal;',
+ '   col+=vec3(1.)*clamp(lit*22.,0.,1.)*.20; col*=1.-clamp(-lit*22.,0.,1.)*.14; col=mix(col,uAcc,clamp(abs(lit)*10.,0.,1.)*.05);',
+ '   float ed=exp(-pow((r-Rr)/.006,2.)); col=mix(col,vec3(1.),ed*.16*uReal); col=mix(col,uAcc,ed*.55*(1.-uReal)); }',
+ // the falling drop: accelerates under gravity, stretches into a teardrop
+ ' if(t<TI){ float tau=t/TI; float y=.62-.66*tau*tau; float st=1.+.7*tau; float r0=.05; vec2 dc=vec2(0.,y);',
+ '   float d1=length(P-dc)-r0*(1.-.1*(st-1.)); vec2 tq=(P-(dc+vec2(0.,r0*1.3*st)))/vec2(r0*.6,r0*1.9*st); float d2=(length(tq)-1.)*r0*.6;',
+ '   col=glass(col,smin(d1,d2,r0*.7),dc); }',
+ // splash: ten droplets thrown up from the impact on ballistic arcs
+ ' if(s>0.&&s<1.2){ for(int k=0;k<10;k++){ vec2 h=hash12(float(k)+3.1); float ang=1.1+(h.x-.5)*1.3; if(h.y>.5) ang=3.14159-ang;',
+ '     float v=.40+.42*h.y; vec2 pk=c+vec2(cos(ang),sin(ang))*v*s+vec2(0.,-.8*1.7*s*s); float rr=.008+.008*h.x;',
+ '     if(pk.y>c.y){ col=glass(col,length(P-pk)-rr*(1.-smoothstep(.9,1.2,s)),pk); } } }',
+ // the jet that rises from the centre and falls back
+ ' if(s>0.&&s<.6){ float hj=.10*sin(3.14159*s/.6); if(hj>.004){ float wj=.014*(1.-.5*clamp((P.y-c.y)/hj,0.,1.));',
+ '     float dJ=max(abs(P.x)-wj,max(c.y-P.y,P.y-(c.y+hj))); float bead=length(P-(c+vec2(0.,hj)))-.021; col=glass(col,min(dJ,bead),c+vec2(0.,hj*.6)); } }',
+ ' gl_FragColor=vec4(col,1.); }'
+].join('\n');
+
+var prog=null, tex=[null,null], loc={}, quad=null;
+function compile(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ console.error(gl.getShaderInfoLog(s)); return null; } return s; }
+if (gl){
+  var vs=compile(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'), fs=compile(gl.FRAGMENT_SHADER,FS);
+  if (vs&&fs){
+    prog=gl.createProgram(); gl.attachShader(prog,vs); gl.attachShader(prog,fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(prog)); prog=null; }
+  }
+  if (prog){
+    ['uRes','uD','uReal','uAcc','tA','tB'].forEach(function(n){ loc[n]=gl.getUniformLocation(prog,n); });
+    quad=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    tex=[gl.createTexture(),gl.createTexture()];
+  }
+}
+if (!prog){ var m=document.createElement('div'); m.className='nogl'; m.textContent='الرسم يحتاج WebGL وهو غير متاح في هذا المتصفح.'; canvas.parentNode.appendChild(m); }
+
+/* two sample slides. Fine lines and a ring are there on purpose: refraction is only visible on detail. */
+function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function slideCanvas(w,h,variant){
+  var c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d'), u=h/720;
+  x.fillStyle=css('--c-bg'); x.fillRect(0,0,w,h);
+  x.strokeStyle=css('--c-dim'); x.lineWidth=Math.max(1,1.2*u);
+  for (var gx=0; gx<w; gx+=48*u){ x.beginPath(); x.moveTo(gx,0); x.lineTo(gx,h); x.stroke(); }
+  for (var gy=0; gy<h; gy+=48*u){ x.beginPath(); x.moveTo(0,gy); x.lineTo(w,gy); x.stroke(); }
+  x.strokeStyle=css('--c-acc'); x.lineWidth=3*u;
+  for (var k=1;k<=3;k++){ x.beginPath(); x.arc(w*(variant?.28:.72),h*.5,h*.14*k,0,6.2832); x.stroke(); }
+  x.direction='rtl'; x.textAlign='right'; x.textBaseline='alphabetic';
+  var R=w-72*u, fam='Cairo,"Segoe UI",Tahoma,sans-serif';
+  if (variant){ x.textAlign='left'; R=72*u; x.direction='ltr'; x.fillStyle=css('--c-ink'); x.font='600 '+(34*u)+'px '+fam; x.fillText('Standard density',R,h*.34);
+    x.fillStyle=css('--c-acc'); x.font='600 '+(190*u)+'px '+fam; x.fillText('835.0',R,h*.64);
+    x.fillStyle=css('--c-ink'); x.font='400 '+(30*u)+'px '+fam; x.fillText('kg/m³ at 15 °C',R,h*.74); }
+  else { x.fillStyle=css('--c-ink'); x.font='600 '+(40*u)+'px '+fam; x.fillText('الحجم يتغير مع الحرارة',R,h*.34);
+    x.fillStyle=css('--c-acc'); x.font='600 '+(190*u)+'px '+fam; x.fillText('1,026.2',R,h*.64);
+    x.fillStyle=css('--c-ink'); x.font='400 '+(30*u)+'px '+fam; x.fillText('م³ عند 45 °م',R,h*.74); }
+  return c;
+}
+function upload(i,c){
+  gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,tex[i]);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+}
+function hexRGB(s){ var m=/^#([0-9a-f]{6})/i.exec(s); if(!m) return [.5,.5,.5]; var n=parseInt(m[1],16); return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]; }
+
+var tw=0, th=0, dirty=true, accKey='';
+function draw(t){
+  if (!prog) return;
+  var dpr=Math.min(window.devicePixelRatio||1,1.5), w=Math.max(2,Math.round(canvas.clientWidth*dpr)), h=Math.max(2,Math.round(canvas.clientHeight*dpr));
+  if (canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; }
+  var ak=css('--c-acc')+css('--c-bg'); if (ak!==accKey){ accKey=ak; dirty=true; }
+  if (dirty||tw!==w||th!==h){ upload(0,slideCanvas(w,h,0)); upload(1,slideCanvas(w,h,1)); tw=w; th=h; dirty=false; }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,w,h); gl.useProgram(prog);
+  var a=gl.getAttribLocation(prog,'a'); gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex[0]); gl.uniform1i(loc.tA,0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,tex[1]); gl.uniform1i(loc.tB,1);
+  gl.uniform2f(loc.uRes,w,h); gl.uniform1f(loc.uD,t); gl.uniform1f(loc.uReal,real); var ac=hexRGB(css('--c-acc')); gl.uniform3f(loc.uAcc,ac[0],ac[1],ac[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+var scrub=document.getElementById('scrub'), ro=document.getElementById('ro'), playBtn=document.getElementById('play');
+function set(t){ tNow=Math.min(1,Math.max(0,t)); scrub.value=Math.round(tNow*1000); ro.textContent=(tNow*dur).toFixed(2)+' ث'; draw(tNow); }
+function frame(ts){
+  if (!playing) return;
+  var dt=lastTs?Math.min(.05,(ts-lastTs)/1000):0; lastTs=ts; var n=tNow+dt/dur;
+  if (n>=1){ set(1); playing=false; playBtn.textContent='إعادة'; return; }
+  set(n); requestAnimationFrame(frame);
+}
+playBtn.addEventListener('click',function(){
+  if (playing){ playing=false; playBtn.textContent='تشغيل'; return; }
+  if (tNow>=.999) set(0); playing=true; lastTs=0; playBtn.textContent='إيقاف'; requestAnimationFrame(frame);
+});
+scrub.addEventListener('input',function(){ playing=false; playBtn.textContent='تشغيل'; set(scrub.value/1000); });
+function pick(btnOn,btnOff){ btnOn.setAttribute('aria-pressed','true'); btnOff.setAttribute('aria-pressed','false'); }
+document.getElementById('mFlat').addEventListener('click',function(){ real=0; pick(this,document.getElementById('mReal')); draw(tNow); buildThumbs(); });
+document.getElementById('mReal').addEventListener('click',function(){ real=1; pick(this,document.getElementById('mFlat')); draw(tNow); buildThumbs(); });
+document.getElementById('d3').addEventListener('click',function(){ dur=3; pick(this,document.getElementById('d6')); set(tNow); });
+document.getElementById('d6').addEventListener('click',function(){ dur=6; pick(this,document.getElementById('d3')); set(tNow); });
+
+/* the six storyboard frames, rendered live from the same shader */
+var thumbs=document.getElementById('thumbs'), tcv=[];
+FRAMES.forEach(function(f){
+  var b=document.createElement('button'); b.type='button'; var c=document.createElement('canvas'); c.width=320; c.height=180;
+  var l=document.createElement('span'); l.textContent=f[1]; b.appendChild(c); b.appendChild(l); thumbs.appendChild(b); tcv.push(c);
+  b.addEventListener('click',function(){ playing=false; playBtn.textContent='تشغيل'; set(f[0]); });
+});
+function buildThumbs(){
+  if (!prog) return; var keep=tNow;
+  FRAMES.forEach(function(f,i){ draw(f[0]); tcv[i].getContext('2d').drawImage(canvas,0,0,320,180); });
+  draw(keep);
+}
+window.addEventListener('resize',function(){ draw(tNow); });
+new MutationObserver(function(){ dirty=true; draw(tNow); buildThumbs(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ dirty=true; draw(tNow); buildThumbs(); });
+function start(){ dirty=true; set(.48); buildThumbs(); }
+if (document.fonts&&document.fonts.load) document.fonts.load('600 40px Cairo').then(start,start); else start();
+setTimeout(start,1200);
+})();
+</script>
