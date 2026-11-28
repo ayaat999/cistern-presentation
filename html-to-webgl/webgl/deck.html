@@ -122,6 +122,16 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
 .ov{direction:ltr;position:absolute;inset:0;width:1920px;height:1080px;overflow:visible}
 .ov .co{transition:opacity .3s}
 .nt .list li,.nt .ov .co{transition:none}
+.stepbox{position:absolute;left:96px;bottom:250px;display:flex;align-items:baseline;gap:34px;direction:ltr;width:1040px}
+.stepbox .bn{font-family:'IBM Plex Sans';font-weight:600;font-size:150px;line-height:1;color:var(--c-accent);opacity:0;font-variant-numeric:tabular-nums;transition:opacity .4s}
+.stepbox .bt{direction:rtl;font-size:54px;font-weight:600;line-height:1.25;color:var(--c-ink);opacity:0;transition:opacity .4s;flex:1;text-align:right}
+.tl{position:absolute;left:96px;bottom:130px;width:1040px;height:22px;direction:ltr}
+.tl .ln{position:absolute;left:0;right:0;top:9px;height:4px;background:#2e2e2e;border-radius:2px}
+.tl .ln b{display:block;height:100%;width:0;background:var(--c-accent);border-radius:2px;transition:width .8s var(--ease)}
+.tl .dt{position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:#2e2e2e;transition:background .4s,transform .4s}
+.tl .dt.on{background:var(--c-accent)}
+.tl .dt.cur{transform:scale(1.35)}
+.nt .stepbox .bn,.nt .stepbox .bt,.nt .tl .ln b,.nt .tl .dt{transition:none}
 .bottom3{position:absolute;left:96px;bottom:84px;display:flex;flex-direction:column;gap:40px;direction:ltr}
 .bars{display:flex;flex-direction:column;gap:22px;width:600px;opacity:0}
 .bars .row{display:flex;direction:rtl;align-items:center;gap:28px}
@@ -174,6 +184,22 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
         </div>
         <div class="big3" id="big3"><span id="tv3">15</span><small>°C</small></div>
       </div>
+    </div>
+    <div class="layer" id="s4" style="display:none">
+      <div class="tb2">
+        <h1 class="title t2" id="title4"><span class="w">إجراء</span> <span class="w">القياس</span></h1>
+        <p class="sub" id="sub4">التسلسل المعتمد</p>
+        <p class="en2" id="en4">Measurement Procedure · Standard Sequence</p>
+      </div>
+      <div class="pg" id="pg4">04 / 09</div>
+      <div class="stepbox" id="stepbox"><div class="bn" id="bn4">01</div><div class="bt" id="bt4"></div></div>
+      <div class="tl" id="tl4"><i class="ln"><b id="tlfill"></b></i><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span></div>
+      <svg class="ov" id="ov4" viewBox="0 0 1920 1080"><g id="camg4">
+        <line id="plumb" x1="1330" y1="0" x2="1330" y2="1080" stroke="#B6E03C" stroke-width="3" stroke-dasharray="14 12" opacity="0"/>
+        <line id="eyeln" x1="0" y1="446" x2="1920" y2="446" stroke="#B6E03C" stroke-width="3" stroke-dasharray="1920" stroke-dashoffset="1920" opacity="0"/>
+        <g id="thermo" opacity="0"><rect x="1242" y="70" width="16" height="690" rx="8" fill="#222" stroke="#D0D0D0" stroke-width="4"/><circle cx="1250" cy="772" r="19" fill="#222" stroke="#D0D0D0" stroke-width="4"/><rect id="merc" x="1246" y="700" width="8" height="70" rx="4" fill="#B6E03C"/><circle cx="1250" cy="772" r="12" fill="#B6E03C"/><path d="M1258 120h12M1258 200h12M1258 280h12M1258 360h12M1258 440h12M1258 520h12M1258 600h12" stroke="#D0D0D0" stroke-width="3"/></g>
+        <text id="tval" x="1150" y="90" text-anchor="end" fill="#B6E03C" font-family="IBM Plex Sans" font-size="54" font-weight="600" opacity="0">26.5 °C</text>
+      </g></svg>
     </div>
     <div class="toast" id="toast"></div>
   </div>
@@ -304,6 +330,8 @@ var FST=['#version 300 es','precision highp float;',
 'vec3 B(vec2 uv){ return texture(tB,clamp(uv,0.,1.)).rgb; }',
 'float eio(float x){ x=clamp(x,0.,1.); return x*x*(3.-2.*x); }',
 'float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
+'float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y); }',
+'float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=p*2.03+7.1; a*=.5; } return s/.96875; }',
 'void main(){ vec2 uv=gl_FragCoord.xy/uRes; float p=uP; vec3 c=A(uv); vec2 cc=vec2(.5);',
 ' if(p>=1.){ o=vec4(B(uv),1.); return; }',
 ' if(uMode==0){ c=mix(A(uv),B(uv),eio(p)); }',
@@ -348,8 +376,33 @@ var FST=['#version 300 es','precision highp float;',
 // 13 haze: شيمر حراري يذوّب الشريحة
 ' else if(uMode==13){ float amp=.022*sin(p*3.14159); vec2 d=vec2(sin(uv.y*55.+p*22.)*amp,sin(uv.x*35.-p*17.)*amp*.6); float n=hash(floor(gl_FragCoord.xy/6.))*.25; c=mix(A(uv+d),B(uv+d),smoothstep(.38,.62,p+n*sin(p*3.14159))); c+=LIQ*.12*sin(p*3.14159); }',
 // 14 ruler: أعمدة مثل تدريج المسطرة تتعبى بطول مختلف وخط ليموني بالحافة
-' else { float nb=48.; float i=floor(uv.x*nb); float f=fract(uv.x*nb); float t=eio((p*1.55-hash(vec2(i,1.))*.5)/.85); float front=1.-t; float m=step(uv.y,front)*0.+step(front,uv.y);',
+' else if(uMode==14){ float nb=48.; float i=floor(uv.x*nb); float f=fract(uv.x*nb); float t=eio((p*1.55-hash(vec2(i,1.))*.5)/.85); float front=1.-t; float m=step(uv.y,front)*0.+step(front,uv.y);',
 '   c=mix(A(uv),B(uv),step(uv.y,t)); float ln=1.-smoothstep(1.,2.5,abs(uv.y-t)*uRes.y); float tick=mod(i,5.)<.5?1.:.55; c=mix(c,LIME,ln*tick*(1.-step(1.,p))); c*=.9+.1*smoothstep(0.,.08,min(f,1.-f)); }',
+// 15 pixelate: تتحول لمربعات كبيرة وبعدين تتفتح على الجاية
+' else if(uMode==15){ float k=p<.5?eio(p*2.):eio(2.-p*2.); float sz=mix(1.,70.,k); vec2 uq=(floor(gl_FragCoord.xy/sz)+.5)*sz/uRes; c=p<.5?A(uq):B(uq); }',
+// 16 glitch: شرائح تنزاح والقنوات تنفصل وخطوط مسح
+' else if(uMode==16){ float n=floor(uv.y*30.); float st=floor(p*16.); float h=hash(vec2(n,st)); float act=step(.55,h)*sin(p*3.14159); float off=(hash(vec2(n,st+3.))-.5)*.30*act; float sw=step(hash(vec2(n,9.)),p*1.25-.12);',
+'   vec3 o3; for(int ch=0;ch<3;ch++){ vec2 u2=vec2(uv.x+off+(float(ch)-1.)*.012*act,uv.y); o3[ch]=mix(A(u2)[ch],B(u2)[ch],sw); } c=o3*(.93+.07*sin(uv.y*uRes.y*1.6)); c+=LIME*.10*act*step(.9,h); }',
+// 17 kaleido: مرايا تتكرر وتدور
+' else if(uMode==17){ vec2 q=(uv-.5)*vec2(ASP,1.); float ang=atan(q.y,q.x)+p*2.2; float r=length(q); float seg=3.14159/6.; float a=abs(mod(ang,2.*seg)-seg); vec2 uk=vec2(cos(a),sin(a))*r/vec2(ASP,1.)+.5; float k=sin(p*3.14159); vec2 um=mix(uv,uk,k); c=mix(A(um),B(um),smoothstep(.45,.55,p)); }',
+// 18 shatter: تتكسر لشظايا تنزاح وتتلاشى
+' else if(uMode==18){ vec2 q=uv*vec2(ASP,1.)*6.; vec2 gi=floor(q); float d1=9.,d2=9.; vec2 bc=vec2(0.); vec2 bid=vec2(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=gi+vec2(float(x),float(y)); vec2 cen=g+.5+(vec2(hash(g),hash(g+5.))-.5)*.8; float d=length(q-cen); if(d<d1){ d2=d1; d1=d; bc=cen; bid=g; } else if(d<d2){ d2=d; } }',
+'   float h=hash(bid), h2=hash(bid+9.); float e=eio((p*1.7-h*.45)/.7); vec2 dsp=vec2((h-.5)*.20,-(h2*.10+.04))*e; vec2 us=uv-dsp/vec2(1.,1.); float crack=smoothstep(.0,.07,d2-d1); float al=(1.-smoothstep(.55,1.,e))*mix(.5,1.,crack);',
+'   c=mix(B(uv),A(us),al); c=mix(c,LIME,(1.-crack)*.5*sin(p*3.14159)*(1.-step(1.,p))*step(.001,p)); }',
+// 19 cube: مكعب يدور
+' else if(uMode==19){ float b=1.-eio(p); float sh; vec2 u2; if(uv.x<b){ float ua=uv.x/max(b,.001); sh=(1.-b)*.40*(1.-ua); u2=vec2(ua,(uv.y-.5)/(1.-sh)+.5); c=(u2.y<0.||u2.y>1.)?vec3(.02):A(u2)*(1.-.55*(1.-b)); }',
+'   else { float ub=(uv.x-b)/max(1.-b,.001); sh=(1.-b)*.40*ub; u2=vec2(ub,(uv.y-.5)/(1.-sh)+.5); c=(u2.y<0.||u2.y>1.)?vec3(.02):B(u2)*(1.-.55*b); } }',
+// 20 flow: السائل يلوي الصورة بدوامات ضوضاء
+' else if(uMode==20){ float k=sin(p*3.14159); vec2 w=(vec2(fbm(uv*3.+vec2(p*2.,0.)),fbm(uv*3.+vec2(5.,p*2.)))-.5)*.42*k; float n=fbm(uv*vec2(ASP,1.)*2.5); c=mix(A(uv+w),B(uv+w),smoothstep(.38,.62,p*1.2-.1+(n-.5)*.6)); c=mix(c,LIQ,.18*k); }',
+// 21 burn: حرق ورق بحافة جمر
+' else if(uMode==21){ float n=fbm(uv*vec2(ASP,1.)*4.); float th=p*1.5-.2; vec3 a=A(uv); float dd=n-th; if(dd<0.){ c=B(uv); } else { float sc=smoothstep(.16,.03,dd); c=a*mix(1.,.15,sc); float em=smoothstep(.05,.0,dd); c=mix(c,mix(LIME,vec3(1.,.97,.8),.5),em*.95); c+=LIME*.25*smoothstep(.12,.0,dd)*(1.-em); } }',
+// 22 warp: عبور بسرعة الضوء داخل الصورة
+' else if(uMode==22){ vec2 d=uv-.5; float zA=1.+p*p*3.5, zB=1.+(1.-p)*(1.-p)*3.5; vec3 a=vec3(0.),b=vec3(0.); float j=hash(gl_FragCoord.xy); for(int i=0;i<10;i++){ float f=(float(i)+j)/10.; a+=A(.5+d/(zA*(1.+f*p*.6))); b+=B(.5+d/(zB*(1.+f*(1.-p)*.6))); } a/=10.; b/=10.; c=mix(a,b,smoothstep(.42,.58,p)); c+=vec3(.9)*.12*sin(p*3.14159)*smoothstep(.2,.9,length(d)); }',
+// 23 dust: تتحول لغبار وتنفخ لليمين
+' else if(uMode==23){ float n=hash(floor(gl_FragCoord.xy/3.)); float lead=(1.-uv.x)*.55+n*.35; float q=clamp(p*1.7-lead*.9,0.,1.); vec2 dsp=vec2(q*.22,(hash(floor(gl_FragCoord.xy/3.)+4.)-.5)*q*.08); c=mix(B(uv),A(uv-dsp),(1.-smoothstep(.15,.85,q))*step(n*.2,1.-q*.9)); }',
+// 24 lens: عدسة مكبّرة تمشي وتكشف الجاية
+' else { float cx=mix(-.25,1.25,eio(p)); vec2 q=(uv-vec2(cx,.5))*vec2(ASP,1.); float r=length(q); float R=.30; float inside=1.-smoothstep(R-.004,R+.004,r); vec2 uz=vec2(cx,.5)+(uv-vec2(cx,.5))*mix(1.,.62,smoothstep(R,0.,r));',
+'   vec3 base=uv.x<cx?B(uv):A(uv); vec3 lensc=B(uz); c=mix(base,lensc,inside); float rim=exp(-pow((r-R)/.006,2.)); c=mix(c,vec3(.9),rim*.55); c=mix(c,LIME,rim*.0); }',
 ' o=vec4(c,1.); }'].join('\n');
 
 /* ── شادر شريحة 2: السائل يعلى والهيدروميتر ينزل ── */
@@ -394,6 +447,11 @@ var progO=mkProg(VS,FSO,['tO','uRes']);
 var MOL=' { vec2 mp=vec2(sc.x-744.,sc.y-uSurf-8.); vec2 spc=vec2(16.,(820.-uSurf)/14.); vec2 id0=floor(mp/spc); float al=0.; for(int yy=-1;yy<=1;yy++) for(int xx=-1;xx<=1;xx++){ vec2 id=id0+vec2(float(xx),float(yy)); if(id.x>=0.&&id.x<7.&&id.y>=0.&&id.y<14.){ vec2 cen=(id+.5)*spc; float h=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5); float amp=1.2+5.5*uHeat; vec2 vib=amp*vec2(sin(uT*(3.+h*5.)+h*6.28),cos(uT*(4.+h*4.)+h*9.)); float dm=length(mp-cen-vib)-3.4; al=max(al,(1.-smoothstep(-pxu,pxu,dm))*smoothstep(0.,.5,uT-(.6+h*.9))); } } col.rgb=mix(col.rgb,vec3(.93),al*.8*step(.5,body)); }\n';
 var FS4=FS.replace(/480\./g,'uSurf').replace('uniform vec3 uZF;','uniform vec3 uZF; uniform float uSurf,uHeat;').replace(' col=over(col,tex(uFront,sc,BO,BS));',MOL+' col=over(col,tex(uFront,sc,BO,BS));');
 var prog4=mkProg(VS,FS4,['uBack','uFront','uHyd','uRes','uQ','uT','uOff','uTilt','uWave','uMark','uBeat','uRing','uBub','uFade','uCam','uZF','uC','uSurf','uHeat']);
+var ROT=' vec2 pr0=sc-vec2(800.,826.); sc=vec2(800.,826.)+vec2(cos(uRot)*pr0.x+sin(uRot)*pr0.y,-sin(uRot)*pr0.x+cos(uRot)*pr0.y);\n';
+var MIX=' col.rgb+=body*uMix*(.10*smoothstep(0.,1.,sin(sc.y*.09+(sc.x-800.)*.22+uT*4.))+.05*sin((sc.x-800.)*.4-uT*6.));\n';
+var POUR=' { float py=sc.y; float top=120.; float ts=clamp((py-top)/max(uSurf-top,1.),0.,1.); float cxp=812.+112.*(1.-ts)*(1.-ts); float wd=mix(3.,6.,ts)*uPour; float ps=(1.-smoothstep(wd-pxu,wd+pxu,abs(sc.x-cxp)))*step(top,py)*step(py,uSurf)*step(.01,uPour); col.rgb=mix(col.rgb,mix(LIQ,vec3(.93),.28),ps*.92); }\n';
+var FS5=FS.replace(/480\./g,'uSurf').replace('uniform vec3 uZF;','uniform vec3 uZF; uniform float uSurf,uRot,uMix,uPour;').replace(' vec2 sc=vec2((px.x-CX)/S+800.,(px.y-RIM)/S+296.);',' vec2 sc=vec2((px.x-CX)/S+800.,(px.y-RIM)/S+296.);\n'+ROT).replace(' col=over(col,tex(uFront,sc,BO,BS));',MIX+POUR+' col=over(col,tex(uFront,sc,BO,BS));');
+var prog5=mkProg(VS,FS5,['uBack','uFront','uHyd','uRes','uQ','uT','uOff','uTilt','uWave','uMark','uBeat','uRing','uBub','uFade','uCam','uZF','uC','uSurf','uRot','uMix','uPour']);
 var zRing=new Float32Array(48), zBub=new Float32Array(32);
 
 /* ── التمزق (منقول من skills/webgl-slide-transitions/references/tear.js) ── */
@@ -599,9 +657,11 @@ function makeTex(markup,x,y,w,h,unit){
 var Q_=new URLSearchParams(location.search);
 var TRN=['tear','slam','flaps','line','fold','fade','iris','ripple','dissolve','slices','sink','bubbles','swirl','chroma','haze','ruler'];
 var EXTRA={q:10,w:11,e:12,a:13,s:14,d:15};
-var TRID={slam:2,flaps:1,line:3,fold:4,fade:0,iris:5,ripple:6,dissolve:7,slices:8,sink:9,bubbles:10,swirl:11,chroma:12,haze:13,ruler:14};
-var TRDUR={tear:TEAR_DUR,slam:1.8,flaps:1.9,line:1.7,fold:1.8,fade:1.2,iris:1.7,ripple:2.0,dissolve:1.8,slices:1.8,sink:2.0,bubbles:2.0,swirl:2.0,chroma:1.6,haze:2.0,ruler:1.9};
+var TRN2=['pixelate','glitch','kaleido','shatter','cube','flow','burn','warp','dust','lens'];
+var TRID={slam:2,flaps:1,line:3,fold:4,fade:0,iris:5,ripple:6,dissolve:7,slices:8,sink:9,bubbles:10,swirl:11,chroma:12,haze:13,ruler:14,pixelate:15,glitch:16,kaleido:17,shatter:18,cube:19,flow:20,burn:21,warp:22,dust:23,lens:24};
+var TRDUR={tear:TEAR_DUR,slam:1.8,flaps:1.9,line:1.7,fold:1.8,fade:1.2,iris:1.7,ripple:2.0,dissolve:1.8,slices:1.8,sink:2.0,bubbles:2.0,swirl:2.0,chroma:1.6,haze:2.0,ruler:1.9,pixelate:1.8,glitch:1.8,kaleido:2.2,shatter:2.2,cube:1.7,flow:2.2,burn:2.4,warp:2.0,dust:2.2,lens:2.2};
 var mode=TRN.indexOf(Q_.get('tr'))>=0?Q_.get('tr'):'ripple';
+var mode2=TRN2.indexOf(Q_.get('tr2'))>=0?Q_.get('tr2'):'glitch';
 var frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
 if(frozen!==null) stage.classList.add('nt');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -615,21 +675,23 @@ function easeOut(p){ p=clamp(p,0,1); return 1-Math.pow(1-p,3); }
 
 /* ── حالة العرض: شريحتين، والأحداث (التالي/السابق) تنرتب بالوقت ── */
 var S, evs, ei;
-var ID=[1,960,540,960,540];
-function camTarget(sl,k){ return sl===0?[ID,[2.4,1330,446,1100,540],[2.2,1330,700,1100,540],ID][k]:sl===1?[ID,[2.2,1340,330,1000,500],[2.0,1370,740,1000,540],[1.9,1340,900,1000,600]][k]:[ID,ID,ID,[2.6,1330,660,1450,540]][k]; }
+var ID=[1,960,540,960,540], STEPS=[3,3,3,6];
+function NS(){ return [null,null,null,null,null,null,null]; }
+function camTarget(sl,k){ return sl===0?[ID,[2.4,1330,446,1100,540],[2.2,1330,700,1100,540],ID][k]:sl===1?[ID,[2.2,1340,330,1000,500],[2.0,1370,740,1000,540],[1.9,1340,900,1000,600]][k]:sl===2?[ID,ID,ID,[2.6,1330,660,1450,540]][k]:[ID,ID,ID,ID,ID,ID,[2.2,1330,446,1450,540]][k]; }
 function heatTarget(k){ return [0,.4,1,1][k]; }
 function heatNow(clk){ var h=S.heat,e=clamp((clk-h.t)/1.8,0,1); e=e*e*e*(e*(e*6-15)+10); return h.from+(h.to-h.from)*e; }
 function camNow(clk){ var c=S.cam,e=clamp((clk-c.t)/1.5,0,1); e=e*e*e*(e*(e*6-15)+10); return c.from.map(function(v,i){ return v+(c.to[i]-v)*e; }); }
-function setStep(k,at){ var cf=camNow(at); S.step=k; for(var i=1;i<4;i++){ if(i<=k){ if(S.stepAt[i]===null) S.stepAt[i]=at; } else S.stepAt[i]=null; } S.cam={from:cf,to:camTarget(S.cur,k),t:at}; if(S.cur===2) S.heat={from:heatNow(at),to:heatTarget(k),t:at}; }
-function doneState(at,sl){ var t=camTarget(sl,3); S.step=3; S.stepAt=[null,-100,-100,-100]; S.cam={from:t,to:t,t:at}; S.heat={from:heatTarget(3),to:heatTarget(3),t:at}; }
+function setStep(k,at){ var cf=camNow(at); S.step=k; for(var i=1;i<7;i++){ if(i<=k){ if(S.stepAt[i]===null) S.stepAt[i]=at; } else S.stepAt[i]=null; } S.cam={from:cf,to:camTarget(S.cur,k),t:at}; if(S.cur===2) S.heat={from:heatNow(at),to:heatTarget(k),t:at}; }
+function doneState(at,sl){ var K=STEPS[sl], t=camTarget(sl,K); S.step=K; S.stepAt=NS(); for(var i=1;i<=K;i++) S.stepAt[i]=-100; S.cam={from:t,to:t,t:at}; S.heat={from:heatTarget(3),to:heatTarget(3),t:at}; }
 function dur(m){ return motion?TRDUR[m]:.01; }
 function bonus(){ return motion?0:30; }
 function reset(){
-  S={cur:-1,tr:null,t0:[0,0,0],step:0,stepAt:[null,null,null,null],cam:{from:ID,to:ID,t:0},heat:{from:0,to:0,t:0}}; evs=[{at:0,type:'enter'}]; ei=0;
+  S={cur:-1,tr:null,t0:[0,0,0,0],step:0,stepAt:NS(),cam:{from:ID,to:ID,t:0},heat:{from:0,to:0,t:0}}; evs=[{at:0,type:'enter'}]; ei=0;
   if(Q_.has('next')){ var n=parseFloat(Q_.get('next')); evs.push({at:n,type:'next'});
     if(Q_.has('st')){ var k=+Q_.get('st'); for(var i=1;i<=k;i++) evs.push({at:n+dur(mode)+3+i*.2,type:'next'}); } }
   if(Q_.has('s0')){ var k0=+Q_.get('s0'); for(var j=0;j<k0;j++) evs.push({at:5+j*2.5,type:'next'}); }
   if(Q_.has('n2')){ var n2=parseFloat(Q_.get('n2')); evs.push({at:n2,type:'next'}); if(Q_.has('st2')){ var k2=+Q_.get('st2'); for(var m=1;m<=k2;m++) evs.push({at:n2+dur('chroma')+2+m*2.5,type:'next'}); } }
+  if(Q_.has('n3')){ var n3=parseFloat(Q_.get('n3')); evs.push({at:n3,type:'next'}); if(Q_.has('st3')){ var k3=+Q_.get('st3'); for(var q3=1;q3<=k3;q3++) evs.push({at:n3+dur(mode2)+2+q3*2.5,type:'next'}); } }
   evs.sort(function(x,y){ return x.at-y.at; });
 }
 reset();
@@ -638,11 +700,11 @@ function startTr(from,to,m,at){ S.tr={from:from,to:to,mode:m,t0:at,dur:dur(m)}; 
 function apply(ev){
   finalize(ev.at);
   if(ev.type==='enter'){ startTr(-1,0,'slam',ev.at); S.step=0; return; }
-  if(ev.type==='to0'){ S.cur=0; S.tr=null; S.t0[0]=ev.at-30; doneState(ev.at,0); return; }
+  if(ev.type==='toN'){ S.cur=ev.n; S.tr=null; S.t0[ev.n]=ev.at-30; doneState(ev.at,ev.n); return; }
   if(S.tr) return;
   if(ev.type==='next'){
-    if(S.step<3) setStep(S.step+1,ev.at);
-    else if(S.cur<2){ var from=S.cur; if(from===0){ text0(ev.at-S.t0[0]+bonus()); snapshot(); } startTr(from,from+1,from===0?mode:'chroma',ev.at); S.step=0; S.stepAt=[null,null,null,null]; S.cam={from:ID,to:ID,t:ev.at}; S.heat={from:0,to:0,t:ev.at}; }
+    if(S.step<STEPS[S.cur]) setStep(S.step+1,ev.at);
+    else if(S.cur<3){ var from=S.cur; if(from===0){ text0(ev.at-S.t0[0]+bonus()); snapshot(); } startTr(from,from+1,from===0?mode:(from===1?'chroma':mode2),ev.at); S.step=0; S.stepAt=NS(); S.cam={from:ID,to:ID,t:ev.at}; S.heat={from:0,to:0,t:ev.at}; }
   } else if(ev.type==='prev'){
     if(S.step>0) setStep(S.step-1,ev.at);
     else if(S.cur>0){ var to=S.cur-1; startTr(S.cur,to,'fade',ev.at); S.t0[to]=ev.at-30; doneState(ev.at,to); }
@@ -654,14 +716,14 @@ addEventListener('keydown',function(e){
   if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter'||k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp') e.preventDefault();
   if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter') push({type:'next'});
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp') push({type:'prev'});
-  else if(k>='0'&&k<='9'){ var i=k==='0'?9:+k-1; mode=TRN[i]; say((i+1)+' · '+mode); push({type:'to0'}); push({type:'next'}); }
-  else if(EXTRA[k.toLowerCase()]!==undefined){ var j=EXTRA[k.toLowerCase()]; mode=TRN[j]; say(mode); push({type:'to0'}); push({type:'next'}); }
+  else if(k>='0'&&k<='9'){ var i=k==='0'?9:+k-1; if(S.cur===2||S.cur===3){ mode2=TRN2[i]; say((i+1)+' · '+mode2); push({type:'toN',n:2}); push({type:'next'}); } else { mode=TRN[i]; say((i+1)+' · '+mode); push({type:'toN',n:0}); push({type:'next'}); } }
+  else if(EXTRA[k.toLowerCase()]!==undefined){ var j=EXTRA[k.toLowerCase()]; mode=TRN[j]; say(mode); push({type:'toN',n:0}); push({type:'next'}); }
   else if(k==='m'||k==='M'){ motion=!motion; base=performance.now(); reset(); say(motion?'الحركة شغّالة':'الحركة متوقفة'); }
   else if(k==='r'||k==='R'){ motion=true; base=performance.now(); reset(); }
 });
 
 /* ── النص (HTML) ── */
-var s1=document.getElementById('s1'), s2=document.getElementById('s2'), s3=document.getElementById('s3');
+var s1=document.getElementById('s1'), s2=document.getElementById('s2'), s3=document.getElementById('s3'), s4=document.getElementById('s4');
 function wordsOf(root){ return [].slice.call(root.querySelectorAll('.title .w')); }
 var w1=wordsOf(s1), w2=wordsOf(s2);
 var big=document.getElementById('big'), en=document.getElementById('en'), cnt=document.getElementById('cnt'), pg=document.getElementById('pg');
@@ -704,6 +766,32 @@ function text2(T){
   var h=heatNow(clockNow), e=easeOut((T-.8)/.9); big3.style.opacity=e; tv3.textContent=Math.round((15+25*h)*easeOut((T-.8)/1.2));
   bars3.style.opacity=easeOut((T-1.2)/.8); var g=easeOut((T-1.2)/1.0);
   massBar.style.width=(g*83)+'%'; volBar.style.width=(g*(346+70*h)/416*100)+'%';
+}
+
+var STEP4=['مزج العينة وضبط درجة حرارتها','نقل العينة إلى الأسطوانة وإزالة الفقاعات','تثبيت الأسطوانة عمودياً','قياس درجة الحرارة','إنزال الهيدروميتر وتركه يطفو بحرية','القراءة بمستوى العين'];
+var w4=wordsOf(s4), sub4=document.getElementById('sub4'), en4=document.getElementById('en4'), pg4=document.getElementById('pg4'), bn4=document.getElementById('bn4'), bt4=document.getElementById('bt4'), tlfill=document.getElementById('tlfill'), dts=[].slice.call(document.querySelectorAll('#tl4 .dt'));
+dts.forEach(function(d,i){ d.style.left=(i*(1040-22)/5)+'px'; });
+var plumb=document.getElementById('plumb'), eyeln=document.getElementById('eyeln'), thermo=document.getElementById('thermo'), merc=document.getElementById('merc'), tval=document.getElementById('tval');
+function tk(k){ return S.stepAt[k]===null?-1:clockNow-S.stepAt[k]; }
+function level4(){ var l=826; if(S.stepAt[1]!==null) l=826+(560-826)*easeOut(tk(1)/1.6); if(S.stepAt[2]!==null) l=560+(480-560)*easeOut(tk(2)/1.4); return l; }
+function pour4(){ var v=0; if(S.stepAt[1]!==null&&S.step<=1||S.stepAt[1]!==null){ var t=tk(1); v=Math.max(v,smt(0,.3,t)*(1-smt(1.5,1.9,t))); } if(S.stepAt[2]!==null){ var t2=tk(2); v=Math.max(v,smt(0,.3,t2)*(1-smt(1.2,1.6,t2))); } return v; }
+function mix4(){ if(S.stepAt[1]===null) return 0; var m=smt(.4,.9,tk(1)); if(S.stepAt[2]!==null) m*=1-smt(0,.6,tk(2)); return m; }
+function rot4(){ if(S.stepAt[3]===null) return 0; var t=tk(3); return -.09*Math.exp(-1.3*t)*Math.sin(5.2*t); }
+function hydOff4(){ if(S.stepAt[5]===null) return -300; return offAt(tk(5)+HYD_T0)+dip4; }
+var dip4=0;
+function text3(T){
+  wordsIn(w4,T,0.35); sub4.style.opacity=easeOut((T-1.0)/0.8); en4.style.opacity=easeOut((T-1.3)/0.8); pg4.style.opacity=S.step===6?0:easeOut((T-0.6)/0.8);
+  var k=S.step; bn4.style.opacity=k>=1?1:0; bt4.style.opacity=k>=1?1:0; if(k>=1){ bn4.textContent=('0'+k).slice(-2); bt4.textContent=STEP4[k-1]; }
+  tlfill.style.width=(k<=1?0:(k-1)/5*(1040-22))+'px'; dts.forEach(function(d,i){ d.classList.toggle('on',i<k); d.classList.toggle('cur',i===k-1); });
+  var cm=camNow(clockNow); document.getElementById('camg4').setAttribute('transform','translate('+cm[3]+' '+cm[4]+') scale('+cm[0]+') translate('+(-cm[1])+' '+(-cm[2])+')');
+  // خط الشاقول (خطوة 3)
+  plumb.style.opacity=(S.step===3)?easeOut(tk(3)/.5)*.9:0;
+  // الميزان (خطوة 4)
+  var th=0, yo=-520;
+  if(S.stepAt[4]!==null){ var t4=tk(4); yo=-520*(1-easeOut(t4/1.0)); th=1; var m=.18+.57*easeOut((t4-1.0)/1.6); merc.setAttribute('y',700-m*600+70*0); merc.setAttribute('height',m*600+70); tval.textContent=(15+11.5*easeOut((t4-1.0)/1.6)).toFixed(1)+' °C'; tval.style.opacity=easeOut((t4-1.4)/.6)*(S.step>=5?0:1); if(S.stepAt[5]!==null){ var t5=tk(5); yo=-520*easeOut(t5/.9); th=1-smt(.7,1,t5); } }
+  thermo.setAttribute('transform','translate(0 '+yo+')'); thermo.style.opacity=th;
+  // خط مستوى العين (خطوة 6)
+  if(S.stepAt[6]!==null){ var t6=tk(6); eyeln.style.opacity=1; eyeln.style.strokeDashoffset=1920*(1-easeOut((t6-.5)/1.0)); } else { eyeln.style.opacity=0; }
 }
 
 /* ── لقطة النص للشريحة الخارجة (تتمزق وتنقلب ويا الصورة) ── */
@@ -751,6 +839,17 @@ function events(T){
   }
 }
 
+function events4(T){
+  ringBuf.fill(0); bubBuf.fill(0); var n=0, b=0; dip4=0; beatV=0;
+  function ring(age,speed,amp,decay){ if(age>0&&age<3&&n<12){ ringBuf[n*4]=speed*age; ringBuf[n*4+1]=amp*Math.exp(-age*decay)*(1-smt(.9,1.25,speed*age/58)); n++; } }
+  function bub(x,y,r,al){ if(b<8){ bubBuf[b*4]=x; bubBuf[b*4+1]=y; bubBuf[b*4+2]=r; bubBuf[b*4+3]=al; b++; } }
+  var t;
+  if(S.stepAt[1]!==null){ t=tk(1); for(var i=0;i<4;i++) ring(t-.5-i*.35,60,.35,2.0); }
+  if(S.stepAt[2]!==null){ t=tk(2); for(var j=0;j<4;j++) ring(t-.3-j*.3,60,.35,2.0);
+    for(var q=0;q<6;q++){ var ag=t-1.0-q*.28, pr=ag/2.2; if(ag>0&&pr<1) bub(800+((q*9)%19-9)+4*Math.sin(ag*6+q),780-300*Math.pow(pr,1.1),3.4+1.8*pr,1-smt(.9,1,pr)); ring(ag-2.2,38,.5,2.2); } }
+  if(S.stepAt[5]!==null){ t=tk(5); for(var m=0;m<3;m++) ring(t-(TIMP-HYD_T0+0.12*m),90,[.95,.65,.42][m],1.6); beatV=Math.exp(-Math.max(0,t-(TIMP-HYD_T0))*2.5)*(t>TIMP-HYD_T0?1:0); }
+  if(S.stepAt[6]!==null){ t=tk(6); beatV=Math.max(beatV,Math.exp(-t*2)); }
+}
 /* ── رسم الشرائح ── */
 var texList=[];
 function bindSceneTex(){ texList.forEach(function(t,i){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); }); }
@@ -769,6 +868,18 @@ function renderSlide(idx,T,target){
     gl.uniform1f(U.uT,T); gl.uniform1f(U.uOff,off+bob); gl.uniform1f(U.uTilt,tilt); gl.uniform1f(U.uWave,wave+waveBoost);
     gl.uniform1f(U.uMark,smt(TIMP+2.4,TIMP+3.4,T)); gl.uniform1f(U.uBeat,beatV);
     gl.uniform4fv(U.uRing,ringBuf); gl.uniform4fv(U.uBub,bubBuf);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  } else if(idx===3){
+    var cm4=camNow(clockNow); events4(T); var ent4=easeOut(T/1.0);
+    gl.useProgram(prog5.p); var u5=prog5.u;
+    gl.uniform1i(u5.uBack,0); gl.uniform1i(u5.uFront,1); gl.uniform1i(u5.uHyd,2); gl.uniform1f(u5.uFade,1); gl.uniform1f(u5.uCam,0);
+    gl.uniform3f(u5.uZF,cm4[0],cm4[1],cm4[2]); gl.uniform2f(u5.uC,cm4[3],cm4[4]);
+    gl.uniform2f(u5.uRes,cv.width,cv.height); gl.uniform1f(u5.uQ,cv.width/1920); gl.uniform1f(u5.uT,Math.max(T,0));
+    var ho=hydOff4(), sett=S.stepAt[5]!==null?smt(TIMP+2.2-HYD_T0,TIMP+4.5-HYD_T0,tk(5)):0;
+    gl.uniform1f(u5.uOff,ho+sett*1.6*Math.sin(T*1.9)); gl.uniform1f(u5.uTilt,sett*0.0042*Math.sin(T*1.25)); gl.uniform1f(u5.uWave,S.stepAt[5]!==null?1.4*Math.exp(-Math.max(0,tk(5)-(TIMP-HYD_T0))*.7):0);
+    gl.uniform1f(u5.uMark,S.stepAt[5]!==null?smt(TIMP+2.4-HYD_T0,TIMP+3.4-HYD_T0,tk(5)):0); gl.uniform1f(u5.uBeat,beatV);
+    gl.uniform1f(u5.uSurf,level4()); gl.uniform1f(u5.uRot,rot4()); gl.uniform1f(u5.uMix,mix4()); gl.uniform1f(u5.uPour,pour4());
+    gl.uniform4fv(u5.uRing,ringBuf); gl.uniform4fv(u5.uBub,bubBuf);
     gl.drawArrays(gl.TRIANGLES,0,3);
   } else if(idx===2){
     var hh=heatNow(clockNow), cm3=camNow(clockNow), ent=easeOut((T-.3)/1.5), fl=easeOut(T/1.2), st3=S.stepAt[1]!==null?S.stepAt[Math.max(1,S.step)]:null;
@@ -802,7 +913,7 @@ function composite(p,id){
   gl.uniform1i(progT.u.tA,4); gl.uniform1i(progT.u.tB,5); gl.uniform2f(progT.u.uRes,cv.width,cv.height); gl.uniform1f(progT.u.uP,p); gl.uniform1i(progT.u.uMode,id);
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
-function showDom(i){ s1.style.display=i===0?'block':'none'; s2.style.display=i===1?'block':'none'; s3.style.display=i===2?'block':'none'; }
+function showDom(i){ s1.style.display=i===0?'block':'none'; s2.style.display=i===1?'block':'none'; s3.style.display=i===2?'block':'none'; s4.style.display=i===3?'block':'none'; }
 
 function frame(){
   var clk=clock(); clockNow=clk;
@@ -818,7 +929,7 @@ function frame(){
     else composite(p,TRID[tr.mode]);
   } else {
     var T=clk-S.t0[S.cur]+bn; renderSlide(S.cur,T,tgB); composite(1,0); showDom(S.cur);
-    if(S.cur===0){ text0(T); s1.style.opacity=(S.step===1||S.step===2)?0:1; } else if(S.cur===1) text1(T); else text2(T);
+    if(S.cur===0){ text0(T); s1.style.opacity=(S.step===1||S.step===2)?0:1; } else if(S.cur===1) text1(T); else if(S.cur===2) text2(T); else text3(T);
   }
   window.__ready=true;
   if(frozen===null) requestAnimationFrame(frame);
