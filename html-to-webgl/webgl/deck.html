@@ -122,6 +122,16 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
 .ov{direction:ltr;position:absolute;inset:0;width:1920px;height:1080px;overflow:visible}
 .ov .co{transition:opacity .3s}
 .nt .list li,.nt .ov .co{transition:none}
+.bottom3{position:absolute;left:96px;bottom:84px;display:flex;flex-direction:column;gap:40px;direction:ltr}
+.bars{display:flex;flex-direction:column;gap:22px;width:600px;opacity:0}
+.bars .row{display:flex;direction:rtl;align-items:center;gap:28px}
+.bars .bl{width:120px;font-size:38px;font-weight:600;color:var(--c-muted)}
+.bars .track{flex:1;height:14px;background:#2a2a2a;border-radius:7px;direction:ltr;overflow:hidden}
+.bars .track i{display:block;height:100%;border-radius:7px;width:0}
+#massBar{background:var(--c-line)}
+#volBar{background:var(--c-accent)}
+.big3{font-family:'IBM Plex Sans';font-weight:600;font-size:150px;line-height:1;color:var(--c-accent);font-variant-numeric:tabular-nums;opacity:0}
+.big3 small{font-size:56px;color:var(--c-muted);margin-left:14px}
 </style>
 
 <div class="stage" id="stage">
@@ -149,6 +159,21 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
         <g class="co" opacity="0"><line stroke="#B6E03C" stroke-width="3"/><circle r="8" fill="#B6E03C"/><text x="1664" fill="#B6E03C" font-family="IBM Plex Sans" font-size="30" font-weight="600">02</text></g>
         <g class="co" opacity="0"><line stroke="#B6E03C" stroke-width="3"/><circle r="8" fill="#B6E03C"/><text x="1664" fill="#B6E03C" font-family="IBM Plex Sans" font-size="30" font-weight="600">03</text></g>
       </g></svg>
+    </div>
+    <div class="layer" id="s3" style="display:none">
+      <div class="tb2">
+        <h1 class="title t2" id="title3"><span class="w">التمدد</span> <span class="w">الحراري</span><br><span class="w">للسوائل</span></h1>
+        <p class="sub" id="sub3">الكتلة والحجم</p>
+        <p class="en2" id="en3">Thermal Expansion of Liquids · Mass and Volume</p>
+      </div>
+      <div class="pg" id="pg3">03 / 09</div>
+      <div class="bottom3">
+        <div class="bars" id="bars3">
+          <div class="row"><span class="bl">الكتلة</span><div class="track"><i id="massBar"></i></div></div>
+          <div class="row"><span class="bl">الحجم</span><div class="track"><i id="volBar"></i></div></div>
+        </div>
+        <div class="big3" id="big3"><span id="tv3">15</span><small>°C</small></div>
+      </div>
     </div>
     <div class="toast" id="toast"></div>
   </div>
@@ -366,6 +391,10 @@ function to300(src,isFs){
 var progT=mkProg(VS,FST,['tA','tB','uRes','uP','uMode']);
 var prog3=mkProg(VS,FS3,['uHyd','uRes','uQ','uT','uFill','uYoff','uAlpha','uZF','uC','uHi']);
 var progO=mkProg(VS,FSO,['tO','uRes']);
+var MOL=' { vec2 mp=vec2(sc.x-744.,sc.y-uSurf-8.); vec2 spc=vec2(16.,(820.-uSurf)/14.); vec2 id0=floor(mp/spc); float al=0.; for(int yy=-1;yy<=1;yy++) for(int xx=-1;xx<=1;xx++){ vec2 id=id0+vec2(float(xx),float(yy)); if(id.x>=0.&&id.x<7.&&id.y>=0.&&id.y<14.){ vec2 cen=(id+.5)*spc; float h=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5); float amp=1.2+5.5*uHeat; vec2 vib=amp*vec2(sin(uT*(3.+h*5.)+h*6.28),cos(uT*(4.+h*4.)+h*9.)); float dm=length(mp-cen-vib)-3.4; al=max(al,(1.-smoothstep(-pxu,pxu,dm))*smoothstep(0.,.5,uT-(.6+h*.9))); } } col.rgb=mix(col.rgb,vec3(.93),al*.8*step(.5,body)); }\n';
+var FS4=FS.replace(/480\./g,'uSurf').replace('uniform vec3 uZF;','uniform vec3 uZF; uniform float uSurf,uHeat;').replace(' col=over(col,tex(uFront,sc,BO,BS));',MOL+' col=over(col,tex(uFront,sc,BO,BS));');
+var prog4=mkProg(VS,FS4,['uBack','uFront','uHyd','uRes','uQ','uT','uOff','uTilt','uWave','uMark','uBeat','uRing','uBub','uFade','uCam','uZF','uC','uSurf','uHeat']);
+var zRing=new Float32Array(48), zBub=new Float32Array(32);
 
 /* ── التمزق (منقول من skills/webgl-slide-transitions/references/tear.js) ── */
 // 3D paper tear + confetti + composite with soft shadows. WebGL1. Needs: gl, quad VBO, useQuad(pr), colors.acc, fbo[3] via ensureTargets(w,h).
@@ -587,17 +616,20 @@ function easeOut(p){ p=clamp(p,0,1); return 1-Math.pow(1-p,3); }
 /* ── حالة العرض: شريحتين، والأحداث (التالي/السابق) تنرتب بالوقت ── */
 var S, evs, ei;
 var ID=[1,960,540,960,540];
-function camTarget(sl,k){ return sl===0?[ID,[2.4,1330,446,1100,540],[2.2,1330,700,1100,540],ID][k]:[ID,[2.2,1340,330,1000,500],[2.0,1370,740,1000,540],[1.9,1340,900,1000,600]][k]; }
+function camTarget(sl,k){ return sl===0?[ID,[2.4,1330,446,1100,540],[2.2,1330,700,1100,540],ID][k]:sl===1?[ID,[2.2,1340,330,1000,500],[2.0,1370,740,1000,540],[1.9,1340,900,1000,600]][k]:[ID,ID,ID,[2.6,1330,660,1450,540]][k]; }
+function heatTarget(k){ return [0,.4,1,1][k]; }
+function heatNow(clk){ var h=S.heat,e=clamp((clk-h.t)/1.8,0,1); e=e*e*e*(e*(e*6-15)+10); return h.from+(h.to-h.from)*e; }
 function camNow(clk){ var c=S.cam,e=clamp((clk-c.t)/1.5,0,1); e=e*e*e*(e*(e*6-15)+10); return c.from.map(function(v,i){ return v+(c.to[i]-v)*e; }); }
-function setStep(k,at){ var cf=camNow(at); S.step=k; for(var i=1;i<4;i++){ if(i<=k){ if(S.stepAt[i]===null) S.stepAt[i]=at; } else S.stepAt[i]=null; } S.cam={from:cf,to:camTarget(S.cur,k),t:at}; }
-function doneState(at){ S.step=3; S.stepAt=[null,-100,-100,-100]; S.cam={from:ID,to:ID,t:at}; }
+function setStep(k,at){ var cf=camNow(at); S.step=k; for(var i=1;i<4;i++){ if(i<=k){ if(S.stepAt[i]===null) S.stepAt[i]=at; } else S.stepAt[i]=null; } S.cam={from:cf,to:camTarget(S.cur,k),t:at}; if(S.cur===2) S.heat={from:heatNow(at),to:heatTarget(k),t:at}; }
+function doneState(at,sl){ var t=camTarget(sl,3); S.step=3; S.stepAt=[null,-100,-100,-100]; S.cam={from:t,to:t,t:at}; S.heat={from:heatTarget(3),to:heatTarget(3),t:at}; }
 function dur(m){ return motion?TRDUR[m]:.01; }
 function bonus(){ return motion?0:30; }
 function reset(){
-  S={cur:-1,tr:null,t0:[0,0],step:0,stepAt:[null,null,null,null],cam:{from:ID,to:ID,t:0}}; evs=[{at:0,type:'enter'}]; ei=0;
+  S={cur:-1,tr:null,t0:[0,0,0],step:0,stepAt:[null,null,null,null],cam:{from:ID,to:ID,t:0},heat:{from:0,to:0,t:0}}; evs=[{at:0,type:'enter'}]; ei=0;
   if(Q_.has('next')){ var n=parseFloat(Q_.get('next')); evs.push({at:n,type:'next'});
     if(Q_.has('st')){ var k=+Q_.get('st'); for(var i=1;i<=k;i++) evs.push({at:n+dur(mode)+3+i*.2,type:'next'}); } }
   if(Q_.has('s0')){ var k0=+Q_.get('s0'); for(var j=0;j<k0;j++) evs.push({at:5+j*2.5,type:'next'}); }
+  if(Q_.has('n2')){ var n2=parseFloat(Q_.get('n2')); evs.push({at:n2,type:'next'}); if(Q_.has('st2')){ var k2=+Q_.get('st2'); for(var m=1;m<=k2;m++) evs.push({at:n2+dur('chroma')+2+m*2.5,type:'next'}); } }
   evs.sort(function(x,y){ return x.at-y.at; });
 }
 reset();
@@ -606,14 +638,14 @@ function startTr(from,to,m,at){ S.tr={from:from,to:to,mode:m,t0:at,dur:dur(m)}; 
 function apply(ev){
   finalize(ev.at);
   if(ev.type==='enter'){ startTr(-1,0,'slam',ev.at); S.step=0; return; }
-  if(ev.type==='to0'){ S.cur=0; S.tr=null; S.t0[0]=ev.at-30; doneState(ev.at); return; }
+  if(ev.type==='to0'){ S.cur=0; S.tr=null; S.t0[0]=ev.at-30; doneState(ev.at,0); return; }
   if(S.tr) return;
   if(ev.type==='next'){
     if(S.step<3) setStep(S.step+1,ev.at);
-    else if(S.cur===0){ text0(ev.at-S.t0[0]+bonus()); snapshot(); startTr(0,1,mode,ev.at); S.step=0; S.stepAt=[null,null,null,null]; S.cam={from:ID,to:ID,t:ev.at}; }
+    else if(S.cur<2){ var from=S.cur; if(from===0){ text0(ev.at-S.t0[0]+bonus()); snapshot(); } startTr(from,from+1,from===0?mode:'chroma',ev.at); S.step=0; S.stepAt=[null,null,null,null]; S.cam={from:ID,to:ID,t:ev.at}; S.heat={from:0,to:0,t:ev.at}; }
   } else if(ev.type==='prev'){
     if(S.step>0) setStep(S.step-1,ev.at);
-    else if(S.cur===1){ startTr(1,0,'fade',ev.at); S.t0[0]=ev.at-30; doneState(ev.at); }
+    else if(S.cur>0){ var to=S.cur-1; startTr(S.cur,to,'fade',ev.at); S.t0[to]=ev.at-30; doneState(ev.at,to); }
   }
 }
 function push(ev){ ev.at=clock(); evs.push(ev); }
@@ -629,7 +661,7 @@ addEventListener('keydown',function(e){
 });
 
 /* ── النص (HTML) ── */
-var s1=document.getElementById('s1'), s2=document.getElementById('s2');
+var s1=document.getElementById('s1'), s2=document.getElementById('s2'), s3=document.getElementById('s3');
 function wordsOf(root){ return [].slice.call(root.querySelectorAll('.title .w')); }
 var w1=wordsOf(s1), w2=wordsOf(s2);
 var big=document.getElementById('big'), en=document.getElementById('en'), cnt=document.getElementById('cnt'), pg=document.getElementById('pg');
@@ -664,6 +696,14 @@ function text1(T){
     c.setAttribute('cx',pt[0]); c.setAttribute('cy',y); c.style.opacity=p; t.setAttribute('y',y+9); t.style.opacity=p;
     g_.style.opacity=S.step===k?1:(S.step>k?.35:0);
   });
+}
+
+var w3=wordsOf(s3), sub3=document.getElementById('sub3'), en3=document.getElementById('en3'), pg3=document.getElementById('pg3'), big3=document.getElementById('big3'), tv3=document.getElementById('tv3'), bars3=document.getElementById('bars3'), massBar=document.getElementById('massBar'), volBar=document.getElementById('volBar');
+function text2(T){
+  wordsIn(w3,T,0.35); sub3.style.opacity=easeOut((T-1.0)/0.8); en3.style.opacity=easeOut((T-1.3)/0.8); pg3.style.opacity=S.step===3?0:easeOut((T-0.6)/0.8);
+  var h=heatNow(clockNow), e=easeOut((T-.8)/.9); big3.style.opacity=e; tv3.textContent=Math.round((15+25*h)*easeOut((T-.8)/1.2));
+  bars3.style.opacity=easeOut((T-1.2)/.8); var g=easeOut((T-1.2)/1.0);
+  massBar.style.width=(g*83)+'%'; volBar.style.width=(g*(346+70*h)/416*100)+'%';
 }
 
 /* ── لقطة النص للشريحة الخارجة (تتمزق وتنقلب ويا الصورة) ── */
@@ -730,6 +770,18 @@ function renderSlide(idx,T,target){
     gl.uniform1f(U.uMark,smt(TIMP+2.4,TIMP+3.4,T)); gl.uniform1f(U.uBeat,beatV);
     gl.uniform4fv(U.uRing,ringBuf); gl.uniform4fv(U.uBub,bubBuf);
     gl.drawArrays(gl.TRIANGLES,0,3);
+  } else if(idx===2){
+    var hh=heatNow(clockNow), cm3=camNow(clockNow), ent=easeOut((T-.3)/1.5), fl=easeOut(T/1.2), st3=S.stepAt[1]!==null?S.stepAt[Math.max(1,S.step)]:null;
+    var surf=480+(830-480)*(1-fl)-70*hh*fl, hoff=-(1-ent)*400+260+30*hh+smt(1.8,3,T)*1.6*Math.sin(T*1.9);
+    var beat3=0; if(S.step>=1&&S.stepAt[S.step]!==null&&S.step<3) beat3=Math.exp(-(clockNow-S.stepAt[S.step])*3);
+    gl.useProgram(prog4.p); var u4=prog4.u;
+    gl.uniform1i(u4.uBack,0); gl.uniform1i(u4.uFront,1); gl.uniform1i(u4.uHyd,2); gl.uniform1f(u4.uFade,1); gl.uniform1f(u4.uCam,0);
+    gl.uniform3f(u4.uZF,cm3[0],cm3[1],cm3[2]); gl.uniform2f(u4.uC,cm3[3],cm3[4]);
+    gl.uniform2f(u4.uRes,cv.width,cv.height); gl.uniform1f(u4.uQ,cv.width/1920); gl.uniform1f(u4.uT,Math.max(T,0));
+    gl.uniform1f(u4.uOff,hoff); gl.uniform1f(u4.uTilt,smt(1.8,3,T)*0.0042*Math.sin(T*1.25)); gl.uniform1f(u4.uWave,.8+1.2*hh);
+    gl.uniform1f(u4.uMark,smt(1.2,2,T)); gl.uniform1f(u4.uBeat,beat3); gl.uniform1f(u4.uSurf,surf); gl.uniform1f(u4.uHeat,hh);
+    gl.uniform4fv(u4.uRing,zRing); gl.uniform4fv(u4.uBub,zBub);
+    gl.drawArrays(gl.TRIANGLES,0,3);
   } else {
     gl.useProgram(prog3.p); var u=prog3.u;
     gl.uniform1i(u.uHyd,2); gl.uniform2f(u.uRes,cv.width,cv.height); gl.uniform1f(u.uQ,cv.width/1920); gl.uniform1f(u.uT,Math.max(T,0));
@@ -750,7 +802,7 @@ function composite(p,id){
   gl.uniform1i(progT.u.tA,4); gl.uniform1i(progT.u.tB,5); gl.uniform2f(progT.u.uRes,cv.width,cv.height); gl.uniform1f(progT.u.uP,p); gl.uniform1i(progT.u.uMode,id);
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
-function showDom(i){ s1.style.display=i===0?'block':'none'; s2.style.display=i===1?'block':'none'; }
+function showDom(i){ s1.style.display=i===0?'block':'none'; s2.style.display=i===1?'block':'none'; s3.style.display=i===2?'block':'none'; }
 
 function frame(){
   var clk=clock(); clockNow=clk;
@@ -766,7 +818,7 @@ function frame(){
     else composite(p,TRID[tr.mode]);
   } else {
     var T=clk-S.t0[S.cur]+bn; renderSlide(S.cur,T,tgB); composite(1,0); showDom(S.cur);
-    if(S.cur===0){ text0(T); s1.style.opacity=(S.step===1||S.step===2)?0:1; } else text1(T);
+    if(S.cur===0){ text0(T); s1.style.opacity=(S.step===1||S.step===2)?0:1; } else if(S.cur===1) text1(T); else text2(T);
   }
   window.__ready=true;
   if(frozen===null) requestAnimationFrame(frame);
