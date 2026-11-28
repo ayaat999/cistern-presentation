@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <!-- hand-drawn wobble -->
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+    <!-- hydrometer body outline (stem + neck + bulb + rounded weighted tip), measured from refs/s02_hydrometer/01 -->
+    <path id="hyd" d="M793.5 25 Q793.5 19 800 19 Q806.5 19 806.5 25 L806.5 230 Q806.5 238 815 242 Q825 246 825 258 L825 441 A25 25 0 0 1 775 441 L775 258 Q775 246 785 242 Q793.5 238 793.5 230 Z"/>
+    <clipPath id="hydclip"><use href="#hyd"/></clipPath>
+    <clipPath id="cylclip"><rect x="742" y="300" width="116" height="520" rx="6"/></clipPath>
+  </defs>
+
+  <!-- background -->
+  <rect width="1600" height="900" fill="#F7F4EE"/>
+
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- cylinder base: flat foot + short flared skirt -->
+    <ellipse cx="800" cy="850" rx="120" ry="16" fill="#FFFFFF" stroke="#1F2328" stroke-width="4.5"/>
+    <path d="M744 822 Q748 838 700 846 L900 846 Q852 838 856 822 Z" fill="#FFFFFF" stroke="#1F2328" stroke-width="4"/>
+
+    <!-- cylinder glass (back) -->
+    <rect x="740" y="296" width="120" height="530" rx="8" fill="#FFFFFF"/>
+
+    <!-- liquid -->
+    <g clip-path="url(#cylclip)">
+      <rect x="740" y="480" width="120" height="350" fill="#3E5C76"/>
+    </g>
+    <ellipse cx="800" cy="480" rx="58" ry="7" fill="#5B7891" stroke="#1F2328" stroke-width="2.5"/>
+
+    <!-- rim back arc -->
+    <path d="M740 300 Q800 291 860 300" fill="none" stroke="#1F2328" stroke-width="4"/>
+
+    <!-- hydrometer -->
+    <use href="#hyd" fill="#FFFFFF"/>
+    <g clip-path="url(#hydclip)">
+      <!-- lead shot in the bottom of the bulb -->
+      <g fill="#1F2328">
+        <circle cx="778.0" cy="388" r="2.9"/>
+        <circle cx="785.0" cy="388" r="2.9"/>
+        <circle cx="792.0" cy="388" r="2.9"/>
+        <circle cx="799.0" cy="388" r="2.9"/>
+        <circle cx="806.0" cy="388" r="2.9"/>
+        <circle cx="813.0" cy="388" r="2.9"/>
+        <circle cx="820.0" cy="388" r="2.9"/>
+        <circle cx="781.5" cy="395" r="2.9"/>
+        <circle cx="788.5" cy="395" r="2.9"/>
+        <circle cx="795.5" cy="395" r="2.9"/>
+        <circle cx="802.5" cy="395" r="2.9"/>
+        <circle cx="809.5" cy="395" r="2.9"/>
+        <circle cx="816.5" cy="395" r="2.9"/>
+        <circle cx="823.5" cy="395" r="2.9"/>
+        <circle cx="778.0" cy="402" r="2.9"/>
+        <circle cx="785.0" cy="402" r="2.9"/>
+        <circle cx="792.0" cy="402" r="2.9"/>
+        <circle cx="799.0" cy="402" r="2.9"/>
+        <circle cx="806.0" cy="402" r="2.9"/>
+        <circle cx="813.0" cy="402" r="2.9"/>
+        <circle cx="820.0" cy="402" r="2.9"/>
+        <circle cx="781.5" cy="409" r="2.9"/>
+        <circle cx="788.5" cy="409" r="2.9"/>
+        <circle cx="795.5" cy="409" r="2.9"/>
+        <circle cx="802.5" cy="409" r="2.9"/>
+        <circle cx="809.5" cy="409" r="2.9"/>
+        <circle cx="816.5" cy="409" r="2.9"/>
+        <circle cx="823.5" cy="409" r="2.9"/>
+        <circle cx="778.0" cy="416" r="2.9"/>
+        <circle cx="785.0" cy="416" r="2.9"/>
+        <circle cx="792.0" cy="416" r="2.9"/>
+        <circle cx="799.0" cy="416" r="2.9"/>
+        <circle cx="806.0" cy="416" r="2.9"/>
+        <circle cx="813.0" cy="416" r="2.9"/>
+        <circle cx="820.0" cy="416" r="2.9"/>
+        <circle cx="781.5" cy="423" r="2.9"/>
+        <circle cx="788.5" cy="423" r="2.9"/>
+        <circle cx="795.5" cy="423" r="2.9"/>
+        <circle cx="802.5" cy="423" r="2.9"/>
+        <circle cx="809.5" cy="423" r="2.9"/>
+        <circle cx="816.5" cy="423" r="2.9"/>
+        <circle cx="823.5" cy="423" r="2.9"/>
+        <circle cx="778.0" cy="430" r="2.9"/>
+        <circle cx="785.0" cy="430" r="2.9"/>
+        <circle cx="792.0" cy="430" r="2.9"/>
+        <circle cx="799.0" cy="430" r="2.9"/>
+        <circle cx="806.0" cy="430" r="2.9"/>
+        <circle cx="813.0" cy="430" r="2.9"/>
+        <circle cx="820.0" cy="430" r="2.9"/>
+        <circle cx="781.5" cy="437" r="2.9"/>
+        <circle cx="788.5" cy="437" r="2.9"/>
+        <circle cx="795.5" cy="437" r="2.9"/>
+        <circle cx="802.5" cy="437" r="2.9"/>
+        <circle cx="809.5" cy="437" r="2.9"/>
+        <circle cx="816.5" cy="437" r="2.9"/>
+        <circle cx="823.5" cy="437" r="2.9"/>
+        <circle cx="785.0" cy="444" r="2.9"/>
+        <circle cx="792.0" cy="444" r="2.9"/>
+        <circle cx="799.0" cy="444" r="2.9"/>
+        <circle cx="806.0" cy="444" r="2.9"/>
+        <circle cx="813.0" cy="444" r="2.9"/>
+        <circle cx="820.0" cy="444" r="2.9"/>
+        <circle cx="781.5" cy="451" r="2.9"/>
+        <circle cx="788.5" cy="451" r="2.9"/>
+        <circle cx="795.5" cy="451" r="2.9"/>
+        <circle cx="802.5" cy="451" r="2.9"/>
+        <circle cx="809.5" cy="451" r="2.9"/>
+        <circle cx="816.5" cy="451" r="2.9"/>
+        <circle cx="792.0" cy="458" r="2.9"/>
+        <circle cx="799.0" cy="458" r="2.9"/>
+        <circle cx="806.0" cy="458" r="2.9"/>
+        <circle cx="813.0" cy="458" r="2.9"/>
+      </g>
+      <!-- ballast boundary -->
+      <path d="M775 382 Q800 376 825 382" fill="none" stroke="#1F2328" stroke-width="2.5"/>
+      <!-- glass highlight -->
+      <path d="M785 266 L785 360" stroke="#1F2328" stroke-width="2" opacity="0.35"/>
+    </g>
+    <use href="#hyd" fill="none" stroke="#1F2328" stroke-width="4.5"/>
+
+    <!-- stem scale -->
+    <g stroke="#1F2328" stroke-width="2.5">
+      <path d="M796 40 H806.5"/>
+      <path d="M801 48 H806.5"/>
+      <path d="M801 56 H806.5"/>
+      <path d="M801 64 H806.5"/>
+      <path d="M801 72 H806.5"/>
+      <path d="M796 80 H806.5"/>
+      <path d="M801 88 H806.5"/>
+      <path d="M801 96 H806.5"/>
+      <path d="M801 104 H806.5"/>
+      <path d="M801 112 H806.5"/>
+      <path d="M801 128 H806.5"/>
+      <path d="M801 136 H806.5"/>
+      <path d="M801 144 H806.5"/>
+      <path d="M801 152 H806.5"/>
+      <path d="M796 160 H806.5"/>
+      <path d="M801 168 H806.5"/>
+      <path d="M801 176 H806.5"/>
+      <path d="M801 184 H806.5"/>
+      <path d="M801 192 H806.5"/>
+      <path d="M796 200 H806.5"/>
+      <path d="M801 208 H806.5"/>
+    </g>
+    <!-- orange accent: reading mark -->
+    <path d="M792 120 H808" stroke="#FF8A3D" stroke-width="6"/>
+
+    <!-- cylinder outline (front) -->
+    <path d="M744 306 L744 818 Q744 828 754 828 L846 828 Q856 828 856 818 L856 306" fill="none" stroke="#1F2328" stroke-width="4.5"/>
+    <!-- rim + spout -->
+    <path d="M740 300 Q800 309 860 300" fill="none" stroke="#1F2328" stroke-width="4.5"/>
+    <path d="M748 296 Q734 294 722 284 Q738 284 752 292" fill="#FFFFFF" stroke="#1F2328" stroke-width="4"/>
+    <!-- graduations -->
+    <g stroke="#1F2328" stroke-width="2.5">
+      <path d="M826 360 H850"/><path d="M836 385 H850"/><path d="M836 410 H850"/><path d="M836 435 H850"/>
+      <path d="M826 460 H850"/>
+      <path d="M836 510 H850" stroke="#F7F4EE"/><path d="M836 535 H850" stroke="#F7F4EE"/><path d="M826 560 H850" stroke="#F7F4EE"/>
+      <path d="M836 585 H850" stroke="#F7F4EE"/><path d="M836 610 H850" stroke="#F7F4EE"/><path d="M826 660 H850" stroke="#F7F4EE"/>
+      <path d="M836 635 H850" stroke="#F7F4EE"/><path d="M836 685 H850" stroke="#F7F4EE"/><path d="M836 710 H850" stroke="#F7F4EE"/>
+      <path d="M826 760 H850" stroke="#F7F4EE"/><path d="M836 735 H850" stroke="#F7F4EE"/><path d="M836 785 H850" stroke="#F7F4EE"/>
+    </g>
+  </g>
+</svg>

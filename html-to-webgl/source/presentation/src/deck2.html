@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قياس الكثافة بالهيدروميتر</title>
+<style>
+{{FONTS}}
+/* ── التوكنات ── */
+:root{
+  /* الأحجام */
+  --fs-display:112px; --fs-h1:72px; --fs-h2:40px; --fs-body:30px; --fs-label:22px; --fs-caption:18px;
+  --lh-tight:1.12; --lh-body:1.5;
+  /* المسافات (مضاعفات 8) */
+  --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-5:48px; --sp-6:64px; --sp-7:96px; --sp-8:128px;
+  --margin:var(--sp-7); --gutter:var(--sp-3);
+  /* الألوان: باليت 5 Machine Oil Blue */
+  --c-bg:#0F141A; --c-ink:#D8DDE1; --c-muted:#7A8C98; --c-block:#1E2A36; --c-block-2:#3C5366; --c-accent:#FF8A3D;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07090C;overflow:hidden}
+body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif;color:var(--c-ink)}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:var(--c-bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:var(--margin);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-template-rows:repeat(6,minmax(0,1fr));column-gap:var(--gutter);row-gap:var(--gutter);background:var(--c-bg);visibility:hidden}
+.slide.on{visibility:visible}
+.num{direction:ltr;text-align:right;font-family:'IBM Plex Sans';font-size:var(--fs-label);font-weight:600;letter-spacing:.16em;color:var(--c-accent);align-self:start;overflow:hidden;height:1.4em}
+.num span{display:inline-block}
+.tb{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0;position:relative}
+.t{margin:0;font-size:var(--fs-h1);line-height:var(--lh-tight);font-weight:700}
+.t.xl{font-size:var(--fs-display)}
+.s{margin:0;font-size:var(--fs-h2);font-weight:600;color:var(--c-muted)}
+.en{margin:0;font-family:'IBM Plex Sans';font-size:var(--fs-caption);color:var(--c-muted);direction:ltr;text-align:right}
+.art{background:var(--c-block);position:relative;overflow:hidden;min-height:0}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.bleed{margin:calc(-1*var(--margin))}
+.circle{border-radius:50%;aspect-ratio:1/1;height:100%;justify-self:center;align-self:center}
+.list{display:flex;flex-direction:column;gap:var(--sp-3);margin:0;padding:0;list-style:none;font-size:var(--fs-body)}
+.list li{display:flex;gap:var(--sp-3);align-items:baseline}
+.list b,.bignum{font-family:'IBM Plex Sans';font-weight:600;color:var(--c-accent)}
+.list b{font-size:var(--fs-label);min-width:var(--sp-5)}
+.step{transition:opacity .45s var(--ease-out)}
+[data-steps] .step{opacity:.28}
+[data-steps] .step.on{opacity:1}
+.biglist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5) var(--sp-6);margin:0;padding:0;list-style:none}
+.biglist li{display:flex;flex-direction:column;gap:var(--sp-2);font-size:var(--fs-body);line-height:var(--lh-body);border-top:2px solid var(--c-block-2);padding-top:var(--sp-3);position:relative}
+.biglist li::before{content:"";position:absolute;top:-2px;right:0;height:2px;width:100%;background:var(--c-accent);transform:scaleX(0);transform-origin:right center;transition:transform .7s var(--ease-out)}
+.biglist li.on::before{transform:scaleX(1)}
+.bignum{font-size:var(--fs-h1);line-height:1}
+.huge{font-family:'IBM Plex Sans';font-size:var(--fs-display);font-weight:600;line-height:1;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.lab{font-size:var(--fs-label);color:var(--c-muted)}
+.acc{color:var(--c-accent)}
+.paper{background:#F2F3F4;padding:var(--sp-3);box-shadow:0 2px 4px rgba(0,0,0,.4),0 16px 48px rgba(0,0,0,.45);position:relative;justify-self:center;height:100%;aspect-ratio:387/516}
+.paper{overflow:hidden}.zoomwrap{position:relative;width:100%;height:100%;transform-origin:42% 7%;transition:transform 1s var(--ease-out)}.paper.z .zoomwrap{transform:scale(3)}.paper img{display:block;width:100%;height:100%}
+.hl{position:absolute;border:2px solid var(--c-accent);border-radius:4px;background:rgba(255,138,61,.14);opacity:0;transform:scale(1.25);transition:opacity .4s,transform .5s var(--ease-out)}
+.hl.on{opacity:1;transform:none}
+.badge{position:absolute;top:var(--sp-3);right:var(--sp-3);font-family:'IBM Plex Sans';font-size:var(--fs-label);font-weight:600;color:var(--c-accent)}
+.panel{transition:opacity .5s var(--ease-out)}
+.temp{position:absolute;top:var(--sp-3);right:var(--sp-3);font-family:'IBM Plex Sans';font-size:var(--fs-h2);font-weight:600;direction:ltr}
+.slider{position:absolute;left:var(--sp-4);right:200px;top:var(--sp-4);display:flex;align-items:center;gap:var(--sp-3);direction:ltr}
+.slider input{flex:1;accent-color:var(--c-accent);height:32px}
+/* chrome */
+.bar{position:absolute;left:0;bottom:0;height:4px;background:var(--c-accent);transition:width .6s var(--ease-out);z-index:5}
+.ov .slide{visibility:visible;cursor:pointer;outline:2px solid transparent;transition:outline-color .2s}
+.ov .slide:hover{outline-color:var(--c-accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="hyd" d="M793.5 25 Q793.5 19 800 19 Q806.5 19 806.5 25 L806.5 230 Q806.5 238 815 242 Q825 246 825 258 L825 441 A25 25 0 0 1 775 441 L775 258 Q775 246 785 242 Q793.5 238 793.5 230 Z"></path>
+    <clipPath id="hydclip"><use href="#hyd"></use></clipPath>
+    <clipPath id="cylclip"><rect x="742" y="300" width="116" height="520" rx="6"></rect></clipPath>
+    <pattern id="dots" width="7" height="14" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.9" fill="#D8DDE1"></circle><circle cx="0" cy="10.5" r="2.9" fill="#D8DDE1"></circle><circle cx="7" cy="10.5" r="2.9" fill="#D8DDE1"></circle></pattern>
+    <g id="hydBody" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#hyd" fill="#263544"></use>
+      <g clip-path="url(#hydclip)">
+        <rect x="770" y="384" width="60" height="90" fill="url(#dots)"></rect>
+        <path d="M775 382 Q800 376 825 382" fill="none" stroke="#D8DDE1" stroke-width="2.5"></path>
+        <path d="M785 266 L785 360" stroke="#D8DDE1" stroke-width="2" opacity="0.35"></path>
+      </g>
+      <use href="#hyd" fill="none" stroke="#D8DDE1" stroke-width="4.5"></use>
+      <g stroke="#D8DDE1" stroke-width="2.5">
+        <path d="M796 40 H806.5M801 48 H806.5M801 56 H806.5M801 64 H806.5M801 72 H806.5M796 80 H806.5M801 88 H806.5M801 96 H806.5M801 104 H806.5M801 112 H806.5M801 128 H806.5M801 136 H806.5M801 144 H806.5M801 152 H806.5M796 160 H806.5M801 168 H806.5M801 176 H806.5M801 184 H806.5M801 192 H806.5M796 200 H806.5M801 208 H806.5"></path>
+      </g>
+      <path d="M792 120 H808" stroke="#FF8A3D" stroke-width="6"></path>
+    </g>
+    <g id="cylBack" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="800" cy="850" rx="120" ry="16" fill="#263544" stroke="#D8DDE1" stroke-width="4.5"></ellipse>
+      <path d="M744 822 Q748 838 700 846 L900 846 Q852 838 856 822 Z" fill="#263544" stroke="#D8DDE1" stroke-width="4"></path>
+      <rect x="740" y="296" width="120" height="530" rx="8" fill="#16202A"></rect>
+      <path d="M740 300 Q800 291 860 300" fill="none" stroke="#D8DDE1" stroke-width="4"></path>
+    </g>
+    <g id="cylFront" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M744 306 L744 818 Q744 828 754 828 L846 828 Q856 828 856 818 L856 306" fill="none" stroke="#D8DDE1" stroke-width="4.5"></path>
+      <path d="M740 300 Q800 309 860 300" fill="none" stroke="#D8DDE1" stroke-width="4.5"></path>
+      <path d="M748 296 Q734 294 722 284 Q738 284 752 292" fill="#263544" stroke="#D8DDE1" stroke-width="4"></path>
+      <path stroke="#D8DDE1" stroke-width="2.5" d="M826 360 H850M836 385 H850M836 410 H850M836 435 H850M826 460 H850M836 485 H850M836 510 H850M836 535 H850M826 560 H850M836 585 H850M836 610 H850M836 635 H850M826 660 H850M836 685 H850M836 710 H850M836 735 H850M826 760 H850M836 785 H850"></path>
+    </g>
+    <g id="liquid">
+      <g clip-path="url(#cylclip)"><rect x="740" y="480" width="120" height="400" fill="#3C5366" opacity="0.88"></rect></g>
+      <ellipse cx="800" cy="480" rx="58" ry="7" fill="#4E6E8C" stroke="#D8DDE1" stroke-width="2.5"></ellipse>
+    </g>
+  </defs>
+</svg>
+
+<div class="stage" id="stage">
+
+  <!-- 1 · غلاف -->
+  <section class="slide" data-n="1">
+    <div class="art bleed pin" style="grid-column:1 / 13;grid-row:1 / 7">
+      <svg viewBox="0 0 1920 1080" aria-hidden="true">
+        <g transform="translate(-280 64) scale(1.15)" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse class="draw" cx="800" cy="850" rx="120" ry="16" fill="#263544" stroke="#D8DDE1" stroke-width="4.5"></ellipse>
+          <path class="draw" d="M744 822 Q748 838 700 846 L900 846 Q852 838 856 822 Z" fill="#263544" stroke="#D8DDE1" stroke-width="4"></path>
+          <rect class="fillin" x="740" y="296" width="120" height="530" rx="8" fill="#16202A"></rect>
+          <g class="hydDrop"><g class="bob"><g transform="translate(0 260)"><use href="#hydBody"></use></g></g></g>
+          <g class="fillin" clip-path="url(#cylclip)"><rect x="740" y="480" width="120" height="400" fill="#3C5366" opacity="0.88"></rect></g>
+          <ellipse class="ripple fillin" cx="800" cy="480" rx="58" ry="7" fill="#4E6E8C" stroke="#D8DDE1" stroke-width="2.5"></ellipse>
+          <path class="draw" d="M744 306 L744 818 Q744 828 754 828 L846 828 Q856 828 856 818 L856 306" fill="none" stroke="#D8DDE1" stroke-width="4.5"></path>
+          <path class="draw" d="M740 300 Q800 309 860 300" fill="none" stroke="#D8DDE1" stroke-width="4.5"></path>
+          <path class="draw" d="M740 300 Q800 291 860 300" fill="none" stroke="#D8DDE1" stroke-width="4"></path>
+          <path class="draw" d="M748 296 Q734 294 722 284 Q738 284 752 292" fill="#263544" stroke="#D8DDE1" stroke-width="4"></path>
+          <path class="draw" stroke="#D8DDE1" stroke-width="2.5" d="M826 360 H850M836 385 H850M836 410 H850M836 435 H850M826 460 H850M836 485 H850M836 510 H850M836 535 H850M826 560 H850M836 585 H850M836 610 H850M836 635 H850M826 660 H850M836 685 H850M836 710 H850M836 735 H850M826 760 H850M836 785 H850"></path>
+        </g>
+      </svg>
+    </div>
+    <div class="num in" style="grid-column:1 / 4;grid-row:1;position:relative"><span>01 / 09</span></div>
+    <div class="tb" style="grid-column:1 / 7;grid-row:3 / 7;justify-content:flex-end">
+      <h1 class="t xl in">قياس الكثافة<br>بالهيدروميتر</h1>
+      <p class="s in" style="font-family:'IBM Plex Sans'">ASTM D1298</p>
+      <p class="en in">Density by Hydrometer · ASTM D1298</p>
+    </div>
+  </section>
+
+  <!-- 2 · عدسة -->
+  <section class="slide" data-n="2" data-steps="3">
+    <div class="num in" style="grid-column:1 / 5;grid-row:1"><span>02 / 09</span></div>
+    <div class="tb" style="grid-column:1 / 5;grid-row:1 / 4;justify-content:flex-end">
+      <h1 class="t in">مبدأ عمل<br>الهيدروميتر</h1>
+      <p class="s in">قاعدة أرخميدس</p>
+      <p class="en in">How the Hydrometer Works · Archimedes’ Principle</p>
+    </div>
+    <ol class="list in" style="grid-column:1 / 5;grid-row:4 / 7;align-self:start;padding-top:var(--sp-5)">
+      <li class="step"><b>01</b>الساق المدرّجة</li>
+      <li class="step"><b>02</b>البصيلة</li>
+      <li class="step"><b>03</b>الثقل</li>
+    </ol>
+    <div class="art circle pin" style="grid-column:5 / 13;grid-row:1 / 7;background:transparent;overflow:visible">
+      <svg viewBox="555 0 490 490" aria-hidden="true" style="overflow:visible">
+        <defs><clipPath id="lens2"><circle class="porthole" cx="800" cy="245" r="245"></circle></clipPath></defs>
+        <circle cx="800" cy="245" r="245" fill="#1E2A36"></circle>
+        <g clip-path="url(#lens2)"><use href="#hydBody"></use></g>
+        <circle cx="800" cy="245" r="244" fill="none" stroke="#3C5366" stroke-width="2"></circle>
+        <g class="mk" data-k="1" opacity="0"><line x1="812" y1="120" x2="930" y2="120" stroke="#FF8A3D" stroke-width="2"></line><circle cx="812" cy="120" r="5" fill="#FF8A3D"></circle><text x="940" y="127" fill="#FF8A3D" font-family="IBM Plex Sans" font-size="20" font-weight="600">01</text></g>
+        <g class="mk" data-k="2" opacity="0"><line x1="830" y1="320" x2="930" y2="320" stroke="#FF8A3D" stroke-width="2"></line><circle cx="830" cy="320" r="5" fill="#FF8A3D"></circle><text x="940" y="327" fill="#FF8A3D" font-family="IBM Plex Sans" font-size="20" font-weight="600">02</text></g>
+        <g class="mk" data-k="3" opacity="0"><line x1="830" y1="430" x2="930" y2="430" stroke="#FF8A3D" stroke-width="2"></line><circle cx="830" cy="430" r="5" fill="#FF8A3D"></circle><text x="940" y="437" fill="#FF8A3D" font-family="IBM Plex Sans" font-size="20" font-weight="600">03</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3 · لوحتين + سلايدر -->
+  <section class="slide" data-n="3">
+    <div class="num in" style="grid-column:1 / 3;grid-row:1"><span>03 / 09</span></div>
+    <div class="tb" style="grid-column:3 / 11;grid-row:1 / 3;align-items:center;text-align:center">
+      <h1 class="t in">التمدد الحراري للسوائل</h1>
+      <p class="s in">الكتلة والحجم</p>
+      <p class="en in" style="text-align:center">Thermal Expansion of Liquids · Mass and Volume</p>
+    </div>
+    <div class="art pin" style="grid-column:2 / 7;grid-row:3 / 7">
+      <div class="temp">15 °C</div>
+      <svg viewBox="680 262 240 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <use href="#cylBack"></use><g transform="translate(0 260)"><use href="#hydBody"></use></g><use href="#liquid"></use><use href="#cylFront"></use>
+      </svg>
+    </div>
+    <div class="art pin" style="grid-column:7 / 12;grid-row:3 / 7">
+      <div class="temp"><span id="tv">40</span> °C</div>
+      <svg viewBox="680 262 240 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <use href="#cylBack"></use>
+        <g id="hotHyd"><g transform="translate(0 260)"><use href="#hydBody"></use></g></g>
+        <g clip-path="url(#cylclip)"><g id="hotLiq"><rect x="740" y="480" width="120" height="400" fill="#3C5366" opacity="0.88"></rect><ellipse cx="800" cy="480" rx="57" ry="7" fill="#4E6E8C" stroke="#D8DDE1" stroke-width="2.5"></ellipse></g></g>
+        <use href="#cylFront"></use>
+      </svg>
+      <label class="slider"><span class="lab">15</span><input id="temp" type="range" min="15" max="40" step="0.5" value="40" aria-label="درجة الحرارة"><span class="lab">40</span></label>
+    </div>
+  </section>
+
+  <!-- 4 · الخطوات: خط زمني -->
+  <section class="slide" data-n="4" data-steps="6">
+    <div class="num in" style="grid-column:1 / 4;grid-row:1"><span>04 / 09</span></div>
+    <div class="tb" style="grid-column:1 / 10;grid-row:1 / 3;justify-content:center">
+      <h1 class="t in">إجراء القياس</h1>
+      <div class="in" style="display:flex;gap:var(--sp-4);align-items:baseline"><p class="s">التسلسل المعتمد</p><p class="en">Measurement Procedure · Standard Sequence</p></div>
+    </div>
+    <ol class="biglist in" style="grid-column:1 / 10;grid-row:3 / 7">
+      <li class="step"><span class="bignum">01</span>مزج العينة وضبط درجة حرارتها</li>
+      <li class="step"><span class="bignum">02</span>نقل العينة إلى الأسطوانة وإزالة الفقاعات</li>
+      <li class="step"><span class="bignum">03</span>تثبيت الأسطوانة عمودياً</li>
+      <li class="step"><span class="bignum">04</span>قياس درجة الحرارة</li>
+      <li class="step"><span class="bignum">05</span>إنزال الهيدروميتر وتركه يطفو بحرية</li>
+      <li class="step"><span class="bignum">06</span>القراءة بمستوى العين</li>
+    </ol>
+    <div class="art pin" style="grid-column:10 / 13;grid-row:1 / 7;margin:calc(-1*var(--margin)) 0 calc(-1*var(--margin)) calc(-1*var(--margin))">
+      <svg viewBox="680 262 240 620" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <use href="#cylBack"></use>
+        <g class="s4hyd" opacity="0"><g transform="translate(0 260)"><use href="#hydBody"></use></g></g>
+        <g class="s4liq" opacity="0"><use href="#liquid"></use></g>
+        <use href="#cylFront"></use>
+        <g class="s4eye" opacity="0"><line x1="690" y1="480" x2="910" y2="480" stroke="#FF8A3D" stroke-width="2.5" stroke-dasharray="6 6"></line></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 5 · الجدول -->
+  <section class="slide" data-n="5" data-steps="3">
+    <div class="num in" style="grid-column:1 / 5;grid-row:1"><span>05 / 09</span></div>
+    <div class="tb" style="grid-column:1 / 5;grid-row:2 / 5;justify-content:center">
+      <h1 class="t in">الجدول 53B</h1>
+      <p class="s in">طريقة الاستخدام</p>
+      <p class="en in">Table 53B · How to Use</p>
+    </div>
+    <ol class="list in" style="grid-column:1 / 5;grid-row:5 / 7;align-self:start;font-family:'IBM Plex Sans';direction:ltr;align-items:flex-end">
+      <li class="step"><b>01</b>731.0</li>
+      <li class="step"><b>02</b>26.5</li>
+      <li class="step"><b>03</b><span class="acc">741.3</span></li>
+    </ol>
+    <div class="paper pin" style="grid-column:6 / 12;grid-row:1 / 7">
+      <div class="zoomwrap">
+        <img src="{{TABLE}}" alt="مقتطف من الجدول 53B">
+        <div class="hl" data-k="1" style="left:39%;top:5.4%;width:9%;height:2.6%"></div>
+        <div class="hl" data-k="2" style="left:40%;top:7.8%;width:8%;height:2.4%"></div>
+        <div class="hl" data-k="3" style="left:36.5%;top:10.1%;width:11.5%;height:3%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · الأرقام -->
+  <section class="slide" data-n="6">
+    <div class="num in" style="grid-column:1 / 4;grid-row:1"><span>06 / 09</span></div>
+    <div class="tb" style="grid-column:1 / 7;grid-row:1 / 3;justify-content:center">
+      <h1 class="t in">القراءة المشاهدة<br>والكثافة عند 15°م</h1>
+      <p class="en in">Observed Reading and Density at 15°C</p>
+    </div>
+    <div class="in" style="grid-column:1 / 7;grid-row:3 / 5;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-2)">
+      <span class="lab">درجة الحرارة °C</span>
+      <span class="huge"><span data-to="26.5">26.5</span> → <span data-to="15.0">15.0</span></span>
+    </div>
+    <div class="in" style="grid-column:1 / 7;grid-row:5 / 7;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-2)">
+      <span class="lab">الكثافة kg/m³</span>
+      <span class="huge"><span data-to="731.0">731.0</span> → <span class="acc" data-to="741.3">741.3</span></span>
+    </div>
+    <div class="art circle pin" style="grid-column:7 / 13;grid-row:2 / 7;background:transparent">
+      <svg viewBox="720 400 160 160" aria-hidden="true">
+        <defs><clipPath id="lens6"><circle class="porthole" cx="800" cy="480" r="80"></circle></clipPath></defs>
+        <circle cx="800" cy="480" r="80" fill="#1E2A36"></circle>
+        <g clip-path="url(#lens6)"><use href="#cylBack"></use><g transform="translate(0 260)"><use href="#hydBody"></use></g><use href="#liquid"></use><use href="#cylFront"></use>
+          <line class="eye" x1="720" y1="480" x2="880" y2="480" stroke="#FF8A3D" stroke-width="1" stroke-dasharray="3 3"></line></g>
+        <circle cx="800" cy="480" r="79.6" fill="none" stroke="#3C5366" stroke-width="0.6"></circle>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 7 · ثلاث أخطاء -->
+  <section class="slide" data-n="7" data-steps="3">
+    <div class="num in" style="grid-column:1 / 4;grid-row:1"><span>07 / 09</span></div>
+    <div class="tb" style="grid-column:1 / 4;grid-row:4 / 7;justify-content:flex-end">
+      <h1 class="t in">أخطاء شائعة</h1>
+      <p class="s in">أثناء القياس</p>
+      <p class="en in">Common Errors · During Measurement</p>
+    </div>
+    <div class="art pin" style="grid-column:4 / 13;grid-row:1 / 7">{{S07}}</div>
+  </section>
+
+  <!-- 8 · ثلاث عينات -->
+  <section class="slide" data-n="8">
+    <div class="num in" style="grid-column:12 / 13;grid-row:1;justify-self:end"><span>08 / 09</span></div>
+    <div class="tb" style="grid-column:1 / 12;grid-row:1 / 3">
+      <h1 class="t in">التطبيق العملي</h1>
+      <div class="in" style="display:flex;gap:var(--sp-4);align-items:baseline"><p class="s">الجدول 53B</p><p class="en">Practice · Table 53B</p></div>
+    </div>
+    <div class="art pin" style="grid-column:9 / 13;grid-row:3 / 7">{{S08_0}}</div>
+    <div class="art pin" style="grid-column:5 / 9;grid-row:3 / 7">{{S08_1}}</div>
+    <div class="art pin" style="grid-column:1 / 5;grid-row:3 / 7">{{S08_2}}</div>
+  </section>
+
+  <!-- 9 · الخلاصة -->
+  <section class="slide" data-n="9">
+    <div class="num in" style="grid-column:1 / 3;grid-row:1"><span>09 / 09</span></div>
+    <div class="art pin" style="grid-column:4 / 10;grid-row:1 / 5;background:transparent">
+      <svg viewBox="560 262 480 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <use href="#cylBack"></use><g class="bob"><g transform="translate(0 260)"><use href="#hydBody"></use></g></g><use href="#liquid"></use><use href="#cylFront"></use>
+      </svg>
+    </div>
+    <div class="tb" style="grid-column:2 / 12;grid-row:5 / 7;align-items:center;justify-content:center;text-align:center">
+      <h1 class="t xl in">الخلاصة</h1>
+      <p class="en in" style="text-align:center">Summary</p>
+    </div>
+  </section>
+
+  <div class="bar" id="bar"></div>
+</div>
+
+<script>
+{{GSAP}}
+</script>
+<script>
+(() => {
+  const G = window.gsap;
+  if (G) G.registerPlugin(DrawSVGPlugin, MorphSVGPlugin);
+  const Q = new URLSearchParams(location.search);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still');
+  const stage = document.getElementById('stage'), bar = document.getElementById('bar');
+  const slides = [...stage.querySelectorAll('.slide')], N = slides.length;
+  let cur = Math.max(0, Math.min(N - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  let step = 0, tl = null, overview = false;
+
+  // يكبّر المسرح على الشاشة
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(${-960 * s}px, ${-540 * s}px) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  const q = (el, s) => [...el.querySelectorAll(s)];
+
+  // ── الخطوات داخل الشريحة ──
+  const STEP = {
+    2: (el, k) => q(el, '.mk').forEach(m => G.to(m, { opacity: +m.dataset.k <= k ? 1 : 0, duration: .45 })),
+    4: (el, k) => {
+      G.to(q(el, '.s4liq'), { opacity: k >= 2 ? 1 : 0, duration: .5 });
+      G.to(q(el, '.s4hyd'), { opacity: k >= 5 ? 1 : 0, y: k >= 5 ? 0 : -120, duration: .9, ease: 'power2.out' });
+      G.to(q(el, '.s4eye'), { opacity: k >= 6 ? 1 : 0, duration: .4 });
+    },
+    5: (el, k) => { q(el, '.hl').forEach(h => h.classList.toggle('on', +h.dataset.k === k)); q(el, '.paper').forEach(p => p.classList.toggle('z', k > 0)); },
+    7: (el, k) => q(el, '.mk').forEach(m => G.to(m, { opacity: +m.dataset.k === k ? 1 : (+m.dataset.k < k ? .35 : 0), duration: .45 })),
+  };
+  function setSteps(el, k) {
+    q(el, '.step').forEach((it, i) => { it.classList.toggle('on', i < k); it.classList.toggle('cur', i === k - 1); });
+    const f = STEP[+el.dataset.n]; if (f && G) f(el, k);
+  }
+
+  // ── الأرقام تعد ──
+  function count(t, el, at) {
+    q(el, '[data-to]').forEach(n => {
+      const to = +n.dataset.to, dec = (n.dataset.to.split('.')[1] || '').length, o = { v: 0 };
+      t.fromTo(o, { v: 0 }, { v: to, duration: 1.4, ease: 'power2.out', onUpdate: () => { n.textContent = o.v.toFixed(dec); } }, at);
+    });
+  }
+
+  // ── عند الوصول: حدث لكل شريحة ──
+  const ARRIVE = {
+    1: (t, el) => {
+      t.from(q(el, '.draw'), { drawSVG: 0, duration: 1.6, ease: 'power1.inOut', stagger: { amount: .9 } }, .1)
+       .from(q(el, '.fillin'), { opacity: 0, duration: .6 }, '>-0.5')
+       .fromTo(q(el, '.hydDrop'), { y: -460 }, { y: 0, duration: 1.6, ease: 'elastic.out(1, 0.45)' }, '>-0.1')
+       .fromTo(q(el, '.ripple'), { attr: { rx: 58 } }, { attr: { rx: 52 }, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, '<+0.3');
+    },
+    2: (t, el) => { t.fromTo(q(el, '.porthole'), { attr: { r: 0 } }, { attr: { r: 245 }, duration: 1.4, ease: 'power3.inOut' }, .1); },
+    6: (t, el) => {
+      t.fromTo(q(el, '.porthole'), { attr: { r: 0 } }, { attr: { r: 80 }, duration: 1.2, ease: 'power3.inOut' }, .1)
+       .from(q(el, '.eye'), { drawSVG: 0, duration: .8 }, '>-0.2');
+      count(t, el, .5);
+    },
+    8: (t, el) => { t.from(q(el, '.art'), { y: 60, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out' }, .2); },
+  };
+
+  // دخول منسق: الرقم ← العنوان ← النص ← الرسمة
+  function enter(el) {
+    if (reduce || !G) return;
+    const t = G.timeline();
+    t.fromTo(q(el, '.num span'), { yPercent: 100 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, 0)
+     .fromTo(q(el, 'h1.in'), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'power3.out' }, .1)
+     .fromTo(q(el, '.in:not(h1):not(.num)'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .7, stagger: .08, ease: 'power3.out' }, .35);
+    if (+el.dataset.n !== 1 && +el.dataset.n !== 8) t.fromTo(q(el, '.pin'), { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'power3.out' }, .15);
+    const a = ARRIVE[+el.dataset.n]; if (a) a(t, el);
+    window.__enterTl = t;
+    return t;
+  }
+
+  // ── الانتقال (Magic Move مبسّط) ──
+  function show(n) { slides.forEach((s, i) => s.classList.toggle('on', i === n)); }
+  function go(n, dir = 1) {
+    if (n < 0 || n >= N || n === cur || overview) return;
+    if (tl) tl.progress(1);
+    const out = slides[cur], inn = slides[n]; cur = n;
+    step = dir > 0 ? 0 : (+inn.dataset.steps || 0);
+    if (inn.dataset.steps) setSteps(inn, step);
+    chrome();
+    if (reduce || !G) { show(n); return; }
+    tl = G.timeline();
+    tl.to(q(out, '.num span'), { yPercent: -100, duration: .35, ease: 'power2.in' }, 0)
+      .to(q(out, '.in:not(.num), .tb .in'), { y: -14, autoAlpha: 0, duration: .35, stagger: .02, ease: 'power2.in' }, 0)
+      .to(q(out, '.pin'), { autoAlpha: 0, duration: .3, ease: 'power1.in' }, 0)
+      .add(() => { G.set(q(out, '.in, .pin, .num span'), { clearProps: 'all' }); show(n); enter(inn); }, .42);
+  }
+  function next() { const sn = +slides[cur].dataset.steps || 0; if (sn && step < sn) { step++; setSteps(slides[cur], step); return; } go(cur + 1, 1); }
+  function prev() { const sn = +slides[cur].dataset.steps || 0; if (sn && step > 0) { step--; setSteps(slides[cur], step); return; } go(cur - 1, -1); }
+  function chrome() { bar.style.width = ((cur + 1) / N * 100) + '%'; history.replaceState(null, '', '#' + (cur + 1)); }
+
+  // ── الفهرس (G) ──
+  function toggleOverview(pick) {
+    overview = !overview;
+    stage.classList.toggle('ov', overview);
+    slides.forEach((s, i) => {
+      if (overview) { const x = i % 3, y = Math.floor(i / 3); G.set(s, { scale: .31, transformOrigin: '100% 0', x: -x * 630 - 24, y: y * 352 + 18 }); }
+      else G.set(s, { clearProps: 'transform' });
+    });
+    if (!overview) { if (pick != null && pick !== cur) { cur = pick; step = 0; chrome(); } show(cur); enter(slides[cur]); }
+    else stage.style.background = '#07090C';
+    if (!overview) stage.style.background = '';
+  }
+  slides.forEach((s, i) => s.addEventListener('click', e => { if (overview) { e.stopPropagation(); toggleOverview(i); } }));
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key;
+    if (k === 'g' || k === 'G' || k === 'Escape') { e.preventDefault(); toggleOverview(); return; }
+    if (overview) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+    if (k === 'Home') go(0, -1);
+    if (k === 'End') go(N - 1, 1);
+  });
+  stage.addEventListener('click', e => {
+    if (overview || e.target.closest('input,label,a,button')) return;
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left;
+    if (x < r.width * .35) next(); else if (x > r.width * .65) prev();
+  });
+
+  // ── الشريحة 3: الحرارة ← السائل يتمدد والهيدروميتر يغطس ──
+  const temp = document.getElementById('temp'), tv = document.getElementById('tv');
+  function heat() {
+    const t = +temp.value, f = (t - 15) / 25;
+    tv.textContent = t.toFixed(1).replace('.0', '');
+    const liq = document.getElementById('hotLiq'), hyd = document.getElementById('hotHyd');
+    liq.setAttribute('transform', `translate(0 ${-36 * f})`);
+    hyd.setAttribute('transform', `translate(0 ${24 * f})`);
+  }
+  temp.addEventListener('input', heat); heat();
+
+  // ── حركة هادئة مستمرة ──
+  if (!reduce && G) {
+    G.to('.bob', { y: 4, duration: 1.4, ease: 'sine.inOut', repeat: -1, yoyo: true });
+  }
+
+  // ── البداية ──
+  show(cur); chrome();
+  if (slides[cur].dataset.steps) setSteps(slides[cur], Q.has('step') ? +Q.get('step') : 0);
+  if (Q.has('step')) step = +Q.get('step');
+  enter(slides[cur]);
+  if (Q.has('seek') && window.__enterTl) window.__enterTl.pause().progress(+Q.get('seek'));
+})();
+</script>
+</body>
+</html>

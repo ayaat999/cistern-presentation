@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ورشة الكثافة — مشهد واحد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes drop{0%{transform:translateY(-320px)}55%{transform:translateY(12px)}72%{transform:translateY(-6px)}86%{transform:translateY(3px)}100%{transform:translateY(0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.drop{animation:drop 1.9s .5s cubic-bezier(.3,.6,.3,1) both}
+.bob{animation:bob 2.8s 2.4s ease-in-out infinite}
+.cam{transition:transform 1.3s cubic-bezier(.65,0,.35,1)}
+.fade{transition:opacity .6s ease}
+.slow{transition:transform 1.4s cubic-bezier(.65,0,.35,1)}
+.navbtn{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:28px;border:1.5px solid #1F2328;background:transparent;color:#1F2328;cursor:pointer;padding:0}
+.navbtn:hover{background:#1F2328;color:#F7F4EE}
+.navbtn:disabled{opacity:.25;cursor:default;background:transparent;color:#1F2328}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; position: relative; overflow: hidden; background: #F7F4EE; font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif; color: #1F2328;">
+
+  <svg style="position: absolute; inset: 0; width: 1600px; height: 900px;" viewBox="0 0 1600 900" role="img" aria-label="أسطوانة قياس وهيدروميتر">
+    <defs>
+      <path id="hyd" d="M793.5 25 Q793.5 19 800 19 Q806.5 19 806.5 25 L806.5 230 Q806.5 238 815 242 Q825 246 825 258 L825 441 A25 25 0 0 1 775 441 L775 258 Q775 246 785 242 Q793.5 238 793.5 230 Z"></path>
+      <clipPath id="hydclip"><use href="#hyd"></use></clipPath>
+      <clipPath id="cylclip"><rect x="742" y="300" width="116" height="520" rx="6"></rect></clipPath>
+      <pattern id="dots" width="7" height="14" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.9" fill="#1F2328"></circle><circle cx="0" cy="10.5" r="2.9" fill="#1F2328"></circle><circle cx="7" cy="10.5" r="2.9" fill="#1F2328"></circle></pattern>
+      <g id="hydBody">
+        <use href="#hyd" fill="#FFFFFF"></use>
+        <g clip-path="url(#hydclip)">
+          <rect x="770" y="384" width="60" height="90" fill="url(#dots)"></rect>
+          <path d="M775 382 Q800 376 825 382" fill="none" stroke="#1F2328" stroke-width="2.5"></path>
+          <path d="M785 266 L785 360" stroke="#1F2328" stroke-width="2" opacity="0.35"></path>
+        </g>
+        <use href="#hyd" fill="none" stroke="#1F2328" stroke-width="4.5"></use>
+        <g stroke="#1F2328" stroke-width="2.5">
+          <path d="M796 40 H806.5"></path><path d="M801 48 H806.5"></path><path d="M801 56 H806.5"></path><path d="M801 64 H806.5"></path><path d="M801 72 H806.5"></path>
+          <path d="M796 80 H806.5"></path><path d="M801 88 H806.5"></path><path d="M801 96 H806.5"></path><path d="M801 104 H806.5"></path><path d="M801 112 H806.5"></path>
+          <path d="M801 128 H806.5"></path><path d="M801 136 H806.5"></path><path d="M801 144 H806.5"></path><path d="M801 152 H806.5"></path>
+          <path d="M796 160 H806.5"></path><path d="M801 168 H806.5"></path><path d="M801 176 H806.5"></path><path d="M801 184 H806.5"></path><path d="M801 192 H806.5"></path>
+          <path d="M796 200 H806.5"></path><path d="M801 208 H806.5"></path>
+        </g>
+        <path d="M792 120 H808" stroke="#FF8A3D" stroke-width="6"></path>
+      </g>
+      <g id="cylBack">
+        <ellipse cx="800" cy="850" rx="120" ry="16" fill="#FFFFFF" stroke="#1F2328" stroke-width="4.5"></ellipse>
+        <path d="M744 822 Q748 838 700 846 L900 846 Q852 838 856 822 Z" fill="#FFFFFF" stroke="#1F2328" stroke-width="4"></path>
+        <rect x="740" y="296" width="120" height="530" rx="8" fill="#FFFFFF"></rect>
+        <path d="M740 300 Q800 291 860 300" fill="none" stroke="#1F2328" stroke-width="4"></path>
+      </g>
+      <g id="cylFront">
+        <path d="M744 306 L744 818 Q744 828 754 828 L846 828 Q856 828 856 818 L856 306" fill="none" stroke="#1F2328" stroke-width="4.5"></path>
+        <path d="M740 300 Q800 309 860 300" fill="none" stroke="#1F2328" stroke-width="4.5"></path>
+        <path d="M748 296 Q734 294 722 284 Q738 284 752 292" fill="#FFFFFF" stroke="#1F2328" stroke-width="4"></path>
+        <g stroke="#1F2328" stroke-width="2.5">
+          <path d="M826 360 H850"></path><path d="M836 385 H850"></path><path d="M836 410 H850"></path><path d="M836 435 H850"></path><path d="M826 460 H850"></path>
+          <path d="M836 485 H850"></path><path d="M836 510 H850"></path><path d="M826 560 H850"></path><path d="M836 535 H850"></path><path d="M836 585 H850"></path>
+          <path d="M836 610 H850"></path><path d="M836 635 H850"></path><path d="M826 660 H850"></path><path d="M836 685 H850"></path><path d="M836 710 H850"></path>
+          <path d="M836 735 H850"></path><path d="M826 760 H850"></path><path d="M836 785 H850"></path>
+        </g>
+      </g>
+    </defs>
+
+    <g class="fade" style="opacity: {{sceneOp}};">
+    <g class="cam" style="transform: {{camT}};">
+
+      <g class="slow" style="transform: {{bT}};">
+        <g class="fade" style="opacity: {{bOp}};" stroke-linecap="round" stroke-linejoin="round">
+          <g class="fade" style="opacity: {{heatOp}};" fill="none" stroke="#FF8A3D" stroke-width="4">
+            <path d="M752 884 q8 -10 0 -20 q-8 -10 0 -20"></path>
+            <path d="M800 884 q8 -10 0 -20 q-8 -10 0 -20"></path>
+            <path d="M848 884 q8 -10 0 -20 q-8 -10 0 -20"></path>
+          </g>
+          <use href="#cylBack"></use>
+          <g class="slow" style="transform: {{bHydT}};"><g class="drop"><g class="bob"><g transform="translate(0 260)"><use href="#hydBody"></use></g></g></g></g>
+          <g clip-path="url(#cylclip)"><rect class="slow" style="transform: {{bLiqT}};" x="740" y="480" width="120" height="400" fill="#3E5C76" opacity="0.8"></rect></g>
+          <ellipse class="slow" style="transform: {{bLiqT}};" cx="800" cy="480" rx="58" ry="7" fill="#5B7891" fill-opacity="0.85" stroke="#1F2328" stroke-width="2.5"></ellipse>
+          <use href="#cylFront"></use>
+        </g>
+      </g>
+
+      <g class="slow" style="transform: {{aT}};" stroke-linecap="round" stroke-linejoin="round">
+        <g class="fade" style="opacity: {{cylOp}};"><use href="#cylBack"></use></g>
+        <g class="drop"><g class="bob"><g transform="translate(0 260)"><use href="#hydBody"></use></g></g></g>
+        <g class="fade" style="opacity: {{cylOp}};">
+          <g clip-path="url(#cylclip)"><rect x="740" y="480" width="120" height="400" fill="#3E5C76" opacity="0.8"></rect></g>
+          <ellipse cx="800" cy="480" rx="58" ry="7" fill="#5B7891" fill-opacity="0.85" stroke="#1F2328" stroke-width="2.5"></ellipse>
+          <use href="#cylFront"></use>
+        </g>
+        <g class="fade" style="opacity: {{labelOp}};" font-family="IBM Plex Sans Arabic, sans-serif" font-size="15" font-weight="600" fill="#1F2328" text-anchor="end">
+          <g stroke="#1F2328" stroke-width="1.2"><path d="M770 420 H705"></path><path d="M770 600 H705"></path><path d="M770 690 H705"></path></g>
+          <circle cx="770" cy="420" r="3" fill="#FF8A3D"></circle><circle cx="770" cy="600" r="3" fill="#FF8A3D"></circle><circle cx="770" cy="690" r="3" fill="#FF8A3D"></circle>
+          <text x="698" y="425">الساق المدرّجة</text>
+          <text x="698" y="605">البصيلة</text>
+          <text x="698" y="695">الثقل</text>
+        </g>
+      </g>
+    </g>
+    </g>
+  </svg>
+
+  <img class="fade" src="/_blob/b0dab3d4b2826b201ea8f478cf2778c4" alt="مقتطف من الجدول 53B" style="position: absolute; left: 150px; top: 120px; width: 500px; height: auto; opacity: {{tableOp}}; box-shadow: 0 1px 2px rgba(31,35,40,.12), 0 8px 24px rgba(31,35,40,.10); border: 1px solid rgba(31,35,40,.15);">
+  <img class="fade" src="/_blob/bd08b2a4af46d04d8edf0b01b24a06f7" alt="أخطاء شائعة أثناء القياس" style="position: absolute; left: 0; top: 230px; width: 1200px; height: 675px; opacity: {{errOp}};">
+  <img class="fade" src="/_blob/b674db1840eb2fdea7fbd91153223b77" alt="ثلاث أسطوانات للتطبيق العملي" style="position: absolute; left: 0; top: 230px; width: 1200px; height: 675px; opacity: {{pracOp}};">
+
+  <ol class="fade" style="position: absolute; right: 96px; top: 380px; width: 560px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; opacity: {{stepsOp}};">
+    <sc-for list="{{steps}}" as="st" hint-placeholder-count="6">
+      <li style="display: flex; align-items: baseline; gap: 16px; font-size: 24px; font-weight: 400;">
+        <span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 18px; font-weight: 600; color: #A84A10; min-width: 28px;">{{st.n}}</span>
+        <span>{{st.t}}</span>
+      </li>
+    </sc-for>
+  </ol>
+
+  <div class="fade" style="position: absolute; right: 96px; top: 400px; width: 560px; display: flex; flex-direction: column; gap: 28px; opacity: {{readOp}};">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <span style="font-size: 18px; color: #5E6A75;">درجة الحرارة</span>
+      <span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 44px; font-weight: 600; display: flex; gap: 20px; align-items: baseline;" dir="ltr"><span>26.5 °C</span><span style="color: #A84A10;">→</span><span>15 °C</span></span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <span style="font-size: 18px; color: #5E6A75;">الكثافة</span>
+      <span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 44px; font-weight: 600; display: flex; gap: 20px; align-items: baseline;" dir="ltr"><span>731.0</span><span style="color: #A84A10;">→</span><span style="color: #A84A10;">741.3</span><span style="font-size: 22px; color: #5E6A75;">kg/m³</span></span>
+    </div>
+  </div>
+
+  <p style="position: absolute; left: 96px; top: 72px; margin: 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0.16em; color: #A84A10;" dir="ltr">{{num}} / 09</p>
+
+  <div style="position: absolute; right: 96px; top: 96px; width: 560px; height: 360px;">
+    <sc-for list="{{titles}}" as="tt" hint-placeholder-count="1">
+      <div class="fade" style="position: absolute; inset: 0; opacity: {{tt.op}}; display: flex; flex-direction: column; align-items: flex-start; gap: 14px;">
+        <h1 style="margin: 0; font-size: 64px; line-height: 1.15; font-weight: 700; white-space: pre-line;">{{tt.ar}}</h1>
+        <sc-if value="{{tt.hasSub}}" hint-placeholder-val="{{true}}">
+          <p style="margin: 0; font-size: 28px; font-weight: 600; color: #3E5C76;">{{tt.sub}}</p>
+        </sc-if>
+        <p style="margin: 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 18px; color: #5E6A75;" dir="ltr">{{tt.en}}</p>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 96px; bottom: 72px; display: flex; gap: 12px;" dir="ltr">
+    <button class="navbtn" onClick="{{prev}}" disabled="{{atStart}}" aria-label="السابق">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </button>
+    <button class="navbtn" onClick="{{next}}" disabled="{{atEnd}}" aria-label="التالي">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { step: 0 }; }
+  renderVals() {
+    const s = this.state.step;
+    const LAST = 8;
+    const go = (d) => () => this.setState({ step: Math.max(0, Math.min(LAST, s + d)) });
+    const I = 'translate(0px, 0px) scale(1)';
+    const one = 'translate(-280px, 10px) scale(1)';
+    const cams = [I, 'translate(-428px, -528px) scale(1.9)', I, I, I, 'translate(-1000px, -1020px) scale(3)', I, I, 'translate(140px, 60px) scale(0.85)'];
+    const a = [one, one, 'translate(-366px, 60px) scale(0.92)', one, one, one, one, one, one];
+    const b = [one, one, 'translate(-46px, 60px) scale(0.92)', one, one, one, one, one, one];
+    const T = [
+      ['قياس الكثافة\nبالهيدروميتر', 'ASTM D1298', 'Density by Hydrometer · ASTM D1298'],
+      ['مبدأ عمل\nالهيدروميتر', 'قاعدة أرخميدس', 'How the Hydrometer Works · Archimedes’ Principle'],
+      ['التمدد الحراري\nللسوائل', 'الكتلة والحجم', 'Thermal Expansion of Liquids · Mass and Volume'],
+      ['إجراء القياس', 'التسلسل المعتمد', 'Measurement Procedure · Standard Sequence'],
+      ['الجدول 53B', 'طريقة الاستخدام', 'Table 53B · How to Use'],
+      ['القراءة المشاهدة\nوالكثافة عند 15°م', '', 'Observed Reading and Density at 15°C'],
+      ['أخطاء شائعة', 'أثناء القياس', 'Common Errors · During Measurement'],
+      ['التطبيق العملي', 'الجدول 53B', 'Practice · Table 53B'],
+      ['الخلاصة', '', 'Summary']
+    ];
+    const steps = ['مزج العينة وضبط درجة حرارتها', 'نقل العينة إلى الأسطوانة وإزالة الفقاعات', 'تثبيت الأسطوانة عمودياً', 'قياس درجة الحرارة', 'إنزال الهيدروميتر وتركه يطفو بحرية', 'القراءة بمستوى العين'];
+    return {
+      num: '0' + (s + 1),
+      camT: cams[s], aT: a[s], bT: b[s],
+      sceneOp: (s === 4 || s === 6 || s === 7) ? 0 : 1,
+      bOp: s === 2 ? 1 : 0,
+      heatOp: s === 2 ? 1 : 0,
+      bLiqT: s === 2 ? 'translateY(-34px)' : 'translateY(0px)',
+      bHydT: s === 2 ? 'translateY(22px)' : 'translateY(0px)',
+      cylOp: s === 1 ? 0.12 : 1,
+      labelOp: s === 1 ? 1 : 0,
+      tableOp: s === 4 ? 1 : 0,
+      errOp: s === 6 ? 1 : 0,
+      pracOp: s === 7 ? 1 : 0,
+      stepsOp: s === 3 ? 1 : 0,
+      readOp: s === 5 ? 1 : 0,
+      titles: T.map((t, i) => ({ ar: t[0], sub: t[1], hasSub: !!t[1], en: t[2], op: i === s ? 1 : 0 })),
+      steps: steps.map((t, i) => ({ n: '0' + (i + 1), t })),
+      atStart: s === 0, atEnd: s === LAST,
+      prev: go(-1), next: go(1)
+    };
+  }
+}
+</script>
+</body>
+</html>

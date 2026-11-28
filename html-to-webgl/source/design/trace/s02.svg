@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <!-- same hydrometer as s01 (measured from refs/s02_hydrometer/01), hemispherical bottom -->
+    <path id="hyd" d="M793.5 25 Q793.5 19 800 19 Q806.5 19 806.5 25 L806.5 230 Q806.5 238 815 242 Q825 246 825 258 L825 441 A25 25 0 0 1 775 441 L775 258 Q775 246 785 242 Q793.5 238 793.5 230 Z"/>
+    <clipPath id="hydclip"><use href="#hyd"/></clipPath>
+  </defs>
+
+  <rect width="1600" height="900" fill="#F7F4EE"/>
+
+  <!-- hydrometer lying horizontally: weighted end on the left, stem to the right -->
+  <g transform="translate(286 450) scale(2.3) rotate(90) translate(-800 -466)" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#hyd" fill="#FFFFFF"/>
+    <g clip-path="url(#hydclip)">
+      <g fill="#1F2328">
+        <circle cx="778.0" cy="388" r="2.9"/>
+        <circle cx="785.0" cy="388" r="2.9"/>
+        <circle cx="792.0" cy="388" r="2.9"/>
+        <circle cx="799.0" cy="388" r="2.9"/>
+        <circle cx="806.0" cy="388" r="2.9"/>
+        <circle cx="813.0" cy="388" r="2.9"/>
+        <circle cx="820.0" cy="388" r="2.9"/>
+        <circle cx="781.5" cy="395" r="2.9"/>
+        <circle cx="788.5" cy="395" r="2.9"/>
+        <circle cx="795.5" cy="395" r="2.9"/>
+        <circle cx="802.5" cy="395" r="2.9"/>
+        <circle cx="809.5" cy="395" r="2.9"/>
+        <circle cx="816.5" cy="395" r="2.9"/>
+        <circle cx="823.5" cy="395" r="2.9"/>
+        <circle cx="778.0" cy="402" r="2.9"/>
+        <circle cx="785.0" cy="402" r="2.9"/>
+        <circle cx="792.0" cy="402" r="2.9"/>
+        <circle cx="799.0" cy="402" r="2.9"/>
+        <circle cx="806.0" cy="402" r="2.9"/>
+        <circle cx="813.0" cy="402" r="2.9"/>
+        <circle cx="820.0" cy="402" r="2.9"/>
+        <circle cx="781.5" cy="409" r="2.9"/>
+        <circle cx="788.5" cy="409" r="2.9"/>
+        <circle cx="795.5" cy="409" r="2.9"/>
+        <circle cx="802.5" cy="409" r="2.9"/>
+        <circle cx="809.5" cy="409" r="2.9"/>
+        <circle cx="816.5" cy="409" r="2.9"/>
+        <circle cx="823.5" cy="409" r="2.9"/>
+        <circle cx="778.0" cy="416" r="2.9"/>
+        <circle cx="785.0" cy="416" r="2.9"/>
+        <circle cx="792.0" cy="416" r="2.9"/>
+        <circle cx="799.0" cy="416" r="2.9"/>
+        <circle cx="806.0" cy="416" r="2.9"/>
+        <circle cx="813.0" cy="416" r="2.9"/>
+        <circle cx="820.0" cy="416" r="2.9"/>
+        <circle cx="781.5" cy="423" r="2.9"/>
+        <circle cx="788.5" cy="423" r="2.9"/>
+        <circle cx="795.5" cy="423" r="2.9"/>
+        <circle cx="802.5" cy="423" r="2.9"/>
+        <circle cx="809.5" cy="423" r="2.9"/>
+        <circle cx="816.5" cy="423" r="2.9"/>
+        <circle cx="823.5" cy="423" r="2.9"/>
+        <circle cx="778.0" cy="430" r="2.9"/>
+        <circle cx="785.0" cy="430" r="2.9"/>
+        <circle cx="792.0" cy="430" r="2.9"/>
+        <circle cx="799.0" cy="430" r="2.9"/>
+        <circle cx="806.0" cy="430" r="2.9"/>
+        <circle cx="813.0" cy="430" r="2.9"/>
+        <circle cx="820.0" cy="430" r="2.9"/>
+        <circle cx="781.5" cy="437" r="2.9"/>
+        <circle cx="788.5" cy="437" r="2.9"/>
+        <circle cx="795.5" cy="437" r="2.9"/>
+        <circle cx="802.5" cy="437" r="2.9"/>
+        <circle cx="809.5" cy="437" r="2.9"/>
+        <circle cx="816.5" cy="437" r="2.9"/>
+        <circle cx="823.5" cy="437" r="2.9"/>
+        <circle cx="785.0" cy="444" r="2.9"/>
+        <circle cx="792.0" cy="444" r="2.9"/>
+        <circle cx="799.0" cy="444" r="2.9"/>
+        <circle cx="806.0" cy="444" r="2.9"/>
+        <circle cx="813.0" cy="444" r="2.9"/>
+        <circle cx="820.0" cy="444" r="2.9"/>
+        <circle cx="781.5" cy="451" r="2.9"/>
+        <circle cx="788.5" cy="451" r="2.9"/>
+        <circle cx="795.5" cy="451" r="2.9"/>
+        <circle cx="802.5" cy="451" r="2.9"/>
+        <circle cx="809.5" cy="451" r="2.9"/>
+        <circle cx="816.5" cy="451" r="2.9"/>
+        <circle cx="792.0" cy="458" r="2.9"/>
+        <circle cx="799.0" cy="458" r="2.9"/>
+        <circle cx="806.0" cy="458" r="2.9"/>
+        <circle cx="813.0" cy="458" r="2.9"/>
+      </g>
+      <path d="M775 382 Q800 376 825 382" fill="none" stroke="#1F2328" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      <path d="M785 266 L785 360" stroke="#1F2328" stroke-width="2.5" opacity="0.35" vector-effect="non-scaling-stroke"/>
+    </g>
+    <use href="#hyd" fill="none" stroke="#1F2328" stroke-width="6" vector-effect="non-scaling-stroke"/>
+
+    <!-- stem scale -->
+    <g stroke="#1F2328" stroke-width="2.5">
+      <path d="M796 40 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 48 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 56 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 64 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 72 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M796 80 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 88 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 96 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 104 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 112 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 128 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 136 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 144 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 152 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M796 160 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 168 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 176 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 184 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 192 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M796 200 H806.5" vector-effect="non-scaling-stroke"/>
+      <path d="M801 208 H806.5" vector-effect="non-scaling-stroke"/>
+    </g>
+    <!-- orange accent: reading mark -->
+    <path d="M792 120 H808" stroke="#FF8A3D" stroke-width="8" vector-effect="non-scaling-stroke"/>
+  </g>
+</svg>
