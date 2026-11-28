@@ -11,6 +11,7 @@ cyl = re.search(r'<path stroke="#D8DDE1" stroke-width="2.5" d="([^"]+)"', deck2)
 fonts = (SRC / "vendor" / "fonts" / "fonts.embedded.css").read_text(encoding="utf-8")
 
 out = (ROOT / "src" / "deck.html").read_text(encoding="utf-8")
-out = out.replace("{{FONTS}}", fonts).replace("{{TICKS_HYD}}", hyd).replace("{{TICKS_CYL}}", cyl)
+tear = (ROOT.parent.parent / "skills" / "webgl-slide-transitions" / "references" / "tear.js").read_text(encoding="utf-8")
+out = out.replace("{{TEAR_JS}}", tear).replace("{{FONTS}}", fonts).replace("{{TICKS_HYD}}", hyd).replace("{{TICKS_CYL}}", cyl)
 (ROOT / "deck.html").write_text(out, encoding="utf-8")
 print("deck.html", len(out) // 1024, "KB")
