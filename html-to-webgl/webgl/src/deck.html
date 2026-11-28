@@ -1,0 +1,249 @@
+<title>قياس الكثافة بالهيدروميتر</title>
+<style>
+{{FONTS}}
+:root{
+  --c-bg:#141414; --c-surface:#222222; --c-ink:#EDEDED; --c-muted:#8F8F8F; --c-line:#D0D0D0; --c-liquid:#4E4380; --c-accent:#B6E03C;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0B0B;overflow:hidden}
+body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif;color:var(--c-ink)}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:var(--c-bg);overflow:hidden}
+canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+.ui{position:absolute;inset:0;pointer-events:none}
+.title{position:absolute;left:96px;top:84px;direction:rtl;text-align:right;margin:0;font-size:112px;line-height:1.12;font-weight:700;color:var(--c-ink)}
+.title .w{display:inline-block;will-change:transform,filter,opacity;opacity:0}
+.bottom{position:absolute;left:96px;bottom:84px;display:flex;flex-direction:column;gap:12px;direction:ltr}
+.big{font-family:'IBM Plex Sans';font-weight:600;font-size:150px;line-height:1;color:var(--c-accent);letter-spacing:-.01em;font-variant-numeric:tabular-nums;opacity:0}
+.big small{font-size:56px;font-weight:600;color:var(--c-muted);letter-spacing:.06em;margin-right:18px}
+.en{font-family:'IBM Plex Sans';font-size:22px;color:var(--c-muted);letter-spacing:.02em;opacity:0}
+.pg{position:absolute;right:96px;top:72px;font-family:'IBM Plex Sans';font-size:22px;font-weight:600;letter-spacing:.16em;color:var(--c-muted);direction:ltr;opacity:0}
+.toast{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);background:#222;color:var(--c-ink);border:1px solid #3a3a3a;border-radius:10px;padding:10px 18px;font-size:20px;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+.fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:32px;color:var(--c-muted)}
+</style>
+
+<div class="stage" id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div class="ui">
+    <h1 class="title" id="title"><span class="w">قياس</span> <span class="w">الكثافة</span><br><span class="w">بالهيدروميتر</span></h1>
+    <div class="pg" id="pg">01 / 09</div>
+    <div class="bottom">
+      <div class="big" id="big"><small>ASTM</small>D<span id="cnt">1298</span></div>
+      <div class="en" id="en">Density by Hydrometer · ASTM D1298</div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="fail" id="fail">WebGL غير متوفر بهذا المتصفح</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ── ثوابت المشهد (إحداثيات الرسمة s01 → الشاشة 1920×1080) ── */
+var S=2.1, CX=1330, RIM=60;           // التكبير، مركز الأسطوانة x، ارتفاع الحافة y
+var BX0=640,BY0=250,BW=320,BH=700;     // منطقة الأسطوانة بالرسمة
+var HX0=760,HY0=10,HW=80,HH=470;       // منطقة الهيدروميتر بالرسمة
+var HYD_T0=0.35;                       // تأخير بداية السقوط (ثانية)
+var REST=260;                          // مكان استقرار الهيدروميتر
+
+var C={line:'#D0D0D0',surface:'#222222',glass:'#1C1C1C'};
+var TICKS_HYD='{{TICKS_HYD}}', TICKS_CYL='{{TICKS_CYL}}';
+
+/* ── الرسمات كطبقات SVG ── */
+function svg(x,y,w,h,R,inner){
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w*R)+'" height="'+Math.round(h*R)+'" viewBox="'+x+' '+y+' '+w+' '+h+'"><g stroke-linecap="round" stroke-linejoin="round">'+inner+'</g></svg>';
+}
+var BACK='<ellipse cx="800" cy="850" rx="120" ry="16" fill="'+C.surface+'" stroke="'+C.line+'" stroke-width="4.5"/>'+
+ '<path d="M744 822 Q748 838 700 846 L900 846 Q852 838 856 822 Z" fill="'+C.surface+'" stroke="'+C.line+'" stroke-width="4"/>'+
+ '<rect x="740" y="296" width="120" height="530" rx="8" fill="'+C.glass+'"/>'+
+ '<path d="M740 300 Q800 291 860 300" fill="none" stroke="'+C.line+'" stroke-width="4"/>';
+var FRONT='<path d="M744 306 L744 818 Q744 828 754 828 L846 828 Q856 828 856 818 L856 306" fill="none" stroke="'+C.line+'" stroke-width="4.5"/>'+
+ '<path d="M740 300 Q800 309 860 300" fill="none" stroke="'+C.line+'" stroke-width="4.5"/>'+
+ '<path d="M748 296 Q734 294 722 284 Q738 284 752 292" fill="'+C.surface+'" stroke="'+C.line+'" stroke-width="4"/>'+
+ '<path d="'+TICKS_CYL+'" stroke="'+C.line+'" stroke-width="2.5" fill="none"/>'+
+ '<path d="M752 320 L752 800" stroke="#fff" stroke-width="3" opacity=".10" fill="none"/>'+
+ '<path d="M760 330 L760 700" stroke="#fff" stroke-width="1.6" opacity=".06" fill="none"/>';
+var HYDP='M793.5 25 Q793.5 19 800 19 Q806.5 19 806.5 25 L806.5 230 Q806.5 238 815 242 Q825 246 825 258 L825 441 A25 25 0 0 1 775 441 L775 258 Q775 246 785 242 Q793.5 238 793.5 230 Z';
+var HYD='<defs><clipPath id="hc"><path d="'+HYDP+'"/></clipPath>'+
+ '<pattern id="dots" width="7" height="14" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.9" fill="'+C.line+'"/><circle cx="0" cy="10.5" r="2.9" fill="'+C.line+'"/><circle cx="7" cy="10.5" r="2.9" fill="'+C.line+'"/></pattern></defs>'+
+ '<path d="'+HYDP+'" fill="#2A2A2A"/>'+
+ '<g clip-path="url(#hc)"><rect x="770" y="384" width="60" height="90" fill="url(#dots)"/>'+
+ '<path d="M775 382 Q800 376 825 382" fill="none" stroke="'+C.line+'" stroke-width="2.5"/>'+
+ '<path d="M785 266 L785 360" stroke="'+C.line+'" stroke-width="2" opacity=".35"/></g>'+
+ '<path d="'+HYDP+'" fill="none" stroke="'+C.line+'" stroke-width="4.5"/>'+
+ '<path d="'+TICKS_HYD+'" stroke="'+C.line+'" stroke-width="2.5" fill="none"/>'+
+ '<path d="M792 120 H808" stroke="#B6E03C" stroke-width="6"/>';
+
+/* ── المحاكاة: سقوط ثم طفو بنابض (حتمية، حتى نقدر نقفز لأي وقت) ── */
+var TAB=[], TIMP=null;
+(function(){
+  var g=1800,k=260,c=14,dt=1/240,off=-300,v=0,t=0;
+  for(var i=0;i<240*14;i++){
+    var d=off+466-480, a;
+    if(d<=0) a=g; else { if(TIMP===null) TIMP=t; a=k*(246-d)-c*v; }
+    v+=a*dt; off+=v*dt; t+=dt; TAB.push(off);
+  }
+  TIMP+=HYD_T0;
+})();
+function offAt(T){
+  var t=T-HYD_T0; if(t<=0) return -300;
+  var f=t*240, i=Math.floor(f); if(i>=TAB.length-1) return TAB[TAB.length-1];
+  return TAB[i]+(TAB[i+1]-TAB[i])*(f-i);
+}
+function sm(a,b,x){ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
+
+/* ── WebGL ── */
+var stage=document.getElementById('stage'), cv=document.getElementById('gl');
+var gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+if(!gl){ document.getElementById('fail').style.display='flex'; return; }
+
+var VS='#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
+var FS=['#version 300 es','precision highp float;',
+'uniform sampler2D uBack,uFront,uHyd; uniform vec2 uRes; uniform float uQ,uT,uOff,uTilt,uWave,uMark,uBeat;',
+'uniform vec4 uRing[8]; uniform vec4 uBub[3];',
+'out vec4 o;',
+'#define S '+S.toFixed(3),'#define CX '+CX.toFixed(1),'#define RIM '+RIM.toFixed(1),
+'const vec2 BO=vec2('+BX0+'.,'+BY0+'.), BS=vec2('+BW+'.,'+BH+'.), HO=vec2('+HX0+'.,'+HY0+'.), HS=vec2('+HW+'.,'+HH+'.);',
+'const vec3 LIQ=vec3(.306,.263,.502);',
+'vec4 tex(sampler2D t,vec2 sc,vec2 org,vec2 sz){ vec2 u=(sc-org)/sz; if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) return vec4(0.); return texture(t,u); }',
+'vec4 over(vec4 d,vec4 s){ return s+d*(1.-s.a); }',
+'float sdRB(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return min(max(q.x,q.y),0.)+length(max(q,0.))-r; }',
+'void main(){',
+' vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uQ;',
+' vec2 sc=vec2((px.x-CX)/S+800.,(px.y-RIM)/S+296.);',
+' float pxu=1./(S*uQ);',
+// الخلفية: توهج خفيف وراء الأسطوانة + تعتيم الأطراف
+' vec2 gq=px-vec2(CX,600.); vec3 bg=vec3(.0784)+.030*exp(-dot(gq,gq)/(2.*430.*430.));',
+' vec2 vq=(px/vec2(1920.,1080.)-.5); bg*=1.-.35*smoothstep(.35,.85,length(vq*vec2(1.1,1.)));',
+' vec4 col=vec4(bg,1.);',
+' col=over(col,tex(uBack,sc,BO,BS));',
+// الهيدروميتر (مع ميلان وتموج وانكسار تحت السطح)
+' bool under=sc.y>480.;',
+' vec2 hp=sc-vec2(0.,uOff); vec2 pv=vec2(800.,250.); vec2 r=hp-pv; float cs=cos(uTilt),sn=sin(uTilt); hp=pv+vec2(cs*r.x+sn*r.y,-sn*r.x+cs*r.y);',
+' float dxs=abs(sc.x-800.);',
+' if(under&&dxs<57.){ hp.x=800.+(hp.x-800.)/1.10+uWave*sin(sc.y*.07-uT*5.0); hp.y+=uWave*.4*sin(sc.x*.09+uT*4.); }',
+' col=over(col,tex(uHyd,hp,HO,HS));',
+// السائل: جسم تحت القوس الأمامي للسطح + بيضوي السطح
+' float dx=sc.x-800.; float arc=7.*sqrt(max(1.-dx*dx/3364.,0.));',
+' float body=step(480.+arc,sc.y)*(1.-smoothstep(-.5,.5,sdRB(sc-vec2(800.,577.),vec2(56.,249.),10.)*S*uQ));',
+' float depth=clamp((sc.y-480.)/346.,0.,1.);',
+' vec3 lc=mix(LIQ*1.12,LIQ*.62,depth);',
+' col.rgb=mix(col.rgb,lc,body*.66);',
+// لمعة خفيفة على السائل
+' col.rgb+=body*.025*smoothstep(.0,1.,sin(sc.y*.05-uT*.9+sc.x*.03));',
+' float qn=length(vec2(dx/58.,(sc.y-480.)/7.));',
+' float inEll=1.-smoothstep(1.-.02,1.+.02,qn);',
+' col.rgb=mix(col.rgb,mix(LIQ,vec3(.93),.22+.05*uBeat),inEll*.78);',
+// موجات دائرية على السطح
+' float rg=0.; for(int i=0;i<8;i++){ float rn=uRing[i].x/58.; float a=uRing[i].y; if(a>0.){ float d=(qn-rn)/.075; rg+=a*exp(-d*d); } }',
+' col.rgb+=inEll*rg*.55*vec3(.93);',
+' float hw=1.25/pxu; float f=qn-1.; float k=abs(f)/max(fwidth(qn),1e-5); float ol=1.-smoothstep(hw*.5-.7,hw*.5+.7,k); if(qn<1.35) col.rgb=mix(col.rgb,vec3(.816),ol*.9);',
+// الفقاعات
+' for(int i=0;i<3;i++){ vec4 b=uBub[i]; if(b.w>0.){ float d=length(sc-b.xy)-b.z; float ring=1.-smoothstep(.9,.9+pxu*1.6,abs(d)); float fillm=(1.-smoothstep(-pxu,pxu,d))*.10; float hl=1.-smoothstep(0.,b.z*.35,length(sc-b.xy-vec2(-b.z*.35,-b.z*.35))); col.rgb=mix(col.rgb,vec3(.82),clamp(ring*.85+fillm+hl*.5,0.,1.)*b.w); } }',
+' col=over(col,tex(uFront,sc,BO,BS));',
+// المؤشر الليموني على مستوى السطح
+' float mk=step(864.,sc.x)*step(sc.x,892.)*(1.-smoothstep(1.2,1.2+pxu*1.5,abs(sc.y-480.)));',
+' col.rgb=mix(col.rgb,vec3(.714,.878,.235),mk*uMark);',
+' o=vec4(col.rgb,1.);',
+'}'].join('\n');
+
+function sh(t,s){ var h=gl.createShader(t); gl.shaderSource(h,s); gl.compileShader(h); if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){ console.error(gl.getShaderInfoLog(h)); } return h; }
+var pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(pr)); document.getElementById('fail').style.display='flex'; return; }
+gl.useProgram(pr);
+var U={}; ['uBack','uFront','uHyd','uRes','uQ','uT','uOff','uTilt','uWave','uMark','uBeat','uRing','uBub'].forEach(function(n){ U[n]=gl.getUniformLocation(pr,n); });
+
+/* دقة الشاشة */
+var Q=1;
+function fit(){
+  var sc=Math.min(innerWidth/1920,innerHeight/1080);
+  stage.style.transform='scale('+sc+') translate(-50%,-50%)';
+  var q=Math.min(2,Math.max(1,(window.devicePixelRatio||1)*sc));
+  if(Math.abs(q-Q)>.01||cv.width!==Math.round(1920*q)){ Q=q; cv.width=Math.round(1920*Q); cv.height=Math.round(1080*Q); }
+}
+fit(); addEventListener('resize',fit);
+
+function makeTex(markup,x,y,w,h,unit){
+  return new Promise(function(res){
+    var R=S*Math.max(Q,1.5)*1.0, img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+      c.getContext('2d').drawImage(img,0,0);
+      var t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      res(t);
+    };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(x,y,w,h,R,markup));
+  });
+}
+
+/* ── الزمن والتحكم ── */
+var Q_=new URLSearchParams(location.search);
+var frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var motion=!reduce, t0=performance.now(), tFix=8;
+var toast=document.getElementById('toast'), toastTimer=0;
+function say(s){ toast.textContent=s; toast.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toast.classList.remove('on'); },2600); }
+if(reduce) say('الحركة متوقفة · اضغط M لتشغيلها');
+addEventListener('keydown',function(e){
+  if(e.key==='m'||e.key==='M'){ motion=!motion; t0=performance.now(); say(motion?'الحركة شغّالة':'الحركة متوقفة'); }
+  if(e.key==='r'||e.key==='R'||e.key===' '){ t0=performance.now(); motion=true; }
+});
+addEventListener('click',function(){ t0=performance.now(); motion=true; });
+function now(){ if(frozen!==null) return frozen; if(!motion) return tFix; return (performance.now()-t0)/1000; }
+
+/* ── النص (HTML) يتحرك بنفس الساعة ── */
+var words=[].slice.call(document.querySelectorAll('.title .w')), big=document.getElementById('big'), en=document.getElementById('en'), cnt=document.getElementById('cnt'), pg=document.getElementById('pg');
+function easeOut(p){ p=Math.min(1,Math.max(0,p)); return 1-Math.pow(1-p,3); }
+function text(T){
+  words.forEach(function(w,i){
+    var e=easeOut((T-(0.55+0.2*i))/0.95);
+    w.style.opacity=e; w.style.filter=e<1?'blur('+((1-e)*18).toFixed(1)+'px)':'none'; w.style.transform='translateY('+((1-e)*30).toFixed(1)+'px)';
+  });
+  var e2=easeOut((T-1.3)/0.9); big.style.opacity=e2; big.style.transform='translateY('+((1-e2)*20).toFixed(1)+'px)';
+  cnt.textContent=Math.round(1298*easeOut((T-1.3)/1.7));
+  en.style.opacity=easeOut((T-2.0)/0.8); pg.style.opacity=easeOut((T-1.0)/0.8);
+}
+
+/* ── الأحداث: موجات الغطس وفقاعات تطلع ── */
+var ringBuf=new Float32Array(32), bubBuf=new Float32Array(12);
+function events(T){
+  ringBuf.fill(0); bubBuf.fill(0); var n=0;
+  function ring(age,speed,amp,decay){ if(age>0&&age<3&&n<8){ ringBuf[n*4]=speed*age; ringBuf[n*4+1]=amp*Math.exp(-age*decay)*(1-sm(.9,1.25,speed*age/58)); n++; } }
+  for(var j=0;j<3;j++) ring(T-(TIMP+0.12*j),90,[.95,.65,.42][j],1.6);
+  var bt0=TIMP+3.4, rise=2.3, per=3.6, cur=Math.floor((T-bt0)/per), b=0;
+  for(var k=cur-1;k<=cur&&k>=0;k++){
+    var age=T-(bt0+k*per);
+    if(age>0&&age<rise){ var p=age/rise, x0=800+(k%2?-7:6);
+      bubBuf[b*4]=x0+4*Math.sin(age*7+k); bubBuf[b*4+1]=700-(700-484)*Math.pow(p,1.15); bubBuf[b*4+2]=3.4+2.2*p; bubBuf[b*4+3]=1-sm(.94,1,p); b++; }
+    ring(age-rise,38,.5,2.2);
+  }
+}
+
+/* ── الرسم ── */
+var ready=false;
+function frame(){
+  var T=now(); text(T);
+  var off=offAt(T), settle=sm(TIMP+2.2,TIMP+4.5,T), tilt=settle*0.0042*Math.sin(T*1.25), bob=settle*1.6*Math.sin(T*1.9);
+  var wave=1.4*Math.exp(-Math.max(0,T-TIMP)*.7)*(T>TIMP?1:0);
+  events(T);
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uQ,cv.width/1920);
+  gl.uniform1f(U.uT,T); gl.uniform1f(U.uOff,off+bob); gl.uniform1f(U.uTilt,tilt); gl.uniform1f(U.uWave,wave);
+  gl.uniform1f(U.uMark,sm(TIMP+2.4,TIMP+3.4,T)); gl.uniform1f(U.uBeat,0);
+  gl.uniform4fv(U.uRing,ringBuf); gl.uniform4fv(U.uBub,bubBuf);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  window.__ready=true;
+  if(frozen===null) requestAnimationFrame(frame);
+}
+Promise.all([makeTex(BACK,BX0,BY0,BW,BH),makeTex(FRONT,BX0,BY0,BW,BH),makeTex(HYD,HX0,HY0,HW,HH)]).then(function(ts){
+  [['uBack',0],['uFront',1],['uHyd',2]].forEach(function(p,i){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,ts[i]); gl.uniform1i(U[p[0]],i); });
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){ frame(); });
+});
+window.__T=function(t){ frozen=t; frame(); };
+})();
+</script>
