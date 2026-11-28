@@ -135,7 +135,7 @@ var BX0=640,BY0=250,BW=320,BH=700;     // منطقة الأسطوانة بالر
 var HX0=760,HY0=10,HW=80,HH=470;       // منطقة الهيدروميتر بالرسمة
 var HYD_T0=0.35;                       // تأخير بداية السقوط (ثانية)
 var REST=260;
-var INTRO=1.0;                         // انتقال الدخول (fade من الأصل + الكاميرا تنزل) قبل السقوط                          // مكان استقرار الهيدروميتر
+var MODES=['fade','flaps','slam','line','fold'], DUR={fade:1.4,flaps:1.9,slam:1.8,line:1.7,fold:1.8}, INTRO=DUR.fade;                         // انتقال الدخول (fade من الأصل + الكاميرا تنزل) قبل السقوط                          // مكان استقرار الهيدروميتر
 
 var C={line:'#D0D0D0',surface:'#222222',glass:'#1C1C1C'};
 var TICKS_HYD='M796 40 H806.5M801 48 H806.5M801 56 H806.5M801 64 H806.5M801 72 H806.5M796 80 H806.5M801 88 H806.5M801 96 H806.5M801 104 H806.5M801 112 H806.5M801 128 H806.5M801 136 H806.5M801 144 H806.5M801 152 H806.5M796 160 H806.5M801 168 H806.5M801 176 H806.5M801 184 H806.5M801 192 H806.5M796 200 H806.5M801 208 H806.5', TICKS_CYL='M826 360 H850M836 385 H850M836 410 H850M836 435 H850M826 460 H850M836 485 H850M836 510 H850M836 535 H850M826 560 H850M836 585 H850M836 610 H850M836 635 H850M826 660 H850M836 685 H850M836 710 H850M836 735 H850M826 760 H850M836 785 H850';
@@ -242,6 +242,41 @@ function sh(t,s){ var h=gl.createShader(t); gl.shaderSource(h,s); gl.compileShad
 var pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr);
 if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(pr)); document.getElementById('fail').style.display='flex'; return; }
 gl.useProgram(pr);
+
+var FS2=['#version 300 es','precision highp float;',
+'uniform sampler2D tB; uniform vec2 uRes; uniform float uP; uniform int uMode; out vec4 o;',
+'const vec3 A=vec3(.043), LIQ=vec3(.306,.263,.502), LIME=vec3(.714,.878,.235); const float ASP=1.77778;',
+'vec3 B(vec2 uv){ return texture(tB,clamp(uv,0.,1.)).rgb; }',
+'float eio(float x){ x=clamp(x,0.,1.); return x*x*(3.-2.*x); }',
+'float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
+'void main(){ vec2 uv=gl_FragCoord.xy/uRes; float p=uP; vec3 c=A;',
+' if(p>=1.){ o=vec4(B(uv),1.); return; }',
+' if(uMode==0){ float eo=1.-pow(1.-p,3.); c=mix(A,B(uv+vec2(0.,.157*(1.-eo))),eio(p/.5)); }',
+// flaps: شبكة ألواح تنقلب بالتتابع
+' else if(uMode==1){ vec2 G=vec2(16.,9.); vec2 g=uv*G; vec2 id=floor(g), f=fract(g);',
+'   float d=(id.x/15.+(8.-id.y)/8.)*.5+hash(id)*.12; float t=clamp((p-d*.45)/.55,0.,1.); float th=eio(t)*3.14159; float cs=cos(th);',
+'   if(t<=0.){ c=vec3(.11)*mix(.78,1.,smoothstep(0.,.04,min(min(f.x,1.-f.x),min(f.y,1.-f.y)))); } else if(t>=1.){ c=B(uv); } else if(abs(cs)<.03){ c=vec3(.02); } else { float yy=(f.y-.5)/abs(cs)+.5;',
+'     if(yy<0.||yy>1.){ c=vec3(.02); } else { vec3 face=th<1.5708?vec3(.11):B((id+vec2(f.x,yy))/G); c=face*mix(.45,1.,abs(cs)); vec2 e=min(f,1.-f); c*=.82+.18*smoothstep(0.,.03,min(e.x*1.,e.y/ cs*cs)); } } }',
+// slam: الشريحة تنضرب، اهتزاز وموجة صدمة
+' else if(uMode==2){ float tk=.38; float k=clamp(p/tk,0.,1.), tau=max(p-tk,0.)/(1.-tk); vec2 cc=vec2(.5,.46);',
+'   if(p<tk){ float z=1.+.7*(1.-k*k*k); float bl=.07*(1.-k)*(1.-k); vec3 acc=vec3(0.); float j=hash(gl_FragCoord.xy); for(int i=0;i<8;i++){ float f=(float(i)+j)/8.; acc+=B(cc+(uv-cc)/(z*(1.+bl*f))); } acc/=8.; c=mix(A,acc,smoothstep(0.,.5,k)); }',
+'   else { vec2 sh=vec2(sin(tau*60.),cos(tau*77.))*.012*exp(-tau*7.); vec2 q=(uv-cc)*vec2(ASP,1.); float r=length(q); vec2 dir=q/max(r,1e-4); float x=r-1.7*(1.-exp(-tau*3.)); float env=exp(-x*x*38.)*exp(-tau*3.); float g=cos(x*30.)*env; vec2 off=dir*g*.012/vec2(ASP,1.); c=B(uv+sh-off); c*=1.+g*.14; } }',
+// line: خط سائل يطلع من تحت ويكشف الشريحة
+' else if(uMode==3){ float e=eio(p)*1.14-.05; float w=.02*(1.-p)*sin(uv.x*11.+p*9.)+.008*(1.-p)*sin(uv.x*27.-p*13.); float d=e+w-uv.y; float m=smoothstep(-.002,.002,d);',
+'   c=mix(A,B(uv),m); c=mix(c,LIQ,.6*exp(-max(d,0.)*20.)*m); c+=LIQ*.3*exp(-max(-d,0.)*28.)*(1.-m); float l=1.-smoothstep(1.,2.6,abs(d)*uRes.y); c=mix(c,LIME,l*(1.-smoothstep(.85,1.,p))); }',
+// fold: أربع ألواح ورقية تنفتح
+' else { float xx=uv.x*4.; float i=floor(xx); float u=fract(xx); float t=eio((p*1.55-i*.18)/.6); float ang=(1.-t)*1.45; float cph=cos(ang);',
+'   if(u>cph||t<=0.){ c=A; } else { float uu=u/cph; float h=1.-.09*(1.-t)*uu; float yy=(uv.y-.5)/h+.5; if(yy<0.||yy>1.){ c=A; } else { c=B(vec2((i+uu)/4.,yy)); c*=mix(.35,1.,t)*(1.-.25*(1.-t)*uu); } } }',
+' o=vec4(c,1.); }'].join('\n');
+var pr2=gl.createProgram(); gl.attachShader(pr2,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr2,sh(gl.FRAGMENT_SHADER,FS2)); gl.linkProgram(pr2);
+if(!gl.getProgramParameter(pr2,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(pr2)); document.getElementById('fail').style.display='flex'; return; }
+var U2={tB:gl.getUniformLocation(pr2,'tB'),uRes:gl.getUniformLocation(pr2,'uRes'),uP:gl.getUniformLocation(pr2,'uP'),uMode:gl.getUniformLocation(pr2,'uMode')};
+var fbo=gl.createFramebuffer(), fTex=gl.createTexture(), fw=0, fh=0;
+function ensureFBO(){ if(fw===cv.width&&fh===cv.height) return; fw=cv.width; fh=cv.height;
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,fTex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,fw,fh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fTex,0); gl.bindFramebuffer(gl.FRAMEBUFFER,null); }
 var U={}; ['uBack','uFront','uHyd','uRes','uQ','uT','uOff','uTilt','uWave','uMark','uBeat','uRing','uBub','uFade','uCam'].forEach(function(n){ U[n]=gl.getUniformLocation(pr,n); });
 
 /* دقة الشاشة */
@@ -273,6 +308,7 @@ function makeTex(markup,x,y,w,h,unit){
 
 /* ── الزمن والتحكم ── */
 var Q_=new URLSearchParams(location.search);
+var mode=Math.max(0,MODES.indexOf(Q_.get('tr')||'fade')); INTRO=DUR[MODES[mode]];
 var frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var motion=!reduce, t0=performance.now(), tFix=9;
@@ -281,6 +317,7 @@ function say(s){ toast.textContent=s; toast.classList.add('on'); clearTimeout(to
 if(reduce) say('الحركة متوقفة · اضغط M لتشغيلها');
 addEventListener('keydown',function(e){
   if(e.key==='m'||e.key==='M'){ motion=!motion; t0=performance.now(); say(motion?'الحركة شغّالة':'الحركة متوقفة'); }
+  if(e.key>='1'&&e.key<='5'){ mode=+e.key-1; INTRO=DUR[MODES[mode]]; t0=performance.now(); motion=true; say(MODES[mode]); }
   if(e.key==='r'||e.key==='R'||e.key===' '){ t0=performance.now(); motion=true; }
 });
 addEventListener('click',function(){ t0=performance.now(); motion=true; });
@@ -318,7 +355,7 @@ function events(T){
 var ready=false;
 function frame(){
   var TA=now(), T=TA-INTRO; text(T);
-  var pf=Math.min(1,Math.max(0,TA/0.7)); gl.uniform1f(U.uFade,pf*pf*(3-2*pf)); gl.uniform1f(U.uCam,170*Math.pow(1-easeOut(TA/1.4),1)) ;
+  ensureFBO(); gl.useProgram(pr); gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.uniform1f(U.uFade,1); gl.uniform1f(U.uCam,0);
   var off=offAt(T), settle=sm(TIMP+2.2,TIMP+4.5,T), tilt=settle*0.0042*Math.sin(T*1.25), bob=settle*1.6*Math.sin(T*1.9);
   var wave=1.4*Math.exp(-Math.max(0,T-TIMP)*.7)*(T>TIMP?1:0);
   events(T);
@@ -327,6 +364,9 @@ function frame(){
   gl.uniform1f(U.uT,T); gl.uniform1f(U.uOff,off+bob); gl.uniform1f(U.uTilt,tilt); gl.uniform1f(U.uWave,wave);
   gl.uniform1f(U.uMark,sm(TIMP+2.4,TIMP+3.4,T)); gl.uniform1f(U.uBeat,0);
   gl.uniform4fv(U.uRing,ringBuf); gl.uniform4fv(U.uBub,bubBuf);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.useProgram(pr2); gl.viewport(0,0,cv.width,cv.height);
+  gl.uniform1i(U2.tB,3); gl.uniform2f(U2.uRes,cv.width,cv.height); gl.uniform1f(U2.uP,Math.min(1,TA/INTRO)); gl.uniform1i(U2.uMode,mode);
   gl.drawArrays(gl.TRIANGLES,0,3);
   window.__ready=true;
   if(frozen===null) requestAnimationFrame(frame);
