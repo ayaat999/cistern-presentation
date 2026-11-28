@@ -305,8 +305,25 @@ var FST=['#version 300 es','precision highp float;',
 // dissolve
 ' else if(uMode==7){ vec2 cell=floor(gl_FragCoord.xy/(uRes.y/45.)); float n=hash(cell)*.62+(uv.x*.6+(1.-uv.y)*.4)*.38; float th=p*1.22-.02; float m=step(n,th); c=mix(A(uv),B(uv),m); float band=(1.-smoothstep(th,th+.035,n))*(1.-m); c=mix(c,LIME,band*.9); }',
 // slices
-' else { float ns=12.; float i=floor(uv.x*ns); float t=eio((p*1.5-i/ns*.5)/.6); float dir=mod(i,2.)<1.?1.:-1.; float yA=uv.y-dir*t*1.02;',
+' else if(uMode==8){ float ns=12.; float i=floor(uv.x*ns); float t=eio((p*1.5-i/ns*.5)/.6); float dir=mod(i,2.)<1.?1.:-1.; float yA=uv.y-dir*t*1.02;',
 '   if(yA>=0.&&yA<=1.){ c=A(vec2(uv.x,yA)); c*=1.-.35*t; } else { c=B(uv); } float ed=fract(uv.x*ns); c*=.88+.12*smoothstep(0.,.02,min(ed,1.-ed)); }',
+// 9 sink: الكثافة تغوص، الأثقل (الأفتح حبراً) يتأخر وينزل لتحت
+' else if(uMode==9){ float lA=dot(A(uv),vec3(.333)); float k=(1.-lA)+.18*hash(floor(gl_FragCoord.xy/10.)); float th=p*1.7-.35; float m=1.-smoothstep(th-.05,th+.05,k);',
+'   float sink=p*p*.32*(.4+lA); c=mix(A(uv+vec2(0.,sink)),B(uv),m); }',
+// 10 bubbles: فقاعات تفقع وتكشف الشريحة الجاية
+' else if(uMode==10){ vec2 q=uv*vec2(ASP,1.)*7.; vec2 gi=floor(q); float best=0.; vec2 off=vec2(0.); float ring=0.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=gi+vec2(float(x),float(y)); vec2 cen=g+.5+(vec2(hash(g),hash(g+7.))-.5)*.7; float R=clamp(p*1.5-hash(g+3.)*.55,0.,1.)*(.55+.5*hash(g+5.)); float d=length(q-cen);',
+'   if(d<R){ best=1.; off=(q-cen)/max(R,.01)*.012; } ring=max(ring,1.-smoothstep(.0,.05,abs(d-R))*step(.001,R)); }',
+'   c=mix(A(uv),B(uv+off),best); c+=vec3(.85)*clamp(ring,0.,1.)*.35*(1.-step(1.,p)); }',
+// 11 swirl: دوامة تبلع الشريحة
+' else if(uMode==11){ vec2 q=(uv-vec2(.5))*vec2(ASP,1.); float r=length(q); float ang=sin(p*3.14159)*9.*(1.-clamp(r*.9,0.,1.)); float cs=cos(ang),sn=sin(ang); vec2 qr=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y); vec2 u2=qr/vec2(ASP,1.)+.5;',
+'   c=mix(A(u2),B(u2),smoothstep(.42,.58,p)); c=mix(c,LIQ,.25*sin(p*3.14159)*(1.-clamp(r,0.,1.))); }',
+// 12 chroma: القنوات اللونية تنفصل وتتأخر
+' else if(uMode==12){ float s=.035*sin(p*3.14159); vec3 o3=vec3(0.); for(int ch=0;ch<3;ch++){ float t=eio((p*1.3-float(ch)*.12)/.7); float sh=s*(float(ch)-1.); vec2 u2=uv+vec2(sh,0.); vec3 a=A(u2),b=B(u2); o3[ch]=mix(a[ch],b[ch],t); } c=o3; }',
+// 13 haze: شيمر حراري يذوّب الشريحة
+' else if(uMode==13){ float amp=.022*sin(p*3.14159); vec2 d=vec2(sin(uv.y*55.+p*22.)*amp,sin(uv.x*35.-p*17.)*amp*.6); float n=hash(floor(gl_FragCoord.xy/6.))*.25; c=mix(A(uv+d),B(uv+d),smoothstep(.38,.62,p+n*sin(p*3.14159))); c+=LIQ*.12*sin(p*3.14159); }',
+// 14 ruler: أعمدة مثل تدريج المسطرة تتعبى بطول مختلف وخط ليموني بالحافة
+' else { float nb=48.; float i=floor(uv.x*nb); float f=fract(uv.x*nb); float t=eio((p*1.55-hash(vec2(i,1.))*.5)/.85); float front=1.-t; float m=step(uv.y,front)*0.+step(front,uv.y);',
+'   c=mix(A(uv),B(uv),step(uv.y,t)); float ln=1.-smoothstep(1.,2.5,abs(uv.y-t)*uRes.y); float tick=mod(i,5.)<.5?1.:.55; c=mix(c,LIME,ln*tick*(1.-step(1.,p))); c*=.9+.1*smoothstep(0.,.08,min(f,1.-f)); }',
 ' o=vec4(c,1.); }'].join('\n');
 
 /* ── شادر شريحة 2: السائل يعلى والهيدروميتر ينزل ── */
@@ -549,10 +566,11 @@ function makeTex(markup,x,y,w,h,unit){
 
 /* ── الزمن والتحكم ── */
 var Q_=new URLSearchParams(location.search);
-var TRN=['tear','slam','flaps','line','fold','fade','iris','ripple','dissolve','slices'];
-var TRID={slam:2,flaps:1,line:3,fold:4,fade:0,iris:5,ripple:6,dissolve:7,slices:8};
-var TRDUR={tear:TEAR_DUR,slam:1.8,flaps:1.9,line:1.7,fold:1.8,fade:1.2,iris:1.7,ripple:2.0,dissolve:1.8,slices:1.8};
-var mode=TRN.indexOf(Q_.get('tr'))>=0?Q_.get('tr'):'tear';
+var TRN=['tear','slam','flaps','line','fold','fade','iris','ripple','dissolve','slices','sink','bubbles','swirl','chroma','haze','ruler'];
+var EXTRA={q:10,w:11,e:12,a:13,s:14,d:15};
+var TRID={slam:2,flaps:1,line:3,fold:4,fade:0,iris:5,ripple:6,dissolve:7,slices:8,sink:9,bubbles:10,swirl:11,chroma:12,haze:13,ruler:14};
+var TRDUR={tear:TEAR_DUR,slam:1.8,flaps:1.9,line:1.7,fold:1.8,fade:1.2,iris:1.7,ripple:2.0,dissolve:1.8,slices:1.8,sink:2.0,bubbles:2.0,swirl:2.0,chroma:1.6,haze:2.0,ruler:1.9};
+var mode=TRN.indexOf(Q_.get('tr'))>=0?Q_.get('tr'):'ripple';
 var frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
 if(frozen!==null) stage.classList.add('nt');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -595,6 +613,7 @@ addEventListener('keydown',function(e){
   if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter') push({type:'next'});
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp') push({type:'prev'});
   else if(k>='0'&&k<='9'){ var i=k==='0'?9:+k-1; mode=TRN[i]; say((i+1)+' · '+mode); push({type:'to0'}); push({type:'next'}); }
+  else if(EXTRA[k.toLowerCase()]!==undefined){ var j=EXTRA[k.toLowerCase()]; mode=TRN[j]; say(mode); push({type:'to0'}); push({type:'next'}); }
   else if(k==='m'||k==='M'){ motion=!motion; base=performance.now(); reset(); say(motion?'الحركة شغّالة':'الحركة متوقفة'); }
   else if(k==='r'||k==='R'){ motion=true; base=performance.now(); reset(); }
 });
