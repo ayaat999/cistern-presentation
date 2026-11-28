@@ -1,6 +1,9 @@
 # Notes for Claude
 
-Read `density-deck/SUMMARY.md` first: it says what has been built, what was agreed, and what is next.
+Two projects live here. Ask which one the user means if it is not clear.
+
+1. **Current work: `html-to-webgl/`** — converting the user's density workshop deck (`html-to-webgl/source/presentation/deck2.html`) to WebGL. Read `html-to-webgl/PLAN.md` first (approved palette, layout and motions), then the end of `html-to-webgl/source/worklog.md`.
+2. `density-deck/` — the earlier 3-slide WebGL deck; its notes are in `density-deck/SUMMARY.md`.
 
 - `density-deck/index.html` — the 3-slide WebGL deck on standard density (Arabic, RTL). Published at https://claude.ai/artifact/MnbPBQpkuoPVvcQytb5CtB
 - `density-deck/prototypes/` — test benches (drop + ripple, SVG tanker → WebGL particles/tear).
