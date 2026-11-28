@@ -134,7 +134,8 @@ var S=2.1, CX=1330, RIM=60;           // التكبير، مركز الأسطو�
 var BX0=640,BY0=250,BW=320,BH=700;     // منطقة الأسطوانة بالرسمة
 var HX0=760,HY0=10,HW=80,HH=470;       // منطقة الهيدروميتر بالرسمة
 var HYD_T0=0.35;                       // تأخير بداية السقوط (ثانية)
-var REST=260;                          // مكان استقرار الهيدروميتر
+var REST=260;
+var INTRO=1.0;                         // انتقال الدخول (fade من الأصل + الكاميرا تنزل) قبل السقوط                          // مكان استقرار الهيدروميتر
 
 var C={line:'#D0D0D0',surface:'#222222',glass:'#1C1C1C'};
 var TICKS_HYD='M796 40 H806.5M801 48 H806.5M801 56 H806.5M801 64 H806.5M801 72 H806.5M796 80 H806.5M801 88 H806.5M801 96 H806.5M801 104 H806.5M801 112 H806.5M801 128 H806.5M801 136 H806.5M801 144 H806.5M801 152 H806.5M796 160 H806.5M801 168 H806.5M801 176 H806.5M801 184 H806.5M801 192 H806.5M796 200 H806.5M801 208 H806.5', TICKS_CYL='M826 360 H850M836 385 H850M836 410 H850M836 435 H850M826 460 H850M836 485 H850M836 510 H850M836 535 H850M826 560 H850M836 585 H850M836 610 H850M836 635 H850M826 660 H850M836 685 H850M836 710 H850M836 735 H850M826 760 H850M836 785 H850';
@@ -189,7 +190,7 @@ if(!gl){ document.getElementById('fail').style.display='flex'; return; }
 
 var VS='#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
 var FS=['#version 300 es','precision highp float;',
-'uniform sampler2D uBack,uFront,uHyd; uniform vec2 uRes; uniform float uQ,uT,uOff,uTilt,uWave,uMark,uBeat;',
+'uniform sampler2D uBack,uFront,uHyd; uniform vec2 uRes; uniform float uFade,uCam,uQ,uT,uOff,uTilt,uWave,uMark,uBeat;',
 'uniform vec4 uRing[8]; uniform vec4 uBub[3];',
 'out vec4 o;',
 '#define S '+S.toFixed(3),'#define CX '+CX.toFixed(1),'#define RIM '+RIM.toFixed(1),
@@ -200,7 +201,7 @@ var FS=['#version 300 es','precision highp float;',
 'float sdRB(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return min(max(q.x,q.y),0.)+length(max(q,0.))-r; }',
 'void main(){',
 ' vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uQ;',
-' vec2 sc=vec2((px.x-CX)/S+800.,(px.y-RIM)/S+296.);',
+' vec2 sc=vec2((px.x-CX)/S+800.,(px.y-RIM-uCam)/S+296.);',
 ' float pxu=1./(S*uQ);',
 // الخلفية: توهج خفيف وراء الأسطوانة + تعتيم الأطراف
 ' vec2 gq=px-vec2(CX,600.); vec3 bg=vec3(.0784)+.030*exp(-dot(gq,gq)/(2.*430.*430.));',
@@ -234,14 +235,14 @@ var FS=['#version 300 es','precision highp float;',
 // المؤشر الليموني على مستوى السطح
 ' float mk=step(864.,sc.x)*step(sc.x,892.)*(1.-smoothstep(1.2,1.2+pxu*1.5,abs(sc.y-480.)));',
 ' col.rgb=mix(col.rgb,vec3(.714,.878,.235),mk*uMark);',
-' o=vec4(col.rgb,1.);',
+' o=vec4(col.rgb*uFade,1.);',
 '}'].join('\n');
 
 function sh(t,s){ var h=gl.createShader(t); gl.shaderSource(h,s); gl.compileShader(h); if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){ console.error(gl.getShaderInfoLog(h)); } return h; }
 var pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr);
 if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(pr)); document.getElementById('fail').style.display='flex'; return; }
 gl.useProgram(pr);
-var U={}; ['uBack','uFront','uHyd','uRes','uQ','uT','uOff','uTilt','uWave','uMark','uBeat','uRing','uBub'].forEach(function(n){ U[n]=gl.getUniformLocation(pr,n); });
+var U={}; ['uBack','uFront','uHyd','uRes','uQ','uT','uOff','uTilt','uWave','uMark','uBeat','uRing','uBub','uFade','uCam'].forEach(function(n){ U[n]=gl.getUniformLocation(pr,n); });
 
 /* دقة الشاشة */
 var Q=1;
@@ -274,7 +275,7 @@ function makeTex(markup,x,y,w,h,unit){
 var Q_=new URLSearchParams(location.search);
 var frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var motion=!reduce, t0=performance.now(), tFix=8;
+var motion=!reduce, t0=performance.now(), tFix=9;
 var toast=document.getElementById('toast'), toastTimer=0;
 function say(s){ toast.textContent=s; toast.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toast.classList.remove('on'); },2600); }
 if(reduce) say('الحركة متوقفة · اضغط M لتشغيلها');
@@ -316,7 +317,8 @@ function events(T){
 /* ── الرسم ── */
 var ready=false;
 function frame(){
-  var T=now(); text(T);
+  var TA=now(), T=TA-INTRO; text(T);
+  var pf=Math.min(1,Math.max(0,TA/0.7)); gl.uniform1f(U.uFade,pf*pf*(3-2*pf)); gl.uniform1f(U.uCam,170*Math.pow(1-easeOut(TA/1.4),1)) ;
   var off=offAt(T), settle=sm(TIMP+2.2,TIMP+4.5,T), tilt=settle*0.0042*Math.sin(T*1.25), bob=settle*1.6*Math.sin(T*1.9);
   var wave=1.4*Math.exp(-Math.max(0,T-TIMP)*.7)*(T>TIMP?1:0);
   events(T);
