@@ -213,7 +213,7 @@ function makeCyl(color){
   var gs=mk(new T3.CylinderGeometry(1.012,1.012,CH,48,1,true,.7,.8),new T3.MeshBasicMaterial({map:CYL_TEX,transparent:true,depthWrite:false,side:T3.DoubleSide})); gs.position.y=.12+CH/2; gs.renderOrder=6; g.add(gs);
   var lm=new T3.MeshPhysicalMaterial({color:color||LIQ,roughness:.12,metalness:0,transparent:true,opacity:.74,envMapIntensity:1.1,clearcoat:.8,clearcoatRoughness:.08,emissive:0x000000,emissiveIntensity:0,depthWrite:false});
   var lq=mk(new T3.CylinderGeometry(.965,.965,1,80),lm); lq.castShadow=true; lq.renderOrder=2; g.add(lq);
-  var rg=mk(new T3.TorusGeometry(1.03,.014,12,80),limeMat.clone()); rg.rotation.x=Math.PI/2; g.add(rg);
+  var rg=mk(new T3.TorusGeometry(1.03,.007,12,80),limeMat.clone()); rg.rotation.x=Math.PI/2; g.add(rg);
   var h=makeHydro(); g.add(h);
   o.liquid=lq; o.ring=rg; o.hyd=h; o.lm=lm; o.wall=wall; rig.add(g); return o;
 }
@@ -264,7 +264,8 @@ var eye=new T3.Group(); (function(){
   rig.add(eye);
 })();
 
-var eyeLine=mk(new T3.BoxGeometry(11,.025,.025),limeMat); rig.add(eyeLine);
+/* خط النظر: متقطع (داش) بكل الشرائح */
+var eyeLine=new T3.Group(); for(var ei2=0;ei2<28;ei2++){ var dl=mk(new T3.BoxGeometry(.22,.03,.03),new T3.MeshBasicMaterial({color:0x1E2A5A})); dl.position.x=-5.5+.2+ei2*(11/28); eyeLine.add(dl); } rig.add(eyeLine);
 var dash7=new T3.Group(); for(var di=0;di<16;di++){ var dd=mk(new T3.BoxGeometry(.13,.03,.03),new T3.MeshBasicMaterial({color:0x1E2A5A})); dd.position.x=di*.24; dash7.add(dd); } dash7.visible=false; rig.add(dash7);
 var plumb=mk(new T3.BoxGeometry(.03,9,.03),limeMat); rig.add(plumb);
 var arrDn=new T3.Group(), arrUp=new T3.Group(); function arrow(g,mat){ var s=mk(new T3.CylinderGeometry(.06,.06,1,14),mat); s.position.y=.5; g.add(s); var h=mk(new T3.ConeGeometry(.2,.42,18),mat); g.add(h); g.userData.s=s; g.userData.h=h; rig.add(g); }
@@ -491,7 +492,7 @@ R[4]=function(T,c){
 };
 R[5]=function(T,c){
   var h=.45; if(S.stepAt[2]!==null) h=.45*(1-eio(tk(2)/2.2)); var Hh=HH0+.62*h, surf=.12+Hh, rd=(S.stepAt[3]!==null?731.0+10.3*eio(tk(3)/2.2):731.0), Ls=SCY(rd); setCyl(C0,Hh,surf-Ls+Math.sin(c*1.7)*.004);
-  if(S.stepAt[1]!==null){ eyeLine.visible=true; eyeLine.position.set(0,surf,1.15); eyeLine.scale.set(eo(tk(1)/1.0),1,1); } else eyeLine.visible=false;
+  if(S.step===1){ eyeLine.visible=true; eyeLine.position.set(0,surf,1.15); eyeLine.scale.set(eo(tk(1)/1.0),.35,.35); } else eyeLine.visible=false; if(S.step===1) C0.ring.visible=false;
   common(5,T); var a=$('b6a'), b=$('b6b'); $('lab6a').style.opacity=eo((T-.8)/.7); $('lab6b').style.opacity=eo((T-1)/.7); a.style.opacity=eo((T-.9)/.8); b.style.opacity=eo((T-1.1)/.8);
   a.textContent=(S.stepAt[2]!==null?26.5-11.5*eio(tk(2)/2.2):26.5).toFixed(1); b.textContent=(S.stepAt[3]!==null?731.0+10.3*eio(tk(3)/2.2):731.0).toFixed(1);
   a.style.color=S.stepAt[2]!==null?'var(--c-accent)':'var(--c-ink)'; b.style.color=S.stepAt[3]!==null?'var(--c-accent)':'var(--c-ink)';
