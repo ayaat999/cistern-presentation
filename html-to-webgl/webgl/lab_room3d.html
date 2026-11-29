@@ -1,0 +1,83 @@
+<title>غرفة المختبر 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{--bg:#141414;--fg:#EDEDED;--mut:#8F8F8F;--acc:#B6E03C;color-scheme:dark}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+canvas{display:block}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));direction:rtl;display:grid;gap:10px;background:linear-gradient(transparent,#141414cc)}
+#cap{font-size:1.05rem;min-height:1.6em}
+#btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;width:40px;height:40px;border-radius:50%;border:1px solid #555;background:#222;color:var(--fg);cursor:pointer}
+button.on{background:var(--acc);color:#141414;border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc)}
+</style>
+<canvas id="c"></canvas>
+<div id="ui"><div id="cap"></div><div id="btns"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>
+const C={bg:0x141414,surf:0x2a2a2a,wall:0x1e1e1e,line:0xD0D0D0,liq:0x4DB7F5,acc:0xB6E03C};
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;
+const s=new THREE.Scene();s.background=new THREE.Color(C.bg);s.fog=new THREE.Fog(C.bg,14,30);
+const cam=new THREE.PerspectiveCamera(50,1,.1,100);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+function box(w,h,d,m,x,y,z){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;s.add(b);return b}
+function cyl(rt,h,m,x,y,z,seg=32){const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rt,h,seg,1,true),m);c.position.set(x,y,z);s.add(c);return c}
+const glass=M(0xffffff,{transparent:true,opacity:.18,roughness:.1,side:THREE.DoubleSide});
+const liq=M(C.liq,{transparent:true,opacity:.75,roughness:.2,emissive:C.liq,emissiveIntensity:.15});
+const surf=M(C.surf),wallM=M(C.wall),leg=M(0x444444);
+// room
+box(16,.1,10,M(0x1a1a1a),0,-.05,0);
+box(16,5,.1,wallM,0,2.5,-5);box(.1,5,10,wallM,-8,2.5,0);box(.1,5,10,wallM,8,2.5,0);
+box(6,5,.1,wallM,-5,2.5,5);box(6,5,.1,wallM,5,2.5,5);box(4,1.2,.1,wallM,0,4.4,5);
+// window
+box(4.2,2.2,.12,M(C.liq,{emissive:C.liq,emissiveIntensity:.9}),0,2.8,-4.96);
+box(.08,2.2,.2,M(C.line),0,2.8,-4.9);box(4.2,.08,.2,M(C.line),0,2.8,-4.9);
+// table helper
+function table(w,d,x,z,h=1){box(w,.08,d,surf,x,h,z);for(const a of[-1,1])for(const b of[-1,1])box(.08,h,.08,leg,x+a*(w/2-.1),h/2,z+b*(d/2-.1))}
+// center bench + big cylinder + hydrometer
+table(4,2,0,0);
+cyl(.35,2,glass,0,2.04,0);cyl(.33,1.6,liq,0,1.84,0);
+box(.05,1.2,.05,M(C.line),0,2.5,0);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),M(C.line));bulb.position.set(0,1.85,0);s.add(bulb);
+// hotplate corner
+table(3,1.6,-6,-3.8);box(.8,.15,.8,M(0x333333,{emissive:0xff5522,emissiveIntensity:.4}),-6,1.12,-3.8);
+cyl(.3,.6,glass,-6,1.5,-3.8);cyl(.28,.4,liq,-6,1.4,-3.8);
+// sink
+box(1.4,1,2.6,surf,-7.2,.5,.5);box(1,.1,1.6,M(0x111111),-7.2,1.02,.5);
+box(.08,.6,.08,M(C.line),-7.7,1.3,.5);box(.4,.06,.06,M(C.line),-7.5,1.6,.5);
+// board on right wall
+box(.06,2,3,M(C.acc,{emissive:C.acc,emissiveIntensity:.25}),7.94,2.4,-.2);
+box(.07,1.8,2.8,M(0xf0f0f0),7.92,2.4,-.2);
+for(let i=0;i<6;i++)box(.08,.02,2.6,M(0x888888),7.9,1.7+i*.28,-.2);
+// shelf top right: three cylinders
+function shelf(x,z,rot){const g=new THREE.Group();s.add(g);g.position.set(x,0,z);g.rotation.y=rot;for(const y of[1,2])g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(3.4,.06,.8),surf),{position:new THREE.Vector3(0,y,0)}));return g}
+const sh1=shelf(5.8,-4.5,0);
+[-1,0,1].forEach(i=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.9,24,1,true),glass);a.position.set(i*1,2.48,0);sh1.add(a);const l=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.6,24),liq);l.position.set(i*1,2.33,0);sh1.add(l)});
+// shelf bottom left: three sample bottles
+const sh2=shelf(-5.6,4.5,Math.PI);
+[0x9fdcff,0x4DB7F5,0x1f6fa8].forEach((c,i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.6,24),M(c,{transparent:true,opacity:.85}));b.position.set((i-1)*1,1.33,0);sh2.add(b)});
+// lights
+s.add(new THREE.HemisphereLight(0x9fb4c8,0x141414,.6));
+const sun=new THREE.DirectionalLight(0xcfeaff,1.4);sun.position.set(0,4,-6);sun.target.position.set(0,0,2);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});s.add(sun,sun.target);
+const lamp=new THREE.PointLight(0xffffff,30,20);lamp.position.set(0,4.6,1);s.add(lamp);
+// stations
+const ST=[
+[[0,3,7.5],[0,1.3,0],'1 · الغلاف: من الباب نشوف الغرفة كلها'],
+[[3,2.2,2.2],[0,1.6,0],'2 · مبدأ العمل: طاولة الوسط من الجنب'],
+[[-3.4,2.4,-1.6],[-6,1.2,-3.8],'3 · التمدد الحراري: زاوية السخّان'],
+[[-3.6,2,.8],[-7,1,.5],'4 · إجراء القياس: المغسلة'],
+[[4.4,2.2,-.2],[8,2.3,-.2],'5 · الجدول 53B: اللوحة على الحايط'],
+[[0,1.9,2.4],[0,1.9,-1],'6 · القراءة: الأسطوانة قدام الشباك'],
+[[4.6,2.4,-1.2],[5.8,2.2,-4.5],'7 · الأخطاء: رف الأسطوانات الثلاث'],
+[[-3.6,1.6,2],[-5.6,1.2,4.5],'8 · التطبيق: رف العينات الثلاث'],
+[[0,6.5,9.5],[0,.5,0],'9 · الخلاصة: الكاميرا ترجع لورا']];
+const P=new THREE.Vector3(...ST[0][0]),T=new THREE.Vector3(...ST[0][1]);const tp=P.clone(),tt=T.clone();
+const cap=document.getElementById('cap'),bw=document.getElementById('btns');let cur=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function go(i){cur=(i+9)%9;tp.set(...ST[cur][0]);tt.set(...ST[cur][1]);cap.textContent=ST[cur][2];[...bw.children].forEach((b,j)=>b.classList.toggle('on',j==cur));if(reduce){P.copy(tp);T.copy(tt)}}
+ST.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>go(i);bw.appendChild(b)});
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key==' ')go(cur+1);if(e.key=='ArrowRight')go(cur-1)});
+function size(){r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();go(0);
+(function loop(t){P.lerp(tp,.04);T.lerp(tt,.04);cam.position.copy(P);cam.lookAt(T);r.render(s,cam);requestAnimationFrame(loop)})();
+</script>
