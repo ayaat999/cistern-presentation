@@ -1,77 +1,168 @@
 <title>غرفة المختبر 3D</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
 <style>
-:root{--bg:#141414;--fg:#EDEDED;--mut:#8F8F8F;--acc:#B6E03C;color-scheme:dark}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+:root{--bg:#F4F7FA;--ink:#1E2A5A;--sky:#4DB7F5;--mut:#5A6688;color-scheme:light}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
 canvas{display:block}
-#ui{position:fixed;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));direction:rtl;display:grid;gap:10px;background:linear-gradient(transparent,#141414cc)}
-#cap{font-size:1.05rem;min-height:1.6em}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));direction:rtl;display:grid;gap:10px;background:linear-gradient(transparent,#F4F7FAee)}
+#cap{font-size:1.05rem;font-weight:600;min-height:1.6em}
 #btns{display:flex;gap:6px;flex-wrap:wrap}
-button{font:inherit;font-weight:600;width:40px;height:40px;border-radius:50%;border:1px solid #555;background:#222;color:var(--fg);cursor:pointer}
-button.on{background:var(--acc);color:#141414;border-color:var(--acc)}
-button:focus-visible{outline:2px solid var(--acc)}
+button{font:inherit;font-weight:600;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:#fff}
+button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 </style>
 <canvas id="c"></canvas>
 <div id="ui"><div id="cap"></div><div id="btns"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script>
-const C={bg:0x141414,surf:0x2a2a2a,wall:0x1e1e1e,line:0xD0D0D0,liq:0x4DB7F5,acc:0xB6E03C};
+const INK=0x1E2A5A,SKY=0x4DB7F5,WHITE=0xE4EAF0;
 const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
-r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;
-const s=new THREE.Scene();s.background=new THREE.Color(C.bg);s.fog=new THREE.Fog(C.bg,14,30);
-const cam=new THREE.PerspectiveCamera(50,1,.1,100);
-const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
-function box(w,h,d,m,x,y,z){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;s.add(b);return b}
-function cyl(rt,h,m,x,y,z,seg=32){const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rt,h,seg,1,true),m);c.position.set(x,y,z);s.add(c);return c}
-const glass=M(0xffffff,{transparent:true,opacity:.18,roughness:.1,side:THREE.DoubleSide});
-const liq=M(C.liq,{transparent:true,opacity:.75,roughness:.2,emissive:C.liq,emissiveIntensity:.15});
-const surf=M(C.surf),wallM=M(C.wall),leg=M(0x444444);
-// room
-box(16,.1,10,M(0x1a1a1a),0,-.05,0);
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.75;
+const s=new THREE.Scene();s.background=new THREE.Color(0xF4F7FA);
+const cam=new THREE.PerspectiveCamera(45,1,.05,100);
+const V=(x,y)=>new THREE.Vector2(x,y);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o));
+function add(g,m,x=0,y=0,z=0,par=s){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o}
+const box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+
+// simple env map for glass reflections
+const pm=new THREE.PMREMGenerator(r);const envS=new THREE.Scene();envS.background=new THREE.Color(0xdfe8f0);
+const el=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({color:0xffffff}));el.position.set(0,2,-5);envS.add(el);
+const el2=el.clone();el2.position.set(5,3,0);el2.rotation.y=-Math.PI/2;envS.add(el2);
+s.environment=pm.fromScene(envS,.04).texture;
+
+// materials
+const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.04,transmission:.96,thickness:.02,ior:1.5,transparent:true,opacity:.35,side:THREE.DoubleSide,envMapIntensity:1.4});
+const liquid=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.1,transmission:.5,thickness:.5,transparent:true,opacity:.82,envMapIntensity:.8});
+const liq=liquid(SKY);
+const wallM=M(WHITE,{roughness:.95}),inkM=M(INK,{roughness:.35}),cab=M(0xFFFFFF,{roughness:.5}),steel=M(0xC9D0D8,{metalness:.9,roughness:.25});
+
+// ---------- room ----------
+const tiles=tex(512,512,(g,w,h)=>{g.fillStyle='#E9EDF1';g.fillRect(0,0,w,h);g.strokeStyle='#D3D9E0';g.lineWidth=3;for(let i=0;i<=w;i+=128){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}});
+tiles.wrapS=tiles.wrapT=THREE.RepeatWrapping;tiles.repeat.set(8,5);
+box(16,.1,10,M(0xffffff,{map:tiles,roughness:.4}),0,-.05,0);
+box(16,.1,10,M(0xFAFBFC),0,5.05,0);
 box(16,5,.1,wallM,0,2.5,-5);box(.1,5,10,wallM,-8,2.5,0);box(.1,5,10,wallM,8,2.5,0);
-box(6,5,.1,wallM,-5,2.5,5);box(6,5,.1,wallM,5,2.5,5);box(4,1.2,.1,wallM,0,4.4,5);
-// window
-box(4.2,2.2,.12,M(C.liq,{emissive:C.liq,emissiveIntensity:.9}),0,2.8,-4.96);
-box(.08,2.2,.2,M(C.line),0,2.8,-4.9);box(4.2,.08,.2,M(C.line),0,2.8,-4.9);
-// table helper
-function table(w,d,x,z,h=1){box(w,.08,d,surf,x,h,z);for(const a of[-1,1])for(const b of[-1,1])box(.08,h,.08,leg,x+a*(w/2-.1),h/2,z+b*(d/2-.1))}
-// center bench + big cylinder + hydrometer
-table(4,2,0,0);
-cyl(.35,2,glass,0,2.04,0);cyl(.33,1.6,liq,0,1.84,0);
-box(.05,1.2,.05,M(C.line),0,2.5,0);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),M(C.line));bulb.position.set(0,1.85,0);s.add(bulb);
-// hotplate corner
-table(3,1.6,-6,-3.8);box(.8,.15,.8,M(0x333333,{emissive:0xff5522,emissiveIntensity:.4}),-6,1.12,-3.8);
-cyl(.3,.6,glass,-6,1.5,-3.8);cyl(.28,.4,liq,-6,1.4,-3.8);
-// sink
-box(1.4,1,2.6,surf,-7.2,.5,.5);box(1,.1,1.6,M(0x111111),-7.2,1.02,.5);
-box(.08,.6,.08,M(C.line),-7.7,1.3,.5);box(.4,.06,.06,M(C.line),-7.5,1.6,.5);
-// board on right wall
-box(.06,2,3,M(C.acc,{emissive:C.acc,emissiveIntensity:.25}),7.94,2.4,-.2);
-box(.07,1.8,2.8,M(0xf0f0f0),7.92,2.4,-.2);
-for(let i=0;i<6;i++)box(.08,.02,2.6,M(0x888888),7.9,1.7+i*.28,-.2);
-// shelf top right: three cylinders
-function shelf(x,z,rot){const g=new THREE.Group();s.add(g);g.position.set(x,0,z);g.rotation.y=rot;for(const y of[1,2]){const m=new THREE.Mesh(new THREE.BoxGeometry(3.4,.06,.8),surf);m.position.y=y;g.add(m)}return g}
-const sh1=shelf(5.8,-4.5,0);
-[-1,0,1].forEach(i=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.9,24,1,true),glass);a.position.set(i*1,2.48,0);sh1.add(a);const l=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.6,24),liq);l.position.set(i*1,2.33,0);sh1.add(l)});
-// shelf bottom left: three sample bottles
-const sh2=shelf(-5.6,4.5,Math.PI);
-[0x9fdcff,0x4DB7F5,0x1f6fa8].forEach((c,i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.6,24),M(c,{transparent:true,opacity:.85}));b.position.set((i-1)*1,1.33,0);sh2.add(b)});
-// lights
-s.add(new THREE.HemisphereLight(0x9fb4c8,0x141414,1.3));
-const sun=new THREE.DirectionalLight(0xcfeaff,1.4);sun.position.set(0,4,-6);sun.target.position.set(0,0,2);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});s.add(sun,sun.target);
-const lamp=new THREE.PointLight(0xffffff,30,20);lamp.position.set(0,4.6,1);s.add(lamp);
-// stations
+box(6.5,5,.1,wallM,-4.75,2.5,5);box(6.5,5,.1,wallM,4.75,2.5,5);box(3,1.2,.1,wallM,0,4.4,5);
+// skirting in ink
+box(16,.14,.04,inkM,0,.07,-4.94);box(.04,.14,10,inkM,-7.94,.07,0);box(.04,.14,10,inkM,7.94,.07,0);
+// door frame
+box(.12,3.8,.2,inkM,-1.5,1.9,5);box(.12,3.8,.2,inkM,1.5,1.9,5);box(3.1,.12,.2,inkM,0,3.8,5);
+// ceiling lights
+for(const x of[-4,0,4]){box(2.2,.06,.5,M(0xffffff,{emissive:0xffffff,emissiveIntensity:.8}),x,5,0)}
+
+// ---------- window (back wall) ----------
+const sky=tex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2E9BE0');gr.addColorStop(1,'#CBEBFF');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.85)';[[90,70,40],[130,60,30],[370,100,45],[410,90,30]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()})});
+add(new THREE.PlaneGeometry(4,2.4),new THREE.MeshBasicMaterial({map:sky}),0,2.9,-4.94);
+const frame=M(0xffffff,{roughness:.4});
+box(4.3,.15,.18,frame,0,1.63,-4.9);box(4.3,.15,.18,frame,0,4.17,-4.9);box(.15,2.7,.18,frame,-2.07,2.9,-4.9);box(.15,2.7,.18,frame,2.07,2.9,-4.9);
+box(.07,2.4,.1,frame,0,2.9,-4.9);box(4,.07,.1,frame,0,3.3,-4.9);
+box(4.6,.06,.4,inkM,0,1.55,-4.78);// sill
+add(new THREE.PlaneGeometry(4,2.4),new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,roughness:0,transparent:true,opacity:.12}),0,2.9,-4.86);
+
+// ---------- lab bench with cabinets ----------
+function bench(w,d,x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;s.add(g);
+ box(w,.06,d,inkM,0,.95,0,g);// epoxy top
+ box(w-.1,.86,d-.15,cab,0,.47,-.05,g);
+ box(w-.1,.08,d-.2,inkM,0,.04,-.08,g);// toe kick
+ const n=Math.max(2,Math.round(w/1));for(let i=0;i<n;i++){const cx=-w/2+.05+(w-.1)*(i+.5)/n;
+  box((w-.1)/n-.04,.82,.02,cab,cx,.5,d/2-.11,g);
+  box(.22,.025,.03,steel,cx,.8,d/2-.09,g)}
+ return g}
+bench(4,1.8,0,0);
+
+// ---------- graduated cylinder ----------
+function gradCyl(h,rad,fill,par,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);
+ add(new THREE.CylinderGeometry(rad*2.1,rad*2.3,.05,6),glass,0,.025,0,g);
+ const prof=[V(0,.05),V(rad,.05),V(rad,h-.02),V(rad*1.12,h),V(rad*1.12,h+.01),V(rad*.97,h+.01),V(rad*.97,.07),V(0,.07)];
+ add(new THREE.LatheGeometry(prof,48),glass,0,0,0,g);
+ const L=add(new THREE.CylinderGeometry(rad*.95,rad*.95,h*fill,48),liq,0,.07+h*fill/2,0,g);L.castShadow=false;
+ // meniscus ring
+ add(new THREE.TorusGeometry(rad*.93,rad*.04,6,48),liq,0,.07+h*fill,0,g).rotation.x=Math.PI/2;
+ // graduation marks
+ const mk=new THREE.MeshBasicMaterial({color:INK});
+ for(let i=1;i<20;i++){const yy=.1+(h-.2)*i/20,long=i%5==0;const m=new THREE.Mesh(new THREE.BoxGeometry(long?rad*.7:rad*.35,.004,.002),mk);m.position.set(rad*(long?-.15:.05),yy,rad*1.002);g.add(m)}
+ return g}
+
+// ---------- hydrometer ----------
+function hydrometer(sc,par,x,y,z){const p=[V(0,0),V(.06,.01),V(.07,.06),V(.06,.12),V(.035,.15),V(.1,.22),V(.11,.3),V(.11,.55),V(.1,.62),V(.03,.68),V(.025,.7),V(.025,1.45),V(.02,1.47),V(0,1.48)].map(v=>V(v.x*sc,v.y*sc));
+ const g=new THREE.Group();g.position.set(x,y,z);par.add(g);
+ add(new THREE.LatheGeometry(p,40),glass,0,0,0,g);
+ add(new THREE.CylinderGeometry(.05*sc,.06*sc,.1*sc,24),M(0x777f88,{metalness:.8,roughness:.4}),0,.06*sc,0,g);// ballast
+ // paper scale inside stem
+ const sct=tex(64,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#1E2A5A';for(let i=0;i<50;i++){const yy=10+i*10;c.fillRect(0,yy,i%5?20:40,2)}c.fillStyle='#4DB7F5';c.fillRect(0,0,w,6)});
+ add(new THREE.PlaneGeometry(.03*sc,.7*sc),new THREE.MeshBasicMaterial({map:sct}),0,1.08*sc,0,g);
+ return g}
+
+// center: big cylinder + floating hydrometer
+const c1=gradCyl(1.5,.16,.78,s,0,.98,0);
+hydrometer(.95,c1,0,.32,0);
+
+// ---------- hot plate corner ----------
+bench(3,1.4,-6.3,-4.1);
+const hp=new THREE.Group();hp.position.set(-6.3,.98,-4.1);s.add(hp);
+box(.7,.14,.8,M(0xffffff,{roughness:.4}),0,.07,0,hp);box(.6,.02,.6,M(0x444b55,{roughness:.6}),0,.15,-.05,hp);
+add(new THREE.CylinderGeometry(.04,.04,.04,16),inkM,-.18,.08,.41,hp).rotation.x=Math.PI/2;
+add(new THREE.CylinderGeometry(.04,.04,.04,16),inkM,.18,.08,.41,hp).rotation.x=Math.PI/2;
+// beaker
+const bp=[V(0,0),V(.22,0),V(.23,.02),V(.23,.5),V(.25,.52),V(.24,.53),V(.215,.5),V(.215,.02),V(0,.02)];
+add(new THREE.LatheGeometry(bp,48),glass,0,.16,-.05,hp);
+add(new THREE.CylinderGeometry(.21,.21,.3,48),liq,0,.32,-.05,hp);
+// thermometer in beaker
+const th=add(new THREE.CylinderGeometry(.012,.012,.8,12),glass,.08,.62,-.05,hp);th.rotation.z=.18;
+add(new THREE.CylinderGeometry(.004,.004,.5,8),M(SKY,{emissive:SKY,emissiveIntensity:.3}),0,-.1,0,th);
+// ring stand
+add(new THREE.CylinderGeometry(.015,.015,1.4,12),steel,.45,.7,-.3,hp);box(.35,.02,.4,steel,.45,.01,-.3,hp);
+
+// ---------- sink ----------
+const sk=bench(1.6,2.8,-7.1,.6,Math.PI/2);
+add(new THREE.BoxGeometry(1.2,.02,.9),steel,0,.92,0,sk);
+const tap=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.98,-.6),new THREE.Vector3(0,1.4,-.6),new THREE.Vector3(0,1.5,-.4),new THREE.Vector3(0,1.35,-.25)]);
+add(new THREE.TubeGeometry(tap,30,.025,10),steel,0,0,0,sk);
+// wash bottle by sink
+const wb=[V(0,0),V(.09,0),V(.09,.22),V(.05,.26),V(.02,.27),V(0,.27)];
+add(new THREE.LatheGeometry(wb,24),M(0xffffff,{roughness:.3,transparent:true,opacity:.85}),.45,.98,.3,sk);
+
+// ---------- board with table 53B ----------
+const t53=tex(1024,768,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#1E2A5A';g.font='bold 56px "IBM Plex Sans Arabic",sans-serif';g.textAlign='center';g.fillText('Table 53B',w/2,80);
+ g.strokeStyle='#1E2A5A';g.lineWidth=2;const x0=80,y0=120,cw=(w-160)/6,ch=(h-160)/10;for(let i=0;i<=6;i++){g.beginPath();g.moveTo(x0+i*cw,y0);g.lineTo(x0+i*cw,y0+10*ch);g.stroke()}for(let j=0;j<=10;j++){g.beginPath();g.moveTo(x0,y0+j*ch);g.lineTo(x0+6*cw,y0+j*ch);g.stroke()}
+ g.font='28px monospace';for(let i=0;i<6;i++)for(let j=0;j<10;j++){g.fillStyle=(i==3&&j==5)?'#4DB7F5':'#1E2A5A';g.fillText((731+i*2+j*.5).toFixed(1),x0+cw*(i+.5),y0+ch*(j+.65))}});
+box(.05,2,2.9,inkM,7.95,2.5,-.2);
+add(new THREE.PlaneGeometry(2.7,1.8),M(0xffffff,{map:t53,roughness:.9}),7.91,2.5,-.2).rotation.y=-Math.PI/2;
+
+// ---------- shelves ----------
+function shelf(x,z,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;s.add(g);
+ for(const y of[1.5,2.3]){box(3.2,.05,.5,M(0xffffff,{roughness:.4}),0,y,0,g);for(const bx of[-1.3,1.3])box(.04,.25,.3,inkM,bx,y-.13,-.1,g)}return g}
+const sh1=shelf(5.8,-4.7,0);
+[.35,.6,.82].forEach((f,i)=>{const c=gradCyl(.7,.08,f,sh1,(i-1)*.9,1.53,.05);hydrometer(.45,c,0,.07+.7*f-.42,0)});
+const sh2=shelf(-5.6,4.72,Math.PI);
+const bottle=[V(0,0),V(.16,0),V(.17,.02),V(.17,.38),V(.12,.46),V(.06,.5),V(.06,.58),V(0,.58)];
+[0xA9DDFB,SKY,0x1F5FA0].forEach((c,i)=>{const g=new THREE.Group();g.position.set((i-1)*.9,1.53,0);sh2.add(g);
+ add(new THREE.LatheGeometry(bottle,40),glass,0,0,0,g);
+ add(new THREE.CylinderGeometry(.155,.155,.3+i*.04,40),liquid(c),0,.17+i*.02,0,g);
+ add(new THREE.CylinderGeometry(.07,.07,.08,24),inkM,0,.6,0,g);
+ add(new THREE.PlaneGeometry(.2,.12),M(0xffffff),0,.22,.172,g)});
+
+// ---------- lights ----------
+s.add(new THREE.HemisphereLight(0xffffff,0xc8d2dc,.55));
+const sun=new THREE.DirectionalLight(0xfff6e8,2.2);sun.position.set(1,5,-7);sun.target.position.set(0,0,2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,far:25});s.add(sun,sun.target);
+for(const x of[-4,0,4]){const l=new THREE.PointLight(0xffffff,3,12);l.position.set(x,4.7,0);s.add(l)}
+
+// ---------- stations ----------
 const ST=[
-[[0,3,7.5],[0,1.3,0],'1 · الغلاف: من الباب نشوف الغرفة كلها'],
-[[3,2.2,2.2],[0,1.6,0],'2 · مبدأ العمل: طاولة الوسط من الجنب'],
-[[-3.4,2.4,-1.6],[-6,1.2,-3.8],'3 · التمدد الحراري: زاوية السخّان'],
-[[-3.6,2,.8],[-7,1,.5],'4 · إجراء القياس: المغسلة'],
-[[4.4,2.2,-.2],[8,2.3,-.2],'5 · الجدول 53B: اللوحة على الحايط'],
-[[0,2.1,3.6],[0,1.9,-1],'6 · القراءة: الأسطوانة قدام الشباك'],
-[[4.6,2.4,-1.2],[5.8,2.2,-4.5],'7 · الأخطاء: رف الأسطوانات الثلاث'],
-[[-3.6,1.6,2],[-5.6,1.2,4.5],'8 · التطبيق: رف العينات الثلاث'],
-[[0,6.5,9.5],[0,.5,0],'9 · الخلاصة: الكاميرا ترجع لورا']];
-const P=new THREE.Vector3(...ST[0][0]),T=new THREE.Vector3(...ST[0][1]);const tp=P.clone(),tt=T.clone();
+[[0,2.6,7.2],[0,1.4,0],'1 · الغلاف: من الباب نشوف الغرفة كلها'],
+[[1.6,1.9,1.6],[0,1.7,0],'2 · مبدأ العمل: الأسطوانة على طاولة الوسط'],
+[[-4.9,1.9,-2.6],[-6.3,1.3,-4.1],'3 · التمدد الحراري: زاوية السخّان'],
+[[-4.8,1.9,.6],[-7.1,1.1,.6],'4 · إجراء القياس: المغسلة'],
+[[5,2.4,-.2],[8,2.5,-.2],'5 · الجدول 53B: اللوحة على الحايط'],
+[[.7,1.95,2.4],[0,1.8,-2],'6 · القراءة: الأسطوانة قدام الشباك'],
+[[5.6,2.1,-2.4],[5.8,1.85,-4.7],'7 · الأخطاء: رف الأسطوانات الثلاث'],
+[[-5.6,2,2.6],[-5.6,1.75,4.7],'8 · التطبيق: رف العينات الثلاث'],
+[[0,4.2,4.5],[0,.9,-1.5],'9 · الخلاصة: الكاميرا ترجع لورا']];
+const P=new THREE.Vector3(...ST[0][0]),T=new THREE.Vector3(...ST[0][1]),tp=P.clone(),tt=T.clone();
 const cap=document.getElementById('cap'),bw=document.getElementById('btns');let cur=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function go(i){cur=(i+9)%9;tp.set(...ST[cur][0]);tt.set(...ST[cur][1]);cap.textContent=ST[cur][2];[...bw.children].forEach((b,j)=>b.classList.toggle('on',j==cur));if(reduce){P.copy(tp);T.copy(tt)}}
@@ -79,5 +170,5 @@ ST.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.
 addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key==' ')go(cur+1);if(e.key=='ArrowRight')go(cur-1)});
 function size(){r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();go(0);
-(function loop(t){P.lerp(tp,.04);T.lerp(tt,.04);cam.position.copy(P);cam.lookAt(T);r.render(s,cam);requestAnimationFrame(loop)})();
+(function loop(){P.lerp(tp,.04);T.lerp(tt,.04);cam.position.copy(P);cam.lookAt(T);r.render(s,cam);requestAnimationFrame(loop)})();
 </script>
