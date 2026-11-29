@@ -50,14 +50,14 @@ box(.06,2,3,M(C.acc,{emissive:C.acc,emissiveIntensity:.25}),7.94,2.4,-.2);
 box(.07,1.8,2.8,M(0xf0f0f0),7.92,2.4,-.2);
 for(let i=0;i<6;i++)box(.08,.02,2.6,M(0x888888),7.9,1.7+i*.28,-.2);
 // shelf top right: three cylinders
-function shelf(x,z,rot){const g=new THREE.Group();s.add(g);g.position.set(x,0,z);g.rotation.y=rot;for(const y of[1,2])g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(3.4,.06,.8),surf),{position:new THREE.Vector3(0,y,0)}));return g}
+function shelf(x,z,rot){const g=new THREE.Group();s.add(g);g.position.set(x,0,z);g.rotation.y=rot;for(const y of[1,2]){const m=new THREE.Mesh(new THREE.BoxGeometry(3.4,.06,.8),surf);m.position.y=y;g.add(m)}return g}
 const sh1=shelf(5.8,-4.5,0);
 [-1,0,1].forEach(i=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.9,24,1,true),glass);a.position.set(i*1,2.48,0);sh1.add(a);const l=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.6,24),liq);l.position.set(i*1,2.33,0);sh1.add(l)});
 // shelf bottom left: three sample bottles
 const sh2=shelf(-5.6,4.5,Math.PI);
 [0x9fdcff,0x4DB7F5,0x1f6fa8].forEach((c,i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.6,24),M(c,{transparent:true,opacity:.85}));b.position.set((i-1)*1,1.33,0);sh2.add(b)});
 // lights
-s.add(new THREE.HemisphereLight(0x9fb4c8,0x141414,.6));
+s.add(new THREE.HemisphereLight(0x9fb4c8,0x141414,1.3));
 const sun=new THREE.DirectionalLight(0xcfeaff,1.4);sun.position.set(0,4,-6);sun.target.position.set(0,0,2);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});s.add(sun,sun.target);
 const lamp=new THREE.PointLight(0xffffff,30,20);lamp.position.set(0,4.6,1);s.add(lamp);
 // stations
@@ -67,7 +67,7 @@ const ST=[
 [[-3.4,2.4,-1.6],[-6,1.2,-3.8],'3 · التمدد الحراري: زاوية السخّان'],
 [[-3.6,2,.8],[-7,1,.5],'4 · إجراء القياس: المغسلة'],
 [[4.4,2.2,-.2],[8,2.3,-.2],'5 · الجدول 53B: اللوحة على الحايط'],
-[[0,1.9,2.4],[0,1.9,-1],'6 · القراءة: الأسطوانة قدام الشباك'],
+[[0,2.1,3.6],[0,1.9,-1],'6 · القراءة: الأسطوانة قدام الشباك'],
 [[4.6,2.4,-1.2],[5.8,2.2,-4.5],'7 · الأخطاء: رف الأسطوانات الثلاث'],
 [[-3.6,1.6,2],[-5.6,1.2,4.5],'8 · التطبيق: رف العينات الثلاث'],
 [[0,6.5,9.5],[0,.5,0],'9 · الخلاصة: الكاميرا ترجع لورا']];
