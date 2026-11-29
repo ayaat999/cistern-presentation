@@ -81,7 +81,7 @@ renderer.toneMapping=T3.ACESFilmicToneMapping; renderer.toneMappingExposure=.8; 
 
 /* ───────── المشهد ───────── */
 var scene=new T3.Scene(); scene.background=new T3.Color(0xDDE2E7);
-var camera=new T3.PerspectiveCamera(36,16/9,.06,40);
+var camera=new T3.PerspectiveCamera(36,16/9,.012,40);
 (function(){
   var pm=new T3.PMREMGenerator(renderer), es=new T3.Scene(); es.background=new T3.Color(0xdfe8f0);
   function box(w,h,x,y,z,ry,k){ var m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({color:new T3.Color(k,k,k),side:T3.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry; es.add(m); }
@@ -137,7 +137,7 @@ var rig=new T3.Group(); scene.add(rig);
   bench(4,1.8,0,0,0,1);
   /* زاوية السخّان (الشريحة 3) */
   bench(3.6,1.4,-6.1,-4.2,0,1);
-  var hp=new T3.Group(); hp.position.set(-7.2,.98,-4.3); scene.add(hp);
+  var hp=new T3.Group(); hp.position.set(-6.9,.98,-4.3); hp.scale.setScalar(.4); scene.add(hp);
   box(.7,.14,.8,M(0xffffff,{roughness:.4}),0,.07,0,hp); box(.6,.02,.6,M(0x444b55,{roughness:.6}),0,.15,-.05,hp);
   [-.18,.18].forEach(function(x){ add(new T3.CylinderGeometry(.04,.04,.04,16),darkM,x,.08,.41,hp).rotation.x=Math.PI/2; });
   add(new T3.LatheGeometry([V(0,0),V(.22,0),V(.23,.02),V(.23,.5),V(.25,.52),V(.24,.53),V(.215,.5),V(.215,.02),V(0,.02)],48),glass,0,.16,-.05,hp);
@@ -153,22 +153,22 @@ var rig=new T3.Group(); scene.add(rig);
   box(.05,2.1,1.7,inkM,7.95,2.4,-.2); box(.03,1.95,1.55,M(0xD9C7A6,{roughness:.95}),7.92,2.4,-.2);
   /* طاولة الأخطاء (الشريحة 7) والرف فوقها */
   bench(3.4,1.2,5.8,-4.3);
-  function shelf(x,z,rot){ var g=new T3.Group(); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g); [2.7,3.4].forEach(function(y){ box(3.2,.05,.45,M(0xffffff,{roughness:.4}),0,y,0,g); [-1.3,1.3].forEach(function(bx){ box(.04,.25,.3,inkM,bx,y-.13,-.1,g); }); }); return g; }
+  function shelf(x,z,rot){ var g=new T3.Group(); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g); [1.55,2.15].forEach(function(y){ box(3.2,.05,.45,M(0xffffff,{roughness:.4}),0,y,0,g); [-1.3,1.3].forEach(function(bx){ box(.04,.25,.3,inkM,bx,y-.13,-.1,g); }); }); return g; }
   var bottleP=[V(0,0),V(.12,0),V(.13,.02),V(.13,.3),V(.09,.36),V(.045,.4),V(.045,.46),V(0,.46)];
   function bottles(g,y,cols){ cols.forEach(function(c,i){ var b=new T3.Group(); b.position.set((i-(cols.length-1)/2)*.6,y,0); g.add(b);
     add(new T3.LatheGeometry(bottleP,32),glass,0,0,0,b); add(new T3.CylinderGeometry(.12,.12,.22,32),liq(c),0,.13,0,b);
     add(new T3.CylinderGeometry(.055,.055,.07,20),darkM,0,.48,0,b); add(new T3.PlaneGeometry(.16,.1),M(0xffffff),0,.17,.132,b); }); }
-  var s1=shelf(5.8,-4.75,0); bottles(s1,2.73,[0xE3B428,0xF2DC6B,0xB87A06,0xE3B428]); bottles(s1,3.43,[0xF2DC6B,0xE3B428,0xB87A06]);
+  var s1=shelf(5.8,-4.75,0); bottles(s1,1.58,[0xE3B428,0xF2DC6B,0xB87A06,0xE3B428]); bottles(s1,2.18,[0xF2DC6B,0xE3B428,0xB87A06]);
   /* طاولة التطبيق (الشريحة 8) والرف فوقها */
   bench(3.4,1.2,-5.6,4.3,Math.PI);
-  var s2=shelf(-5.6,4.75,Math.PI); bottles(s2,2.73,[0xF2DC6B,0xE3B428,0xB87A06]); bottles(s2,3.43,[0xB87A06,0xE3B428,0xF2DC6B,0xE3B428]);
+  var s2=shelf(-5.6,4.75,Math.PI); bottles(s2,1.58,[0xF2DC6B,0xE3B428,0xB87A06]); bottles(s2,2.18,[0xB87A06,0xE3B428,0xF2DC6B,0xE3B428]);
 })();
 /* مكان كل شريحة بالغرفة: [x,y,z,دوران] ، والمشهد بمقياس 0.2 */
-var RS=.2, STN=[[0,.98,0,0],[-1,.98,0,.45],[-5.5,.98,-4.2,0],[-7.25,.98,1.5,Math.PI/2],[7.8,1.68,-.2,-Math.PI/2],[1,.98,-.1,-.25],[5.8,.98,-4.3,0],[-5.6,.98,4.3,Math.PI],[0,.98,0,0]];
+var RS=.06, STN=[[0,.98,0,0],[-1,.98,0,.45],[-5.5,.98,-4.2,0],[-7.25,.98,1.5,Math.PI/2],[7.8,1.68,-.2,-Math.PI/2,.2],[1,.98,-.1,-.25],[5.8,.98,-4.3,0],[-5.6,.98,4.3,Math.PI],[0,.98,0,0]];
 var rigRec={a:0,b:0,t:-99,d:1}, _m4=new T3.Matrix4(), _v=new T3.Vector3();
-function stnMatrix(i){ var s=STN[i]; return new T3.Matrix4().compose(new T3.Vector3(s[0],s[1],s[2]),new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,1,0),s[3]),new T3.Vector3(RS,RS,RS)); }
+function stnMatrix(i){ var s=STN[i], k=s[4]||RS; return new T3.Matrix4().compose(new T3.Vector3(s[0],s[1],s[2]),new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,1,0),s[3]),new T3.Vector3(k,k,k)); }
 function toWorld(sl,P){ var m=stnMatrix(sl), a=_v.set(P.p[0],P.p[1],P.p[2]).applyMatrix4(m).toArray(), b=_v.set(P.l[0],P.l[1],P.l[2]).applyMatrix4(m).toArray(); return {p:a,l:b,f:P.f,o:P.o}; }
-function placeRig(c){ var i=(S.old&&c<S.mid)?S.old.cur:S.cur, st=STN[i]; rig.position.set(st[0],st[1],st[2]); rig.rotation.set(0,st[3],0); rig.scale.setScalar(RS); rig.visible=true; rig.updateMatrixWorld(true); }
+function placeRig(c){ var i=(S.old&&c<S.mid)?S.old.cur:S.cur, st=STN[i]; rig.position.set(st[0],st[1],st[2]); rig.rotation.set(0,st[3],0); rig.scale.setScalar(st[4]||RS); rig.visible=true; rig.updateMatrixWorld(true); }
 
 var CH=7.2, SKY=0x4DB7F5, LIQ=0xE3B428;
 var GLASS=new T3.MeshPhysicalMaterial({color:0x8f9aa5,transparent:true,opacity:.3,roughness:.03,metalness:0,envMapIntensity:2.4,side:T3.DoubleSide,depthWrite:false,clearcoat:1,clearcoatRoughness:.03});
@@ -192,9 +192,9 @@ function makeHydro(){
   P.push([RS,6.18]); for(i=1;i<=8;i++){ var b=i/8*Math.PI/2; P.push([RS*Math.cos(b),6.18+RS*Math.sin(b)]); }
   function lathe(off){ return new T3.LatheGeometry(P.map(function(p){ return new T3.Vector2(Math.max(0,p[0]+off),p[1]); }),96); }
   var g=new T3.Group();
-  var outer=mk(lathe(0),new T3.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.015,ior:1.15,roughness:.02,metalness:0,clearcoat:1,clearcoatRoughness:.02,specularIntensity:1,envMapIntensity:2.6})); outer.castShadow=true; outer.renderOrder=3; g.add(outer);
+  var outer=mk(lathe(0),new T3.MeshPhysicalMaterial({color:0xf4f7f9,transparent:true,opacity:.55,roughness:.03,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:2.6,depthWrite:false})); outer.castShadow=true; outer.renderOrder=3; g.add(outer);
   var inner=mk(lathe(-.012),new T3.MeshPhysicalMaterial({color:0x4f5a66,transparent:true,opacity:.22,roughness:.1,side:T3.BackSide,depthWrite:false})); inner.renderOrder=2; g.add(inner);
-  var edge=mk(lathe(.006),new T3.MeshBasicMaterial({color:0x3a434d,transparent:true,opacity:.45,side:T3.BackSide,depthWrite:false})); edge.renderOrder=1; g.add(edge);
+  var edge=mk(lathe(.012),new T3.MeshBasicMaterial({color:0x2c343d,transparent:true,opacity:.75,side:T3.BackSide,depthWrite:false})); edge.renderOrder=1; g.add(edge);
   var sh=new T3.InstancedMesh(new T3.SphereGeometry(.03,12,10),new T3.MeshStandardMaterial({color:0x5d636b,metalness:.95,roughness:.3}),110), d=new T3.Object3D(), s=0;
   for(var lay=0;lay<7;lay++){ var yy=.04+lay*.045, rr=Math.sqrt(Math.max(0,R0*R0-Math.pow(Math.max(0,YB-yy),2)))-.04; for(var q=0;q<16&&s<110;q++){ var rad=q===0?0:(q<6?rr*.45:rr), an=(q<6?q/5:(q-6)/10)*6.283+lay; d.position.set(Math.cos(an)*rad,yy,Math.sin(an)*rad); d.updateMatrix(); sh.setMatrixAt(s++,d.matrix); } } sh.count=s; g.add(sh);
   var res=mk(new T3.CylinderGeometry(R0-.014,R0-.014,.07,40),new T3.MeshStandardMaterial({color:0xB8862B,roughness:.5})); res.position.y=.36; g.add(res);
@@ -269,6 +269,7 @@ var eye=new T3.Group(); (function(){
 })();
 
 var eyeLine=mk(new T3.BoxGeometry(11,.025,.025),limeMat); rig.add(eyeLine);
+var dash7=new T3.Group(); for(var di=0;di<16;di++){ var dd=mk(new T3.BoxGeometry(.13,.03,.03),new T3.MeshBasicMaterial({color:0x1E2A5A})); dd.position.x=di*.24; dash7.add(dd); } dash7.visible=false; rig.add(dash7);
 var plumb=mk(new T3.BoxGeometry(.03,9,.03),limeMat); rig.add(plumb);
 var arrDn=new T3.Group(), arrUp=new T3.Group(); function arrow(g,mat){ var s=mk(new T3.CylinderGeometry(.06,.06,1,14),mat); s.position.y=.5; g.add(s); var h=mk(new T3.ConeGeometry(.2,.42,18),mat); g.add(h); g.userData.s=s; g.userData.h=h; rig.add(g); }
 var arrMatW=new T3.MeshStandardMaterial({color:0x1E2A5A,emissive:0x000000}), arrMatB=arrMatW.clone();
@@ -313,7 +314,7 @@ function poseLocal(sl,k){
     case 3: return [P(0,3.6,16,0,3.1,0),P(0,3.6,16,0,3.1,0),P(0,5,14.5,0,4,0),P(0,3.6,16,0,3.1,0),P(0,3.6,12,0,3.1,0),P(0,3.6,12,0,3.1,0),P(-2.4,5.5,7.5,-2.4,5.3,0,36,-200)][k];
     case 4: var hp=function(i){ var cc=hlM[i].userData.c; return P(.2,PY+cc[1],3.6,cc[0],PY+cc[1],0,36,-240); }; return k===0?P(0,PY,13,0,PY,0):hp(k-1);
     case 5: return [P(0,3.8,11,0,3.6,0),P(.35,5.6,2.2,0,5.6,0,30,-300),P(.35,5.32,2.2,0,5.32,0,30,-300),P(.35,5.32,2.2,0,5.32,0,30,-300)][k];
-    case 6: var Z=P(0,4,22,0,3,0,36,-250); return [Z,P(-3.3,3.6,9,-3.3,3.2,0,36,-200),P(0,3.6,8,0,3.2,0,36,-200),P(3.4,3.6,9,3.4,3.2,0,36,-200)][k];
+    case 6: var Z=P(0,4,22,0,3,0,36,-250); return [Z,P(-4.2,5.0,10.5,-4.2,4.4,0,36,-150),P(0,4.6,9,0,4.0,0,36,-200),P(3.4,4.6,9.5,3.4,4.0,0,36,-200)][k];
     case 7: var Z2=P(0,4,22,0,3,0,36,-250); return [Z2,Z2,Z2,Z2][k];
     default: return P(0,3.3,16.5,0,2.9,0);
   }
@@ -330,7 +331,7 @@ function reset(){
 reset();
 /* الانتقال بين الشرائح: الكاميرا تمشي بالغرفة مثل شخص (بمستوى العين، خطوات خفيفة، تلتفت للمحطة الجاية) */
 var EYE=1.62, BENCH=[2.5,1.45];
-function standOf(i){ var s=STN[i], dx=Math.sin(s[3]), dz=Math.cos(s[3]), ty=s[1]+(i===4?.72:.45); return {p:[s[0]+dx*2.1,EYE,s[2]+dz*2.1],l:[s[0],ty,s[2]],f:36,o:0}; }
+function standOf(i){ var s=STN[i], dx=Math.sin(s[3]), dz=Math.cos(s[3]), ty=s[1]+(i===4?.72:.2); return {p:[s[0]+dx*2.1,EYE,s[2]+dz*2.1],l:[s[0],ty,s[2]],f:36,o:0}; }
 function inBench(x,z){ return Math.abs(x)<BENCH[0]&&Math.abs(z)<BENCH[1]; }
 function bez(a,c,b,u){ var v=1-u; return [v*v*a[0]+2*v*u*c[0]+u*u*b[0],v*v*a[1]+2*v*u*c[1]+u*u*b[1],v*v*a[2]+2*v*u*c[2]+u*u*b[2]]; }
 function walkCtrl(A,B){ var m=[(A[0]+B[0])/2,EYE,(A[2]+B[2])/2], px=-(B[2]-A[2]), pz=B[0]-A[0], L=Math.hypot(px,pz)||1; px/=L; pz/=L; if(px*m[0]+pz*m[2]<0){ px=-px; pz=-pz; }
@@ -416,7 +417,7 @@ var HH0=5.2, TG=new T3.Vector3(), tmpO=new T3.Object3D();
 var act=[0,0,0,0,0,0,0,0,0];
 function vis(o,v){ o.visible=v>.01; var s=Math.max(v,.001); o.scale.setScalar(s); }
 function bubSet(list){ var im=bubs; for(var i=0;i<im.count;i++){ var b=list[i]; if(b){ dmy.position.set(b[0],b[1],b[2]); dmy.scale.setScalar(b[3]); } else { dmy.position.set(0,-50,0); dmy.scale.setScalar(.0001); } dmy.updateMatrix(); im.setMatrixAt(i,dmy.matrix); } im.instanceMatrix.needsUpdate=true; }
-function resetExtras(){ stream.visible=false; plumb.visible=false; eyeLine.visible=false; ringMark.forEach(function(m){ m.visible=false; }); hlM.forEach(function(g){ g.visible=false; }); setArrow(arrDn,0,-1); setArrow(arrUp,0,1); C0.g.rotation.z=0; C0.g.position.set(0,0,0); C0.hyd.rotation.set(0,0,0); C0.hyd.position.x=0; rips.forEach(function(r){ r.visible=false; }); bubSet([]); hideAll(drops); eye.visible=false; vis(bottle,0); vis(thermo,0); key.intensity=2.6; hemi.intensity=1; rim.intensity=2.2; vio.intensity=1.8; C2.g.position.x=-3.4; C3.g.position.x=3.4; C0.lm.color.setHex(LIQ); C2.lm.color.setHex(LIQ); C3.lm.color.setHex(LIQ); eyeLine.rotation.z=0; eyeLine.scale.set(1,1,1); selr=$('selr'); }
+function resetExtras(){ dash7.visible=false; stream.visible=false; plumb.visible=false; eyeLine.visible=false; ringMark.forEach(function(m){ m.visible=false; }); hlM.forEach(function(g){ g.visible=false; }); setArrow(arrDn,0,-1); setArrow(arrUp,0,1); C0.g.rotation.z=0; C0.g.position.set(0,0,0); C0.hyd.rotation.set(0,0,0); C0.hyd.position.x=0; rips.forEach(function(r){ r.visible=false; }); bubSet([]); hideAll(drops); eye.visible=false; vis(bottle,0); vis(thermo,0); key.intensity=2.6; hemi.intensity=1; rim.intensity=2.2; vio.intensity=1.8; C2.g.position.x=-3.4; C3.g.position.x=3.4; C0.lm.color.setHex(LIQ); C2.lm.color.setHex(LIQ); C3.lm.color.setHex(LIQ); eyeLine.rotation.z=0; eyeLine.scale.set(1,1,1); selr=$('selr'); }
 var R=[];
 R[0]=function(T,c){
   var lvl=HH0*eo((T-.5)/2.8), surf=.12+lvl; setCyl(C0,lvl,hydB(surf,T-3.3));
@@ -501,12 +502,13 @@ R[6]=function(T,c){
   var surf=.12+HH0, f=eo(T/1.2); setCyl(C0,HH0*f,HYB); setCyl(C2,HH0*f,HYB); setCyl(C3,HH0*f,HYB);
   C0.hyd.position.y=HYB; C2.hyd.position.y=HYB; C3.hyd.position.y=HYB;
   var fx=[S.stepAt[1]!==null?eio(tk(1)/1.6):0, S.stepAt[2]!==null?eio(tk(2)/1.6):0, S.stepAt[3]!==null?eio(tk(3)/1.6):0];
-  /* يسار: العين (خطأ ثم تصحيح) */
-  eye.visible=true; eye.scale.setScalar(eo(T/1.2)+.001); eye.position.set(-6.3,surf+1.5*(1-fx[0]),1.6); eye.rotation.y=-.3; eyeLine.visible=true; eyeLine.position.set(-3.4,surf,1.15); eyeLine.scale.set(.5,1,1); eyeLine.rotation.z=0;
-  /* وسط: فقاعات على الساق */
-  var bl=[]; for(var j=0;j<12;j++){ var sc=1-fx[1]; if(sc>.02) bl.push([Math.cos(j*1.9)*.13,surf-.5+((j*.23)%1.1),Math.sin(j*1.9)*.13+.04,1.6*sc]); } bubSet(bl);
-  /* يمين: لزوك بالجدار */
-  C3.hyd.position.x=.5*(1-fx[2]); C3.hyd.rotation.z=-.085*(1-fx[2]);
+  /* 1: العين بمستوى السطح وخط نظر متقطع لحد الأسطوانة الأولى بس */
+  var s1=S.step===1, eA=s1?eo(tk(1)/1.0):0; eye.visible=S.step<=1; eye.scale.setScalar(eo(T/1.2)+.001); eye.position.set(-6.3,surf+1.5*(1-eA),1.6); eye.rotation.y=-.3;
+  eyeLine.visible=false; dash7.visible=s1&&eA>.6; dash7.position.set(-5.85,surf,1.3); dash7.children.forEach(function(d,i){ d.visible=i*.24<(2.45+.1)*eo((tk(1)-.9)/1.2)*1.0+0 && i*.24<2.5; });
+  /* 2: فقاعات على سطح السائل لازكة بجدار الأسطوانة الوسطى، وتبقى */
+  var bl=[]; if(S.stepAt[2]!==null){ var bA=eo(tk(2)/1.0); for(var j=0;j<16;j++){ var an=j/16*6.283+.3*Math.sin(j*3.1), rr=.86+.05*Math.sin(j*5.3); bl.push([Math.cos(an)*rr,surf+.02,Math.sin(an)*rr,(1.1+.5*Math.sin(j*2.7))*bA]); } } bubSet(bl);
+  /* 3: الهيدروميتر يميل ويلزك بجدار الأسطوانة الثالثة */
+  var aA=S.stepAt[3]!==null?eio(tk(3)/1.6):0; C3.hyd.position.x=-.3*aA; C3.hyd.rotation.z=-.195*aA;
   common(6,T); var li=[].slice.call($('l7').children); li.forEach(function(x,i){ var on=S.step===i+1, past=S.step>i+1; x.style.opacity=T<1.2+.15*i?0:(on?1:(past?.55:.3)); });
 };
 var SAMPLE=[0xF2DC6B,0xE0B21E,0xB87A06], LSS=[SCY(724),SCY(731),SCY(738)];
