@@ -174,10 +174,12 @@ var limeMat=new T3.MeshStandardMaterial({color:0x1E2A5A,emissive:0x1E2A5A,emissi
 function mk(g,m){ return new T3.Mesh(g,m); }
 
 /* تدريج الهيدروميتر الحقيقي: 700 فوق إلى 760 جوّا (kg/m³)، الساق من 3.2 إلى 6.2 */
-function SCY(r){ return 6.2-(r-700)/60*3.0; }
-var SCALE_TEX=(function(){ var c=document.createElement('canvas'); c.width=128; c.height=2048; var g=c.getContext('2d'); g.fillStyle='#fbfaf5'; g.fillRect(0,0,128,2048); g.fillStyle='#1E2A5A'; g.font='700 29px "IBM Plex Sans",sans-serif'; g.textBaseline='middle';
-  for(var r=700;r<=760;r++){ var y=(r-700)/60*2048, L=r%10===0?54:(r%5===0?36:20); g.fillRect(0,Math.round(y)-1.5,L,3); if(r%10===0&&r>700&&r<760) g.fillText(String(r),58,y); }
-  var t=new T3.CanvasTexture(c); t.colorSpace=T3.SRGBColorSpace; t.anisotropy=8; return t; })();
+/* تدريج الهيدروميتر: كل هيدروميتر مداه 50 kg/m³ على الساق (3.2 → 6.2). البنزين 700–750، الكيروسين 750–800، الكاز أويل 800–850 */
+function SCY(r,r0){ r0=r0||700; return 6.2-(r-r0)/50*3.0; }
+function makeScaleTex(r0){ var c=document.createElement('canvas'); c.width=128; c.height=2048; var g=c.getContext('2d'); g.fillStyle='#fbfaf5'; g.fillRect(0,0,128,2048); g.fillStyle='#1E2A5A'; g.font='700 29px "IBM Plex Sans",sans-serif'; g.textBaseline='middle';
+  for(var r=r0;r<=r0+50;r++){ var y=(r-r0)/50*2048, L=r%10===0?54:(r%5===0?36:20); g.fillRect(0,Math.round(y)-1.5,L,3); if(r%10===0&&r>r0&&r<r0+50) g.fillText(String(r),58,y); }
+  var t=new T3.CanvasTexture(c); t.colorSpace=T3.SRGBColorSpace; t.anisotropy=8; return t; }
+var SCALE_TEX=makeScaleTex(700), SCALE_KER=makeScaleTex(750), SCALE_GO=makeScaleTex(800);
 
 function makeHydro(){
   /* هيدروميتر ASTM: بصلة وحدة بدون عنق (قاع مدوّر ← جسم مستقيم ← كتف ← ساق)، الثقل خرز رصاص بقاع البصلة تحت طبقة راتنج.
@@ -195,7 +197,7 @@ function makeHydro(){
   var sh=new T3.InstancedMesh(new T3.SphereGeometry(.03,12,10),new T3.MeshStandardMaterial({color:0x5d636b,metalness:.95,roughness:.3}),110), d=new T3.Object3D(), s=0;
   for(var lay=0;lay<7;lay++){ var yy=.04+lay*.045, rr=Math.sqrt(Math.max(0,R0*R0-Math.pow(Math.max(0,YB-yy),2)))-.04; for(var q=0;q<16&&s<110;q++){ var rad=q===0?0:(q<6?rr*.45:rr), an=(q<6?q/5:(q-6)/10)*6.283+lay; d.position.set(Math.cos(an)*rad,yy,Math.sin(an)*rad); d.updateMatrix(); sh.setMatrixAt(s++,d.matrix); } } sh.count=s; g.add(sh);
   var res=mk(new T3.CylinderGeometry(R0-.014,R0-.014,.07,40),new T3.MeshStandardMaterial({color:0xB8862B,roughness:.5})); res.position.y=.36; g.add(res);
-  var sc=mk(new T3.CylinderGeometry(.046,.046,3.0,32,1,true,-Math.PI/2,Math.PI),new T3.MeshBasicMaterial({map:SCALE_TEX,side:T3.DoubleSide})); sc.position.y=3.2+1.5; sc.renderOrder=4; g.add(sc);
+  var sc=mk(new T3.CylinderGeometry(.046,.046,3.0,32,1,true,-Math.PI/2,Math.PI),new T3.MeshBasicMaterial({map:SCALE_TEX,side:T3.DoubleSide})); sc.position.y=3.2+1.5; sc.renderOrder=4; g.add(sc); g.userData.sc=sc;
   var lbt=(function(){ var c=document.createElement('canvas'); c.width=64; c.height=256; var x=c.getContext('2d'); x.fillStyle='#fbfaf5'; x.fillRect(0,0,64,256); x.fillStyle='#1E2A5A'; x.save(); x.translate(40,128); x.rotate(-Math.PI/2); x.font='700 26px "IBM Plex Sans",sans-serif'; x.textAlign='center'; x.fillText('ASTM 15°C',0,0); x.restore(); var tx=new T3.CanvasTexture(c); tx.colorSpace=T3.SRGBColorSpace; return tx; })();
   var lb=mk(new T3.CylinderGeometry(.046,.046,.5,24,1,true,-Math.PI/2,Math.PI),new T3.MeshBasicMaterial({map:lbt,side:T3.DoubleSide})); lb.position.y=2.95; lb.renderOrder=4; g.add(lb);
   return g;
@@ -303,7 +305,7 @@ function NS(){ return [null,null,null,null,null,null,null]; }
 function tk(k){ return S.stepAt[k]===null?-1:clockNow-S.stepAt[k]; }
 /* الكاميرا */
 function P(x,y,z,lx,ly,lz,f,o){ return {p:[x,y,z],l:[lx,ly,lz],f:f||36,o:o===undefined?-380:o}; }
-var HYB=.67; /* قاع الهيدروميتر وهو طافي */
+var HYB=.12+5.2-SCY(731); /* قاع الهيدروميتر وهو طافي */
 function poseFor(sl,k){ return toWorld(sl,poseLocal(sl,k)); }
 function poseLocal(sl,k){
   var W=P(0,3.3,15.5,0,2.9,0);
@@ -315,7 +317,7 @@ function poseLocal(sl,k){
     case 4: var hp=function(i){ var cc=hlM[i].userData.c; return P(.2,PY+cc[1],3.6,cc[0],PY+cc[1],0,36,-240); }; return k===0?P(0,PY,13,0,PY,0):hp(k-1);
     case 5: return [P(0,3.8,11,0,3.6,0),P(.35,5.6,2.2,0,5.6,0,30,-300),P(.35,5.32,2.2,0,5.32,0,30,-300),P(.35,5.32,2.2,0,5.32,0,30,-300)][k];
     case 6: var Z=P(0,4,22,0,3,0,36,-250); return [Z,P(-4.2,5.0,10.5,-4.2,4.4,0,36,-150),P(0,4.6,9,0,4.0,0,36,-200),P(3.4,4.6,9.5,3.4,4.0,0,36,-200)][k];
-    case 7: var Z2=P(0,4,22,0,3,0,36,-250), rp=function(x,y){ return P(x+.15,y,1.9,x,y,0,26,-300); }; return [Z2,rp(-3.4,5.32-.03),rp(0,5.32-.03),rp(3.4,5.32-.03)][k];
+    case 7: var Z2=P(0,4,22,0,3,0,36,-250), rp=function(x,y){ return P(x+.06,y,1.15,x,y,0,22,-320); }; return [Z2,rp(-3.4,5.32),rp(0,5.32),rp(3.4,5.32)][k];
     default: return P(0,3.3,16.5,0,2.9,0);
   }
 }
@@ -383,7 +385,7 @@ var DEFS=[
  {t:['Table 53B'],sub:'',en:'Observed reading → density at 15 °C',x:'<div class="bottom"><ol class="list num" id="l5"><li><b>01</b>731.0</li><li><b>02</b>26.5</li><li><b>03</b><span style="color:var(--c-accent)">741.3</span></li></ol></div>'},
  {t:['Reading','at 15 °C'],sub:'',en:'Observed → corrected',x:'<div class="bottom"><div class="lab" id="lab6a">Temperature °C</div><div class="big s" id="b6a">26.5</div><div class="lab" id="lab6b">Density kg/m³</div><div class="big s" id="b6b">731.0</div></div>'},
  {t:['Common','errors'],sub:'',en:'During measurement',x:'<div class="bottom"><ol class="list" id="l7"><li><b>01</b>Parallax</li><li><b>02</b>Air bubbles</li><li><b>03</b>Adhesion to the wall</li></ol></div>'},
- {t:['In','practice'],sub:'',en:'Three products, three readings',x:'<div class="bottom"><ol class="list num" id="l8"><li><b>01</b>724.0</li><li><b>02</b>731.0</li><li><b>03</b>738.0</li></ol></div>'},
+ {t:['In','practice'],sub:'',en:'Three products, three readings',x:'<div class="bottom"><ol class="list num" id="l8"><li><b>GASOLINE</b>731.0 → 741.3</li><li><b>KEROSENE</b>780.0 → 788.5</li><li><b>GAS OIL</b>840.0 → 847.9</li></ol></div>'},
  {t:['Summary'],sub:'',en:'',x:'<div class="nums9" id="n9"><div id="n91">731.0<small>kg/m³</small></div><div id="n92">26.5<small>°C</small></div><div id="n93">741.3<small>kg/m³</small></div></div>'}
 ];
 var NOTES=['قياس الكثافة بالهيدروميتر — ASTM D1298','مبدأ عمل الهيدروميتر: قاعدة أرخميدس. الساق المدرّجة، البصيلة، الثقل.','التمدد الحراري للسوائل: الكتلة ثابتة والحجم يزيد.','إجراء القياس: التسلسل المعتمد.','الجدول 53B: طريقة الاستخدام.','القراءة المشاهدة والكثافة عند 15°م.','أخطاء شائعة أثناء القياس: العين (خطأ المنظور)، الفقاعات، التصاق الهيدروميتر بالجدار.','التطبيق العملي: الجدول 53B.','الخلاصة.'];
@@ -412,14 +414,14 @@ var selr=null, selh=null;
 /* ───────── الهيدروميتر: جدول السقوط (عمق بالنسبة للسطح) ───────── */
 var DT=[]; (function(){ var G=26,K=40,Cc=10,Ls=2.55,d=-8,v=0,dt=1/240; for(var i=0;i<240*10;i++){ var a=d<=0?-G:0; if(d>0) a=0; var vy=v; /* d مقاس لتحت */ var acc=(d<=0)?G:(-K*(d-Ls)-Cc*v); v+=acc*dt; d+=v*dt; DT.push(d); } })();
 function dAt(t){ if(t<0) return -8; var f=t*240,i=Math.floor(f); if(i>=DT.length-1) return DT[DT.length-1]; return DT[i]+(DT[i+1]-DT[i])*(f-i); }
-function hydB(surf,t,Ls){ var k=(Ls||4.65)/2.55; return surf-dAt(t)*k; }
+function hydB(surf,t,Ls){ var k=(Ls||SCY(731))/2.55; return surf-dAt(t)*k; }
 
 /* ───────── رسم كل شريحة ───────── */
 var HH0=5.2, TG=new T3.Vector3(), tmpO=new T3.Object3D();
 var act=[0,0,0,0,0,0,0,0,0];
 function vis(o,v){ o.visible=v>.01; var s=Math.max(v,.001); o.scale.setScalar(s); }
 function bubSet(list){ var im=bubs; for(var i=0;i<im.count;i++){ var b=list[i]; if(b){ dmy.position.set(b[0],b[1],b[2]); dmy.scale.setScalar(b[3]); } else { dmy.position.set(0,-50,0); dmy.scale.setScalar(.0001); } dmy.updateMatrix(); im.setMatrixAt(i,dmy.matrix); } im.instanceMatrix.needsUpdate=true; }
-function resetExtras(){ C3.hyd.rotation.set(0,0,0); C3.hyd.position.x=0; C2.hyd.rotation.set(0,0,0); C2.hyd.position.x=0; dash7.visible=false; stream.visible=false; plumb.visible=false; eyeLine.visible=false; ringMark.forEach(function(m){ m.visible=false; }); hlM.forEach(function(g){ g.visible=false; }); setArrow(arrDn,0,-1); setArrow(arrUp,0,1); C0.g.rotation.z=0; C0.g.position.set(0,0,0); C0.hyd.rotation.set(0,0,0); C0.hyd.position.x=0; rips.forEach(function(r){ r.visible=false; }); bubSet([]); hideAll(drops); eye.visible=false; vis(bottle,0); vis(thermo,0); key.intensity=2.6; hemi.intensity=1; rim.intensity=2.2; vio.intensity=1.8; C2.g.position.x=-3.4; C3.g.position.x=3.4; C0.lm.color.setHex(LIQ); C2.lm.color.setHex(LIQ); C3.lm.color.setHex(LIQ); eyeLine.rotation.z=0; eyeLine.scale.set(1,1,1); selr=$('selr'); }
+function resetExtras(){ [C0,C2,C3].forEach(function(o){ o.hyd.userData.sc.material.map=SCALE_TEX; }); C3.hyd.rotation.set(0,0,0); C3.hyd.position.x=0; C2.hyd.rotation.set(0,0,0); C2.hyd.position.x=0; dash7.visible=false; stream.visible=false; plumb.visible=false; eyeLine.visible=false; ringMark.forEach(function(m){ m.visible=false; }); hlM.forEach(function(g){ g.visible=false; }); setArrow(arrDn,0,-1); setArrow(arrUp,0,1); C0.g.rotation.z=0; C0.g.position.set(0,0,0); C0.hyd.rotation.set(0,0,0); C0.hyd.position.x=0; rips.forEach(function(r){ r.visible=false; }); bubSet([]); hideAll(drops); eye.visible=false; vis(bottle,0); vis(thermo,0); key.intensity=2.6; hemi.intensity=1; rim.intensity=2.2; vio.intensity=1.8; C2.g.position.x=-3.4; C3.g.position.x=3.4; C0.lm.color.setHex(LIQ); C2.lm.color.setHex(LIQ); C3.lm.color.setHex(LIQ); eyeLine.rotation.z=0; eyeLine.scale.set(1,1,1); selr=$('selr'); }
 var R=[];
 R[0]=function(T,c){
   var lvl=HH0*eo((T-.5)/2.8), surf=.12+lvl; setCyl(C0,lvl,hydB(surf,T-3.3));
@@ -438,7 +440,7 @@ R[1]=function(T,c){
   common(1,T); var li=[].slice.call($('l2').children); li.forEach(function(x,i){ var on=S.step===i+1, past=S.step>i+1; x.style.opacity=T<1.2+.15*i?0:(on?1:(past?.55:.3)); });
 };
 R[2]=function(T,c){
-  var h=heatAt(c), fill=eo(T/1.4), Hh=(HH0+.62*h)*fill+.02, surf=.12+Hh, Ls=4.65+.5*h;
+  var h=heatAt(c), fill=eo(T/1.4), Hh=(HH0+.62*h)*fill+.02, surf=.12+Hh, Ls=SCY(731)+.5*h;
   setCyl(C0,Hh,surf-Ls+(1-eo((T-.5)/1.7))*7+Math.sin(T*1.7)*.025*eio((T-2)/1.5)); C0.hyd.rotation.z=Math.sin(T*1.2)*.006*eio((T-2.2)/1.5);
   var amp=.012+.055*h, ap=eo((T-.5)/1);
   for(var i=0;i<NP;i++){ var p=P0[i], yb=.12+.2+(p.l+.5)*(Hh-.34)/14, w1=3+p.h*5, ph=p.h*6.283;
@@ -513,10 +515,11 @@ R[6]=function(T,c){
   var aA=S.stepAt[3]!==null?eio(tk(3)/1.6):0; C3.hyd.position.x=-.3*aA; C3.hyd.rotation.z=-.195*aA;
   common(6,T); var li=[].slice.call($('l7').children); li.forEach(function(x,i){ var on=S.step===i+1, past=S.step>i+1; x.style.opacity=T<1.2+.15*i?0:(on?1:(past?.55:.3)); });
 };
-var SAMPLE=[0xF2DC6B,0xE0B21E,0xB87A06], LSS=[SCY(724),SCY(731),SCY(738)];
+/* الأسطوانات: 1 بنزين (لون وسط)، 2 كيروسين (الأفتح)، 3 كاز أويل (الأغمق). القراءة عند 26.5°م */
+var SAMPLE=[0xE3B428,0xF4E7A6,0xB87A06], LSS=[SCY(731,700),SCY(780,750),SCY(840,800)], STEX=[SCALE_TEX,SCALE_KER,SCALE_GO];
 R[7]=function(T,c){
   var surf=.12+HH0, f=eo(T/1.2), os=[C2,C0,C3];
-  os.forEach(function(o,i){ var k=i+1; o.lm.color.setHex(SAMPLE[i]); setCyl(o,HH0*f,60); if(S.stepAt[k]!==null){ var t=tk(k)-.1; o.hyd.position.y=hydB(surf,t,LSS[i]); ripple(i,t-.78,surf,.9,.7,o.g.position.x); } });
+  os.forEach(function(o,i){ var k=i+1; o.lm.color.setHex(SAMPLE[i]); o.hyd.userData.sc.material.map=STEX[i]; setCyl(o,HH0*f,60); o.ring.visible=false; if(S.stepAt[k]!==null){ var t=tk(k)-.1; o.hyd.position.y=hydB(surf,t,LSS[i]); ripple(i,t-.78,surf,.9,0,o.g.position.x); } });
   common(7,T);
 };
 R[8]=function(T,c){
