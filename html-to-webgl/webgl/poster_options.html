@@ -1,0 +1,103 @@
+<title>لوحات المختبر</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* صفحة اختيار: ست لوحات للحايط، كل وحدة موضوع وألوان مختلفة، بإطار خشب مثل الطاولات */
+:root{--bg:#DDE2E7;--fg:#1E2A5A;--mut:#5A6688;--wall:#C9CFD6;color-scheme:light}
+body{background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1200px;margin:auto;display:grid;gap:18px}
+h1{margin:0;font-size:1.6rem} p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+figure{margin:0;background:var(--wall);border-radius:10px;padding:22px 18px 14px;display:grid;gap:12px;justify-items:center}
+.frame{width:100%;max-width:320px;padding:12px;background:linear-gradient(135deg,#B07A47,#8B5E34 60%,#A46F3E);box-shadow:0 10px 22px rgba(30,42,90,.25)}
+.frame svg{display:block;width:100%;height:auto}
+figcaption{display:grid;gap:2px;text-align:center} figcaption b{font-size:1.05rem} figcaption span{color:var(--mut);font-size:.9rem}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>لوحات المختبر</h1>
+<p>ست لوحات للحايط بدل الشباك. كل لوحة موضوع وألوان مختلفة، وكلها بإطار خشب مثل الطاولات. اختاري وحدة (أو موضوع من وحدة وألوان من ثانية).</p>
+<div class="grid">
+
+<!-- 1: مقطع خزان — حبري على كريمي + أصفر -->
+<figure><div class="frame"><svg viewBox="0 0 400 500" font-family="IBM Plex Mono,monospace">
+<rect width="400" height="500" fill="#F4F0E4"/>
+<g stroke="#1E2A5A" fill="none" stroke-width="2">
+<path d="M90 150 Q200 110 310 150"/><line x1="90" y1="150" x2="90" y2="400"/><line x1="310" y1="150" x2="310" y2="400"/><line x1="70" y1="400" x2="330" y2="400"/>
+<rect x="92" y="250" width="216" height="148" fill="#E3B428" fill-opacity=".55" stroke="none"/><line x1="92" y1="250" x2="308" y2="250" stroke-dasharray="6 4"/>
+<g stroke-width="1"><line x1="350" y1="150" x2="350" y2="400"/><line x1="342" y1="150" x2="358" y2="150"/><line x1="342" y1="400" x2="358" y2="400"/><line x1="90" y1="430" x2="310" y2="430"/><line x1="90" y1="422" x2="90" y2="438"/><line x1="310" y1="422" x2="310" y2="438"/></g>
+<line x1="310" y1="370" x2="345" y2="370"/><circle cx="350" cy="370" r="5"/><line x1="300" y1="160" x2="300" y2="395" stroke-width="1"/>
+</g>
+<g fill="#1E2A5A" font-size="12"><text x="200" y="50" text-anchor="middle" font-size="18" font-weight="600">STORAGE TANK</text><text x="200" y="72" text-anchor="middle">SECTION A–A</text>
+<text x="362" y="280" transform="rotate(90 362 280)">H 14.6 m</text><text x="200" y="452" text-anchor="middle">Ø 22.0 m</text><text x="110" y="244">PRODUCT LEVEL</text><text x="110" y="140">FIXED ROOF</text></g>
+</svg></div><figcaption><b>1. مقطع خزان</b><span>حبري على كريمي، والأصفر بس للمنتج</span></figcaption></figure>
+
+<!-- 2: رسم الهيدروميتر — أبيض على حبري -->
+<figure><div class="frame"><svg viewBox="0 0 400 500" font-family="IBM Plex Mono,monospace">
+<rect width="400" height="500" fill="#1E2A5A"/>
+<g stroke="#E9EDF5" fill="none" stroke-width="2">
+<path d="M190 60 L190 250 Q190 280 172 300 L172 420 Q172 450 200 450 Q228 450 228 420 L228 300 Q210 280 210 250 L210 60 Q200 52 190 60 Z"/>
+<g stroke-width="1" opacity=".8"><line x1="190" y1="90" x2="200" y2="90"/><line x1="190" y1="110" x2="196" y2="110"/><line x1="190" y1="130" x2="200" y2="130"/><line x1="190" y1="150" x2="196" y2="150"/><line x1="190" y1="170" x2="200" y2="170"/><line x1="190" y1="190" x2="196" y2="190"/><line x1="190" y1="210" x2="200" y2="210"/></g>
+<line x1="176" y1="425" x2="224" y2="425" stroke-dasharray="3 3"/>
+<g stroke-width="1"><line x1="120" y1="56" x2="120" y2="450"/><line x1="112" y1="56" x2="128" y2="56"/><line x1="112" y1="450" x2="128" y2="450"/><line x1="172" y1="472" x2="228" y2="472"/><line x1="172" y1="465" x2="172" y2="479"/><line x1="228" y1="465" x2="228" y2="479"/>
+<line x1="212" y1="140" x2="270" y2="140"/><line x1="230" y1="360" x2="280" y2="360"/><line x1="226" y1="432" x2="280" y2="432"/></g></g>
+<g fill="#E9EDF5" font-size="12"><text x="200" y="34" text-anchor="middle" font-size="17" font-weight="600">HYDROMETER · ASTM E100</text>
+<text x="110" y="260" text-anchor="middle" transform="rotate(-90 110 260)">330 mm</text><text x="200" y="494" text-anchor="middle">Ø 25 mm</text>
+<text x="274" y="144">STEM</text><text x="284" y="364">BULB</text><text x="284" y="436">BALLAST</text></g>
+<rect x="186" y="96" width="28" height="10" fill="#E3B428"/>
+</svg></div><figcaption><b>2. رسم الهيدروميتر</b><span>خطوط بيضة على حبري، بمقاساته الحقيقية</span></figcaption></figure>
+
+<!-- 3: الأسطوانة والقراءة — رصاصي غامق على رمادي فاتح + أصفر -->
+<figure><div class="frame"><svg viewBox="0 0 400 500" font-family="IBM Plex Mono,monospace">
+<rect width="400" height="500" fill="#E6E9EC"/>
+<g stroke="#3A4048" fill="none" stroke-width="2">
+<path d="M120 80 L120 420 M200 80 L200 420"/><path d="M95 420 L225 420 L240 440 L80 440 Z"/>
+<rect x="122" y="190" width="76" height="228" fill="#E3B428" fill-opacity=".6" stroke="none"/><path d="M122 190 Q160 200 198 190"/>
+<path d="M156 120 L156 260 Q156 280 148 292 L148 380 Q148 396 160 396 Q172 396 172 380 L172 292 Q164 280 164 260 L164 120 Z" fill="#fff" fill-opacity=".6"/>
+<circle cx="300" cy="190" r="62"/><line x1="200" y1="190" x2="238" y2="190" stroke-dasharray="4 4"/>
+<path d="M248 200 Q300 214 352 200" stroke="#E3B428" stroke-width="5"/><line x1="286" y1="132" x2="286" y2="248" stroke-width="6"/>
+<line x1="250" y1="196" x2="352" y2="196" stroke-width="1" stroke-dasharray="3 3"/></g>
+<g fill="#3A4048" font-size="12"><text x="200" y="44" text-anchor="middle" font-size="17" font-weight="600">READING THE MENISCUS</text>
+<text x="300" y="282" text-anchor="middle">READ AT EYE LEVEL</text><text x="300" y="300" text-anchor="middle" font-size="20" font-weight="600">731.0</text></g>
+</svg></div><figcaption><b>3. الأسطوانة والقراءة</b><span>رصاصي غامق على رمادي، وتكبير على السطح</span></figcaption></figure>
+
+<!-- 4: منحنى الكثافة والحرارة — حبري على أصفر فاتح -->
+<figure><div class="frame"><svg viewBox="0 0 400 500" font-family="IBM Plex Mono,monospace">
+<rect width="400" height="500" fill="#F6E7B0"/>
+<g stroke="#1E2A5A" fill="none">
+<line x1="70" y1="400" x2="350" y2="400" stroke-width="2"/><line x1="70" y1="400" x2="70" y2="110" stroke-width="2"/>
+<g stroke-width=".7" opacity=".45"><line x1="70" y1="330" x2="350" y2="330"/><line x1="70" y1="260" x2="350" y2="260"/><line x1="70" y1="190" x2="350" y2="190"/><line x1="140" y1="400" x2="140" y2="110"/><line x1="210" y1="400" x2="210" y2="110"/><line x1="280" y1="400" x2="280" y2="110"/></g>
+<path d="M80 150 L340 360" stroke-width="3"/><circle cx="135" cy="194" r="7" fill="#1E2A5A"/><circle cx="242" cy="280" r="7" fill="#1E2A5A"/>
+<line x1="135" y1="194" x2="135" y2="400" stroke-dasharray="4 4"/><line x1="242" y1="280" x2="242" y2="400" stroke-dasharray="4 4"/></g>
+<g fill="#1E2A5A" font-size="12"><text x="200" y="60" text-anchor="middle" font-size="17" font-weight="600">DENSITY vs TEMPERATURE</text>
+<text x="135" y="420" text-anchor="middle">15°C</text><text x="242" y="420" text-anchor="middle">26.5°C</text><text x="150" y="186">741.3</text><text x="256" y="274">731.0</text>
+<text x="210" y="450" text-anchor="middle">TEMPERATURE °C</text><text x="40" y="260" text-anchor="middle" transform="rotate(-90 40 260)">kg/m³</text></g>
+</svg></div><figcaption><b>4. منحنى الكثافة والحرارة</b><span>حبري على أصفر فاتح، بأرقام العرض نفسها</span></figcaption></figure>
+
+<!-- 5: مزرعة خزانات — بني على كريمي (يناسب الخشب) -->
+<figure><div class="frame"><svg viewBox="0 0 400 500" font-family="IBM Plex Mono,monospace">
+<rect width="400" height="500" fill="#F3EDE2"/>
+<g stroke="#5A3A20" fill="none" stroke-width="2">
+<line x1="20" y1="380" x2="380" y2="380"/>
+<path d="M40 380 L40 230 Q95 205 150 230 L150 380"/><path d="M165 380 L165 180 Q230 150 295 180 L295 380"/><path d="M310 380 L310 260 Q345 245 380 260 L380 380"/>
+<g stroke-width="1"><line x1="140" y1="235" x2="140" y2="378"/><line x1="146" y1="235" x2="146" y2="378"/><line x1="285" y1="186" x2="285" y2="378"/><line x1="291" y1="186" x2="291" y2="378"/></g>
+<path d="M95 380 L95 420 L345 420 L345 380 M230 380 L230 420" stroke-width="5" stroke="#C9A227"/>
+<rect x="222" y="410" width="16" height="18" fill="#5A3A20"/></g>
+<g fill="#5A3A20" font-size="12"><text x="200" y="70" text-anchor="middle" font-size="17" font-weight="600">TANK FARM · ELEVATION</text>
+<text x="95" y="310" text-anchor="middle">T-101</text><text x="230" y="290" text-anchor="middle">T-102</text><text x="345" y="330" text-anchor="middle">T-103</text><text x="200" y="460" text-anchor="middle">PRODUCT LINE 6"</text></g>
+</svg></div><figcaption><b>5. مزرعة خزانات</b><span>بني على كريمي، يركب ويا الخشب</span></figcaption></figure>
+
+<!-- 6: التمدد الحراري — أسود على أبيض بسيط -->
+<figure><div class="frame"><svg viewBox="0 0 400 500" font-family="IBM Plex Mono,monospace">
+<rect width="400" height="500" fill="#FBFBFA"/>
+<g stroke="#16181C" fill="none" stroke-width="2"><rect x="50" y="140" width="130" height="250"/><rect x="220" y="110" width="130" height="280"/>
+<path d="M195 260 L210 260 M204 252 L212 260 L204 268"/></g>
+<g fill="#16181C"><circle cx="80" cy="360" r="7"/><circle cx="102" cy="362" r="7"/><circle cx="124" cy="358" r="7"/><circle cx="146" cy="362" r="7"/><circle cx="90" cy="340" r="7"/><circle cx="112" cy="340" r="7"/><circle cx="134" cy="342" r="7"/><circle cx="156" cy="340" r="7"/><circle cx="80" cy="320" r="7"/><circle cx="102" cy="320" r="7"/><circle cx="124" cy="322" r="7"/><circle cx="146" cy="320" r="7"/>
+<circle cx="245" cy="365" r="7"/><circle cx="285" cy="358" r="7"/><circle cx="325" cy="366" r="7"/><circle cx="262" cy="325" r="7"/><circle cx="305" cy="318" r="7"/><circle cx="240" cy="285" r="7"/><circle cx="282" cy="278" r="7"/><circle cx="328" cy="290" r="7"/><circle cx="258" cy="240" r="7"/><circle cx="300" cy="232" r="7"/><circle cx="244" cy="200" r="7"/><circle cx="326" cy="205" r="7"/></g>
+<rect x="52" y="300" width="126" height="4" fill="#E3B428"/><rect x="222" y="180" width="126" height="4" fill="#E3B428"/>
+<g fill="#16181C" font-size="12"><text x="200" y="60" text-anchor="middle" font-size="17" font-weight="600">THERMAL EXPANSION</text>
+<text x="115" y="420" text-anchor="middle">15°C</text><text x="285" y="420" text-anchor="middle">40°C</text><text x="200" y="455" text-anchor="middle">SAME MASS · MORE VOLUME</text></g>
+</svg></div><figcaption><b>6. التمدد الحراري</b><span>أسود على أبيض، بسيط جداً</span></figcaption></figure>
+
+</div></main>
