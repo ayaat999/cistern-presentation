@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const out = path.join(__dirname, 'shots'); fs.mkdirSync(out, { recursive: true });
-const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body>' + fs.readFileSync(path.join(__dirname, 'deck.html'), 'utf8') + '</body></html>';
+const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body>' + fs.readFileSync(path.join(__dirname, process.env.DECK || 'deck_bench.html'), 'utf8') + '</body></html>';
 const file = path.join(out, '_wrapped.html'); fs.writeFileSync(file, html);
 const times = process.argv.slice(2); if (!times.length) times.push('t=8');
 (async () => {
