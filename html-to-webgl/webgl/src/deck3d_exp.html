@@ -160,7 +160,7 @@ var rig=new T3.Group(); scene.add(rig);
   var s2=shelf(-5.6,4.75,Math.PI); bottles(s2,1.58,[0xF2DC6B,0xE3B428,0xB87A06]); bottles(s2,2.18,[0xB87A06,0xE3B428,0xF2DC6B,0xE3B428]);
 })();
 /* مكان كل شريحة بالغرفة: [x,y,z,دوران] ، والمشهد بمقياس 0.2 */
-var RS=.06, STN=[[0,.98,0,0],[-1,.98,0,.45],[-5.5,.98,-4.2,0],[-7.25,.98,1.5,Math.PI/2],[7.8,1.68,-.2,-Math.PI/2,.2],[1.2,.98,.3,-Math.PI/2],[5.8,.98,-4.3,0],[-5.6,.98,4.3,Math.PI],[0,.98,0,0]];
+var RS=.06, STN=[[0,.98,0,0],[0,.98,0,0],[-5.5,.98,-4.2,0],[-7.25,.98,1.5,Math.PI/2],[7.8,1.68,-.2,-Math.PI/2,.2],[1.2,.98,.3,-Math.PI/2],[5.8,.98,-4.3,0],[-5.6,.98,4.3,Math.PI],[0,.98,0,0]];
 var rigRec={a:0,b:0,t:-99,d:1}, _m4=new T3.Matrix4(), _v=new T3.Vector3();
 function stnMatrix(i){ var s=STN[i], k=s[4]||RS; return new T3.Matrix4().compose(new T3.Vector3(s[0],s[1],s[2]),new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,1,0),s[3]),new T3.Vector3(k,k,k)); }
 function toWorld(sl,P){ var m=stnMatrix(sl), a=_v.set(P.p[0],P.p[1],P.p[2]).applyMatrix4(m).toArray(), b=_v.set(P.l[0],P.l[1],P.l[2]).applyMatrix4(m).toArray(); return {p:a,l:b,f:P.f,o:P.o}; }
@@ -344,9 +344,11 @@ function camNow(c){ return camRec.kind==='walk'?walkCam(c):camLin(c); }
 function goSlide(n,at,done,fromIntro){ var from=camNow(at), old={cur:S.cur,prev:S.prev,enter:S.enter,step:S.step,stepAt:S.stepAt.slice(),mid:-1,old:null};
   var A=fromIntro?OVERVIEW:standOf(old.cur), B=standOf(n), C=walkCtrl(A.p,B.p), len=0, q0=A.p; for(var j=1;j<=20;j++){ var q=bez(A.p,C,B.p,j/20); len+=Math.hypot(q[0]-q0[0],q[2]-q0[2]); q0=q; }
   var d=Math.min(13,5.5+len/0.75);
+  var same=!fromIntro&&STN[old.cur][0]===STN[n][0]&&STN[old.cur][2]===STN[n][2];
   if(fromIntro) old.intro=true; S.old=old; S.prev=S.cur; S.cur=n; S.mid=at+d*.45; S.step=0; S.stepAt=NS(); S.leave=at; S.enter=S.mid;
   if(done){ S.step=STEPS[n]; for(var i=1;i<=S.step;i++) S.stepAt[i]=-100; S.enter=S.mid-30; }
-  camRec={kind:'walk',from:from,A:A,B:B,C:C,len:len,to:poseFor(n,S.step),t:at,d:d}; }
+  camRec={kind:'walk',from:from,A:A,B:B,C:C,len:len,to:poseFor(n,S.step),t:at,d:d};
+  if(same){ S.mid=at+.8; S.enter=done?S.mid-30:S.mid; camRec={from:from,to:poseFor(n,S.step),t:at,d:3.8}; } }
 
 
 function apply(ev){
@@ -424,7 +426,7 @@ R[0]=function(T,c){
   common(0,T); var e=eo((T-4.3)/.9); $('b1').style.opacity=e; $('cnt1').textContent=Math.round(1298*eo((T-4.3)/1.7));
 };
 R[1]=function(T,c){
-  var surf=.12+HH0, e=eo(T/1.2); setCyl(C0,HH0*e,hydB(surf,T+4.2)-0); C0.hyd.position.y=(HYB)+(1-eo((T-.3)/1.6))*7+Math.sin(T*1.7)*.02*smt(1.8,3,T);
+  var surf=.12+HH0; setCyl(C0,HH0,HYB); C0.hyd.position.y=HYB+Math.sin(T*.9)*.01; /* نفس حالة الشريحة 1: الأسطوانة مليانة والهيدروميتر طافي */
   var hb=C0.hyd.position.y, ta=T-1.9, g=eo(ta/.5), tt=Math.max(ta,0), osc=.25*Math.exp(-1.2*tt)*Math.cos(4*tt);
   setArrow(arrDn,1.5*g*(1+osc),-1); setArrow(arrUp,1.5*g*(1-osc),1); arrDn.position.set(1.9,2.0,.3); arrUp.position.set(1.9,2.0,.3);
   arrMatB.emissive.setHex(S.step===2?0x1E2A5A:0x000000); arrMatW.emissive.setHex(S.step===3?0x1E2A5A:0x000000); arrMatB.color.setHex(S.step===2?0x1E2A5A:0x1E2A5A); arrMatW.color.setHex(S.step===3?0x1E2A5A:0x1E2A5A);
