@@ -47,6 +47,7 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
       </div>
       <div class="big3" id="big"><span id="tv">15</span><small>°C</small></div>
     </div>
+    <svg id="sel" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:1920px;height:1080px;overflow:visible"><rect id="selr" fill="rgba(182,224,60,.07)" stroke="#B6E03C" stroke-width="2.8" opacity="0"/><g id="selh" opacity="0"></g></svg>
     <div class="toast" id="toast"></div>
   </div>
   <div class="fail" id="fail">WebGL غير متوفر بهذا المتصفح</div>
@@ -82,9 +83,9 @@ camera.setViewOffset(1920,1080,-380,0,1920,1080);
 /* الإضاءة */
 var key=new T3.DirectionalLight(0xffffff,2.6); key.position.set(-6,11,8); key.castShadow=true; key.shadow.mapSize.set(2048,2048);
 key.shadow.camera.left=-9; key.shadow.camera.right=9; key.shadow.camera.top=12; key.shadow.camera.bottom=-4; key.shadow.camera.near=1; key.shadow.camera.far=40; key.shadow.bias=-.0004; key.shadow.radius=5;
-scene.add(key); scene.add(new T3.HemisphereLight(0x6a68a0,0x0a0a0a,.45));
+scene.add(key); scene.add(new T3.HemisphereLight(0x5a8ab0,0x0a0a0a,.45));
 var rim=new T3.PointLight(0xB6E03C,2.2,9); rim.position.set(3.2,5.5,-3.2); scene.add(rim);
-var vio=new T3.PointLight(0x7a6ad0,1.6,9); vio.position.set(-3.2,5,3.5); scene.add(vio);
+var vio=new T3.PointLight(0x4DB7F5,1.8,9); vio.position.set(-3.2,5,3.5); scene.add(vio);
 
 /* الأرضية */
 var floor=new T3.Mesh(new T3.PlaneGeometry(80,80),new T3.MeshStandardMaterial({color:0x1b1b1d,roughness:.42,metalness:.2,envMapIntensity:.5}));
@@ -101,7 +102,7 @@ var tickMat=new T3.MeshStandardMaterial({color:0xd0d0d0,roughness:.5,emissive:0x
 for(var i=0;i<28;i++){ var t=new T3.Mesh(new T3.BoxGeometry(i%5===0?.34:.2,.022,.012),tickMat); var a=.45; t.position.set(Math.sin(a)*1.012,.7+i*.22,Math.cos(a)*1.012); t.rotation.y=a; scene.add(t); }
 
 /* السائل */
-var LIQ=new T3.MeshPhysicalMaterial({color:0x5C4FA8,roughness:.12,metalness:0,transparent:true,opacity:.74,envMapIntensity:1.1,clearcoat:.8,clearcoatRoughness:.08,emissive:0x1d1640,emissiveIntensity:.5,depthWrite:false});
+var LIQ=new T3.MeshPhysicalMaterial({color:0x4DB7F5,roughness:.12,metalness:0,transparent:true,opacity:.74,envMapIntensity:1.1,clearcoat:.8,clearcoatRoughness:.08,emissive:0x0b3556,emissiveIntensity:.55,depthWrite:false});
 var liquid=new T3.Mesh(new T3.CylinderGeometry(.965,.965,1,80),LIQ); liquid.castShadow=true; liquid.renderOrder=2; scene.add(liquid);
 var ring=new T3.Mesh(new T3.TorusGeometry(1.03,.014,12,80),new T3.MeshStandardMaterial({color:0xB6E03C,emissive:0xB6E03C,emissiveIntensity:2.2})); ring.rotation.x=Math.PI/2; scene.add(ring);
 
@@ -122,23 +123,24 @@ var P0=[]; for(var l=0;l<14;l++) for(var c=0;c<7;c++){ var a2=c/7*6.2832+l*.47, 
 /* حالة */
 var Q_=new URLSearchParams(location.search), frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, motion=!reduce, base=performance.now();
-var step=0, stepAt=[null,null,null,null], heat={from:0,to:0,t:0}, camSt={from:0,to:0,t:0};
+var step=0, stepAt=[null,null,null,null,null], heat={from:0,to:0,t:0}, camSt={from:0,to:0,t:0};
 function clock(){ return frozen!==null?frozen:(motion?(performance.now()-base)/1000:60); }
 function clamp(x,a,b){ return Math.min(b,Math.max(a,x)); }
 function eo(p){ p=clamp(p,0,1); return 1-Math.pow(1-p,3); }
 function eio(p){ p=clamp(p,0,1); return p*p*p*(p*(p*6-15)+10); }
-var HT=[0,.4,1,1];
+var HT=[0,.4,1,1,1];
 function heatNow(c){ var e=eio((c-heat.t)/1.8); return heat.from+(heat.to-heat.from)*e; }
 function camNow(c){ var e=eio((c-camSt.t)/1.6); return camSt.from+(camSt.to-camSt.from)*e; }
-function setStep(k,c){ var hn=heatNow(c), cn=camNow(c); step=k; for(var i=1;i<4;i++) stepAt[i]=i<=k?(stepAt[i]===null?c:stepAt[i]):null; heat={from:hn,to:HT[k],t:c}; camSt={from:cn,to:k===3?1:0,t:c}; }
+function setStep(k,c){ var hn=heatNow(c), cn=camNow(c); step=k; for(var i=1;i<5;i++) stepAt[i]=i<=k?(stepAt[i]===null?c:stepAt[i]):null; heat={from:hn,to:HT[k],t:c}; camSt={from:cn,to:k===3?1:0,t:c}; }
 var evs=[]; if(Q_.has('st')){ var kk=+Q_.get('st'); for(var i=1;i<=kk;i++) evs.push({at:4+i*2.5,t:'n'}); } var ei=0;
 function toast(s){ var t=document.getElementById('toast'); t.textContent=s; t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); },2200); }
 if(reduce) toast('الحركة متوقفة · اضغط M لتشغيلها');
 function push(t){ evs.push({at:clock(),t:t}); }
-addEventListener('keydown',function(e){ var k=e.key; if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='Enter'||k==='PageDown'){ e.preventDefault(); push('n'); } else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); push('p'); } else if(k==='m'||k==='M'){ motion=!motion; base=performance.now(); toast(motion?'الحركة شغّالة':'الحركة متوقفة'); } else if(k==='r'||k==='R'){ motion=true; base=performance.now(); step=0; stepAt=[null,null,null,null]; heat={from:0,to:0,t:0}; camSt={from:0,to:0,t:0}; ei=evs.length; } });
+addEventListener('keydown',function(e){ var k=e.key; if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='Enter'||k==='PageDown'){ e.preventDefault(); push('n'); } else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); push('p'); } else if(k==='m'||k==='M'){ motion=!motion; base=performance.now(); toast(motion?'الحركة شغّالة':'الحركة متوقفة'); } else if(k==='r'||k==='R'){ motion=true; base=performance.now(); step=0; stepAt=[null,null,null,null,null]; heat={from:0,to:0,t:0}; camSt={from:0,to:0,t:0}; ei=evs.length; } });
 addEventListener('click',function(){ push('n'); });
 
 /* نص */
+var selr=document.getElementById('selr'), selh=document.getElementById('selh'); for(var hi=0;hi<8;hi++){ var hr=document.createElementNS('http://www.w3.org/2000/svg','rect'); hr.setAttribute('width',16); hr.setAttribute('height',16); hr.setAttribute('fill','#141414'); hr.setAttribute('stroke','#B6E03C'); hr.setAttribute('stroke-width',2.8); selh.appendChild(hr); }
 var words=[].slice.call(document.querySelectorAll('.title .w')), sub=document.getElementById('sub'), en=document.getElementById('en'), pgEl=document.getElementById('pg'), big=document.getElementById('big'), tv=document.getElementById('tv'), bars=document.getElementById('bars'), massBar=document.getElementById('massBar'), volBar=document.getElementById('volBar');
 function text(T,c){
   words.forEach(function(w,i){ var e=eo((T-(0.35+0.2*i))/0.95); w.style.opacity=e; w.style.filter=e<1?'blur('+((1-e)*18).toFixed(1)+'px)':'none'; w.style.transform='translateY('+((1-e)*30).toFixed(1)+'px)'; });
@@ -150,7 +152,7 @@ function text(T,c){
 /* مشهد */
 var HH0=3.1, tmpO=new T3.Object3D(), TARGET=new T3.Vector3();
 function frame(){
-  var c=clock(); while(ei<evs.length&&evs[ei].at<=c){ var ev=evs[ei++]; if(ev.t==='n'&&step<3) setStep(step+1,ev.at); else if(ev.t==='p'&&step>0) setStep(step-1,ev.at); }
+  var c=clock(); while(ei<evs.length&&evs[ei].at<=c){ var ev=evs[ei++]; if(ev.t==='n'&&step<4) setStep(step+1,ev.at); else if(ev.t==='p'&&step>0) setStep(step-1,ev.at); }
   var T=c, h=heatNow(c), cm=camNow(c);
   var fill=eo(T/1.4), Hh=(HH0+.62*h)*fill+.02, sy=.12+Hh;
   liquid.scale.y=Math.max(Hh,.01); liquid.position.y=.12+Hh/2; ring.position.y=sy; ring.visible=fill>.2;
@@ -166,6 +168,15 @@ function frame(){
   var sway=Math.sin(T*.25)*.5, z=15.5-(15.5-6.4)*cm, y=3.1-(3.1-2.7)*cm; camera.position.set(sway*(1-cm),y,z); TARGET.set(0,2.9-(.2*cm),0); camera.lookAt(TARGET);
   camera.setViewOffset(1920,1080,-380+(cm*40),0,1920,1080);
   renderer.render(scene,camera);
+  /* تحديد الكل (مثل مشهد select-all بالأصلي): مستطيل يُسحب ثم يحيط بالأسطوانة مع مقابض */
+  var sa=stepAt[4]; if(step===4&&sa!==null){
+    var a=c-sa, bb=[[-1.5,0,-1.5],[1.5,0,-1.5],[-1.5,7.4,-1.5],[1.5,7.4,-1.5],[-1.5,0,1.5],[1.5,0,1.5],[-1.5,7.4,1.5],[1.5,7.4,1.5]], x0=1e9,y0=1e9,x1=-1e9,y1=-1e9, V=new T3.Vector3();
+    camera.updateMatrixWorld(); bb.forEach(function(p){ V.set(p[0],p[1],p[2]).project(camera); var px=(V.x*.5+.5)*1920, py=(-V.y*.5+.5)*1080; x0=Math.min(x0,px); y0=Math.min(y0,py); x1=Math.max(x1,px); y1=Math.max(y1,py); });
+    var k=eio((a-1.4)/1.3), sx0=700, sy0=40, ax0=sx0+(x0-sx0)*k, ay0=sy0+(y0-sy0)*k, ax1=sx0+(x1-sx0)*k+ (1-k)*20, ay1=sy0+(y1-sy0)*k+(1-k)*20;
+    selr.setAttribute('x',ax0); selr.setAttribute('y',ay0); selr.setAttribute('width',Math.max(1,ax1-ax0)); selr.setAttribute('height',Math.max(1,ay1-ay0)); selr.style.opacity=eo((a-1.3)/.2);
+    var hx=[ax0,(ax0+ax1)/2,ax1], hy=[ay0,(ay0+ay1)/2,ay1], hp=[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]]; [].slice.call(selh.children).forEach(function(r,i){ r.setAttribute('x',hx[hp[i][0]]-8); r.setAttribute('y',hy[hp[i][1]]-8); }); selh.style.opacity=eo((a-2.6)/.3);
+    var sel=eo((a-2.7)/.4); pmat.emissive.setHex(0x2a2a44).lerp(new T3.Color(0xB6E03C),sel*.8); pmat.emissiveIntensity=.6+sel*1.4; ring.material.emissiveIntensity=2.2+sel*2;
+  } else { selr.style.opacity=0; selh.style.opacity=0; pmat.emissive.setHex(0x2a2a44); pmat.emissiveIntensity=.6; }
   text(T,c); window.__ready=true;
   if(frozen===null) requestAnimationFrame(frame);
 }
