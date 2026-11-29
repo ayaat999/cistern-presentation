@@ -704,7 +704,7 @@ function startTr(from,to,m,at){ S.tr={from:from,to:to,mode:m,t0:at,dur:dur(m)}; 
 function apply(ev){
   finalize(ev.at);
   if(ev.type==='v'){ applyV(ev); return; }
-  if(ev.type==='enter'){ startTr(-1,0,'slam',ev.at); S.step=0; return; }
+  if(ev.type==='enter'){ startTr(-1,0,ve(0)===10?'fade':'slam',ev.at); S.step=0; return; }
   if(ev.type==='toN'){ S.cur=ev.n; S.tr=null; S.t0[ev.n]=ev.at-30; doneState(ev.at,ev.n); return; }
   if(S.tr) return;
   if(ev.type==='next'){
@@ -840,9 +840,9 @@ function events(T){
   // خطوات الشريحة 1: نقرة = حركة جديدة
   var bn=bonus(), a;
   if(S.cur===0||(S.tr&&S.tr.from===0)){
-    if(S.stepAt[1]!==null){ a=T-(S.stepAt[1]-S.t0[0]+bn); if(a>0){ dipOff=16*Math.exp(-2.4*a)*Math.sin(10*a); beatV=Math.exp(-a*3); ring(a,70,.9,1.8); ring(a-.15,70,.6,1.8); } }
-    if(S.stepAt[2]!==null){ a=T-(S.stepAt[2]-S.t0[0]+bn); for(var i=0;i<5;i++){ var ag=a-i*.3, pr=ag/2.0; if(ag>0&&pr<1) bub(800+((i*7)%15-7)+4*Math.sin(ag*6+i),700-216*Math.pow(pr,1.1),3.4+2*pr,1-smt(.92,1,pr)); ring(ag-2.0,38,.5,2.2); } }
-    if(S.stepAt[3]!==null){ a=T-(S.stepAt[3]-S.t0[0]+bn); if(a>0){ waveBoost=2.2*Math.exp(-a*1.1); beatV=Math.max(beatV,Math.exp(-a*2.5)); for(var j2=0;j2<3;j2++) ring(a-.12*j2,100,[1.1,.8,.5][j2],1.4); } }
+    if(S.stepAt[1]!==null){ a=T+Tshift-(S.stepAt[1]-S.t0[0]+bn); if(a>0){ dipOff=16*Math.exp(-2.4*a)*Math.sin(10*a); beatV=Math.exp(-a*3); ring(a,70,.9,1.8); ring(a-.15,70,.6,1.8); } }
+    if(S.stepAt[2]!==null){ a=T+Tshift-(S.stepAt[2]-S.t0[0]+bn); for(var i=0;i<5;i++){ var ag=a-i*.3, pr=ag/2.0; if(ag>0&&pr<1) bub(800+((i*7)%15-7)+4*Math.sin(ag*6+i),700-216*Math.pow(pr,1.1),3.4+2*pr,1-smt(.92,1,pr)); ring(ag-2.0,38,.5,2.2); } }
+    if(S.stepAt[3]!==null){ a=T+Tshift-(S.stepAt[3]-S.t0[0]+bn); if(a>0){ waveBoost=2.2*Math.exp(-a*1.1); beatV=Math.max(beatV,Math.exp(-a*2.5)); for(var j2=0;j2<3;j2++) ring(a-.12*j2,100,[1.1,.8,.5][j2],1.4); } }
   }
 }
 
@@ -867,11 +867,12 @@ function renderSlide(idx,T,target){
   bindSceneTex();
   var mo=moState(idx===1?1:0), horizon=false; if(idx===0&&ve(0)===6){ idx=1; horizon=true; }
   if(idx===0){
+    var Tf=T; Tshift=(ve(0)===10?1.8:0); T-=Tshift;
     var off=offAt(T)+(function(){ return 0; })(), settle=smt(TIMP+2.2,TIMP+4.5,T), tilt=settle*0.0042*Math.sin(T*1.25), bob=settle*1.6*Math.sin(T*1.9);
     var wave=1.4*Math.exp(-Math.max(0,T-TIMP)*.7)*(T>TIMP?1:0);
     events(T); off+=dipOff+mo.dip; if(ve(0)===2) off=(T<1.25?-300:260+130*(1-easeOut((T-1.25)/1.5)))+bob+dipOff+mo.dip; var cm=camNow(clockNow).slice(); cm[3]+=mo.sx; cm[4]+=mo.sy; gl.useProgram(pr); gl.uniform3f(U.uZF,cm[0],cm[1],cm[2]); gl.uniform2f(U.uC,cm[3],cm[4]);
     gl.uniform1i(U.uBack,0); gl.uniform1i(U.uFront,1); gl.uniform1i(U.uHyd,2);
-    gl.uniform1f(U.uFade,ve(0)===10?smt(1.5,2.4,T):1); gl.uniform1f(U.uCam,0); gl.uniform1f(U.uSqI,mo.sqI); gl.uniform1f(U.uDark,mo.dark);
+    gl.uniform1f(U.uFade,ve(0)===10?smt(1.5,2.4,Tf):1); gl.uniform1f(U.uCam,0); gl.uniform1f(U.uSqI,mo.sqI); gl.uniform1f(U.uDark,mo.dark);
     gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uQ,cv.width/1920);
     gl.uniform1f(U.uT,T); gl.uniform1f(U.uOff,off+bob); gl.uniform1f(U.uTilt,tilt); gl.uniform1f(U.uWave,wave+waveBoost);
     gl.uniform1f(U.uMark,smt(TIMP+2.4,TIMP+3.4,T)); gl.uniform1f(U.uBeat,beatV);
@@ -925,8 +926,9 @@ function showDom(i){ s1.style.display=i===0?'block':'none'; s2.style.display=i==
 
 /* ── بنك المتغيرات: 10 عناصر و10 حركات للشريحتين 1 و2 (يظهر بنسخة bench فقط) ── */
 var BENCH=false;
-var V={e:[1,1],mk:0,msl:0,mt:-99,arrT0:null,slowT0:null};
-function ve(sl){ return BENCH?V.e[sl]:1; }
+var CHOICE=[10,1], Tshift=0;
+var V={e:[CHOICE[0],CHOICE[1]],mk:0,msl:0,mt:-99,arrT0:null,slowT0:null};
+function ve(sl){ return BENCH?V.e[sl]:CHOICE[sl]; }
 var VN=[
  {e:['هيدروميتر يطيح (الحالي)','قطرة عملاقة تصير هيدروميتر','1298 من فقاعات','عدسة تفتح على المختبر','ظل الهيدروميتر','أفق بحر ومنارة','ثلاث هيدروميترات بالخلفية','مسطرة عملاقة تنزل','ورقة مخبرية تذوب','قطرات تبني الأسطوانة'],
   m:['إعادة السقوط والموجات','تقريب على السطح','نزول للبصيلة وفقاعات','العنوان يتكسر ويتجمع','عدّاد 1298 يدور','السائل يعلى ويغمر العنوان','الأسطوانة تدور 360°','الهيدروميتر يطفو لفوق ولتحت','اهتزاز الشاشة','ضوء ليموني يمسح التدريج']},
@@ -1000,7 +1002,6 @@ function sy1(y,yo){ return 60+(y-10)*2.1+(yo||0); }
 function fxDraw(T){
   var c=fxc, q=cv.width/1920; if(fxCv.width!==cv.width){ fxCv.width=cv.width; fxCv.height=cv.height; }
   c.setTransform(q,0,0,q,0,0); c.clearRect(0,0,1920,1080);
-  if(!BENCH&&V.mk===0) return;
   if(S.tr||S.cur>1) return;
   if(S.cur===0) fx0(c,T); else fx1(c,T);
 }

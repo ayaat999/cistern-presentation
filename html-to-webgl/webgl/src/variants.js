@@ -1,7 +1,8 @@
 /* ── بنك المتغيرات: 10 عناصر و10 حركات للشريحتين 1 و2 (يظهر بنسخة bench فقط) ── */
 var BENCH={{BENCH}};
-var V={e:[1,1],mk:0,msl:0,mt:-99,arrT0:null,slowT0:null};
-function ve(sl){ return BENCH?V.e[sl]:1; }
+var CHOICE=[10,1], Tshift=0;
+var V={e:[CHOICE[0],CHOICE[1]],mk:0,msl:0,mt:-99,arrT0:null,slowT0:null};
+function ve(sl){ return BENCH?V.e[sl]:CHOICE[sl]; }
 var VN=[
  {e:['هيدروميتر يطيح (الحالي)','قطرة عملاقة تصير هيدروميتر','1298 من فقاعات','عدسة تفتح على المختبر','ظل الهيدروميتر','أفق بحر ومنارة','ثلاث هيدروميترات بالخلفية','مسطرة عملاقة تنزل','ورقة مخبرية تذوب','قطرات تبني الأسطوانة'],
   m:['إعادة السقوط والموجات','تقريب على السطح','نزول للبصيلة وفقاعات','العنوان يتكسر ويتجمع','عدّاد 1298 يدور','السائل يعلى ويغمر العنوان','الأسطوانة تدور 360°','الهيدروميتر يطفو لفوق ولتحت','اهتزاز الشاشة','ضوء ليموني يمسح التدريج']},
@@ -75,7 +76,6 @@ function sy1(y,yo){ return 60+(y-10)*2.1+(yo||0); }
 function fxDraw(T){
   var c=fxc, q=cv.width/1920; if(fxCv.width!==cv.width){ fxCv.width=cv.width; fxCv.height=cv.height; }
   c.setTransform(q,0,0,q,0,0); c.clearRect(0,0,1920,1080);
-  if(!BENCH&&V.mk===0) return;
   if(S.tr||S.cur>1) return;
   if(S.cur===0) fx0(c,T); else fx1(c,T);
 }
