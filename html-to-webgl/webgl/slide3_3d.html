@@ -1,0 +1,174 @@
+<title>التمدد الحراري ثلاثي الأبعاد</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@600;700&family=IBM+Plex+Sans:wght@500;600&display=swap">
+<style>
+/* التوزيع: المسرح الكبير. أسطوانة زجاج ثلاثية الأبعاد يمين، العنوان فوق يسار، العدّاد والشريطين تحت يسار */
+:root{ --c-bg:#141414; --c-ink:#EDEDED; --c-muted:#8F8F8F; --c-line:#D0D0D0; --c-accent:#B6E03C; --ease:cubic-bezier(.2,.8,.2,1) }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0B0B;overflow:hidden}
+body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif;color:var(--c-ink)}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:var(--c-bg);overflow:hidden}
+canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+.ui{position:absolute;inset:0;pointer-events:none}
+.title{position:absolute;left:96px;top:84px;margin:0;direction:rtl;text-align:right;font-size:112px;line-height:1.12;font-weight:700}
+.title .w{display:inline-block;opacity:0}
+.tb2{position:absolute;left:96px;top:84px;display:flex;flex-direction:column;gap:18px}
+.tb2 .title{position:static}
+.sub{margin:6px 0 0;direction:rtl;text-align:right;font-size:44px;font-weight:600;color:var(--c-muted);opacity:0}
+.en2{margin:0;font-family:'IBM Plex Sans';font-size:22px;color:var(--c-muted);direction:ltr;opacity:0}
+.pg{position:absolute;right:96px;top:72px;font-family:'IBM Plex Sans';font-size:22px;font-weight:600;letter-spacing:.16em;color:var(--c-muted);direction:ltr;opacity:0}
+.bottom3{position:absolute;left:96px;bottom:84px;display:flex;flex-direction:column;gap:40px;direction:ltr}
+.bars{display:flex;flex-direction:column;gap:22px;width:600px;opacity:0}
+.bars .row{display:flex;direction:rtl;align-items:center;gap:28px}
+.bars .bl{width:120px;font-size:38px;font-weight:600;color:var(--c-muted)}
+.bars .track{flex:1;height:14px;background:#2a2a2a;border-radius:7px;direction:ltr;overflow:hidden}
+.bars .track i{display:block;height:100%;border-radius:7px;width:0}
+#massBar{background:var(--c-line)} #volBar{background:var(--c-accent)}
+.big3{font-family:'IBM Plex Sans';font-weight:600;font-size:150px;line-height:1;color:var(--c-accent);font-variant-numeric:tabular-nums;opacity:0}
+.big3 small{font-size:56px;color:var(--c-muted);margin-left:14px}
+.toast{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);background:#222;color:var(--c-ink);border:1px solid #3a3a3a;border-radius:10px;padding:10px 18px;font-size:20px;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+.fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:32px;color:var(--c-muted)}
+</style>
+
+<div class="stage" id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div class="ui">
+    <div class="tb2">
+      <h1 class="title" id="title"><span class="w">التمدد</span> <span class="w">الحراري</span><br><span class="w">للسوائل</span></h1>
+      <p class="sub" id="sub">الكتلة والحجم</p>
+      <p class="en2" id="en">Thermal Expansion of Liquids · Mass and Volume</p>
+    </div>
+    <div class="pg" id="pg">03 / 09</div>
+    <div class="bottom3">
+      <div class="bars" id="bars">
+        <div class="row"><span class="bl">الكتلة</span><div class="track"><i id="massBar"></i></div></div>
+        <div class="row"><span class="bl">الحجم</span><div class="track"><i id="volBar"></i></div></div>
+      </div>
+      <div class="big3" id="big"><span id="tv">15</span><small>°C</small></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="fail" id="fail">WebGL غير متوفر بهذا المتصفح</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var stage=document.getElementById('stage'), cv=document.getElementById('gl');
+function fit(){ var sc=Math.min(innerWidth/1920,innerHeight/1080); stage.style.transform='scale('+sc+') translate(-50%,-50%)'; return sc; }
+var SC=fit(); addEventListener('resize',function(){ SC=fit(); });
+if(!window.THREE){ document.getElementById('fail').style.display='flex'; return; }
+var T3=THREE, Q=Math.min(2,Math.max(1,(window.devicePixelRatio||1)*SC));
+var renderer;
+try{ renderer=new T3.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true}); }catch(e){ document.getElementById('fail').style.display='flex'; return; }
+renderer.setPixelRatio(Q); renderer.setSize(1920,1080,false);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=T3.PCFSoftShadowMap;
+renderer.toneMapping=T3.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; renderer.outputColorSpace=T3.SRGBColorSpace;
+
+var scene=new T3.Scene(); scene.background=new T3.Color(0x141414); scene.fog=new T3.Fog(0x141414,22,48);
+var camera=new T3.PerspectiveCamera(36,16/9,.1,100);
+camera.setViewOffset(1920,1080,-380,0,1920,1080);
+
+/* بيئة استوديو: ثلاث ألواح ضوء تنعكس بالزجاج */
+(function(){
+  var pm=new T3.PMREMGenerator(renderer), es=new T3.Scene(); es.background=new T3.Color(0x050505);
+  function box(w,h,x,y,z,ry,k){ var m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({color:new T3.Color(k,k,k),side:T3.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry; es.add(m); }
+  box(8,14,-9,4,3,Math.PI/2.4,5); box(6,14,9,4,0,-Math.PI/2.2,3); box(14,3,0,11,2,0,4); box(18,2,0,-1,-8,0,1.5);
+  scene.environment=pm.fromScene(es,.03).texture;
+})();
+
+/* الإضاءة */
+var key=new T3.DirectionalLight(0xffffff,2.6); key.position.set(-6,11,8); key.castShadow=true; key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-9; key.shadow.camera.right=9; key.shadow.camera.top=12; key.shadow.camera.bottom=-4; key.shadow.camera.near=1; key.shadow.camera.far=40; key.shadow.bias=-.0004; key.shadow.radius=5;
+scene.add(key); scene.add(new T3.HemisphereLight(0x6a68a0,0x0a0a0a,.45));
+var rim=new T3.PointLight(0xB6E03C,2.2,9); rim.position.set(3.2,5.5,-3.2); scene.add(rim);
+var vio=new T3.PointLight(0x7a6ad0,1.6,9); vio.position.set(-3.2,5,3.5); scene.add(vio);
+
+/* الأرضية */
+var floor=new T3.Mesh(new T3.PlaneGeometry(80,80),new T3.MeshStandardMaterial({color:0x1b1b1d,roughness:.42,metalness:.2,envMapIntensity:.5}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+
+/* الأسطوانة الزجاج */
+var CH=7.2, GLASS=new T3.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:.03,metalness:0,envMapIntensity:2.4,side:T3.DoubleSide,depthWrite:false,clearcoat:1,clearcoatRoughness:.03});
+var wall=new T3.Mesh(new T3.CylinderGeometry(1,1,CH,80,1,true),GLASS); wall.position.y=.12+CH/2; wall.renderOrder=5; scene.add(wall);
+var rimM=new T3.Mesh(new T3.TorusGeometry(1,.035,16,80),new T3.MeshPhysicalMaterial({color:0xeeeeee,roughness:.15,metalness:.1,envMapIntensity:1.6})); rimM.rotation.x=Math.PI/2; rimM.position.y=.12+CH; scene.add(rimM);
+var foot=new T3.Mesh(new T3.CylinderGeometry(1.45,1.7,.14,64),new T3.MeshStandardMaterial({color:0x2a2a2e,roughness:.35,metalness:.6})); foot.position.y=.07; foot.castShadow=true; foot.receiveShadow=true; scene.add(foot);
+var disc=new T3.Mesh(new T3.CylinderGeometry(1,1,.05,64),new T3.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.25,roughness:.05,depthWrite:false})); disc.renderOrder=4; disc.position.y=.14; scene.add(disc);
+/* تدريج على الجدار */
+var tickMat=new T3.MeshStandardMaterial({color:0xd0d0d0,roughness:.5,emissive:0x303030});
+for(var i=0;i<28;i++){ var t=new T3.Mesh(new T3.BoxGeometry(i%5===0?.34:.2,.022,.012),tickMat); var a=.45; t.position.set(Math.sin(a)*1.012,.7+i*.22,Math.cos(a)*1.012); t.rotation.y=a; scene.add(t); }
+
+/* السائل */
+var LIQ=new T3.MeshPhysicalMaterial({color:0x5C4FA8,roughness:.12,metalness:0,transparent:true,opacity:.74,envMapIntensity:1.1,clearcoat:.8,clearcoatRoughness:.08,emissive:0x1d1640,emissiveIntensity:.5,depthWrite:false});
+var liquid=new T3.Mesh(new T3.CylinderGeometry(.965,.965,1,80),LIQ); liquid.castShadow=true; liquid.renderOrder=2; scene.add(liquid);
+var ring=new T3.Mesh(new T3.TorusGeometry(1.03,.014,12,80),new T3.MeshStandardMaterial({color:0xB6E03C,emissive:0xB6E03C,emissiveIntensity:2.2})); ring.rotation.x=Math.PI/2; scene.add(ring);
+
+/* الهيدروميتر */
+var hyd=new T3.Group(), pts=[[0,0],[.26,.02],[.4,.3],[.44,.8],[.44,1.7],[.38,2.2],[.2,2.5],[.07,2.72],[.06,3.2],[.06,6.2],[0,6.26]].map(function(p){ return new T3.Vector2(p[0],p[1]); });
+var hbody=new T3.Mesh(new T3.LatheGeometry(pts,48),new T3.MeshPhysicalMaterial({color:0xdfe3f6,transparent:true,opacity:.82,roughness:.14,envMapIntensity:1.4,side:T3.DoubleSide,depthWrite:false}));
+hbody.castShadow=true; hbody.renderOrder=3; hyd.add(hbody);
+var shotG=new T3.SphereGeometry(.05,10,8), shotM=new T3.MeshStandardMaterial({color:0x2a2a30,metalness:.9,roughness:.3}), shots=new T3.InstancedMesh(shotG,shotM,46), dm=new T3.Object3D();
+for(var s=0;s<46;s++){ var r=Math.sqrt(Math.random())*.3, an=Math.random()*6.283, yy=.12+Math.random()*.45; dm.position.set(Math.cos(an)*r,yy,Math.sin(an)*r); dm.updateMatrix(); shots.setMatrixAt(s,dm.matrix); } hyd.add(shots);
+var tk=new T3.Mesh(new T3.TorusGeometry(.066,.007,8,24),tickMat); for(var k2=0;k2<24;k2++){ var tt=tk.clone(); tt.rotation.x=Math.PI/2; tt.position.y=3.5+k2*.115; tt.scale.setScalar(k2%5===0?1.5:1); hyd.add(tt); }
+var mark=new T3.Mesh(new T3.TorusGeometry(.085,.02,10,28),new T3.MeshStandardMaterial({color:0xB6E03C,emissive:0xB6E03C,emissiveIntensity:2.4})); mark.rotation.x=Math.PI/2; mark.position.y=4.6; hyd.add(mark);
+scene.add(hyd);
+
+/* الجزيئات: 98 جزيء، العدد ثابت */
+var NP=98, pg=new T3.SphereGeometry(.07,18,14), pmat=new T3.MeshPhysicalMaterial({color:0xf4f4ff,roughness:.18,clearcoat:1,emissive:0x2a2a44,emissiveIntensity:.6}), parts=new T3.InstancedMesh(pg,pmat,NP); parts.castShadow=false; scene.add(parts);
+var P0=[]; for(var l=0;l<14;l++) for(var c=0;c<7;c++){ var a2=c/7*6.2832+l*.47, r2=.64+(((l*7+c)*37)%10)/10*.14; P0.push({a:a2,r:r2,l:l,h:((l*7+c)*53%100)/100}); }
+
+/* حالة */
+var Q_=new URLSearchParams(location.search), frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, motion=!reduce, base=performance.now();
+var step=0, stepAt=[null,null,null,null], heat={from:0,to:0,t:0}, camSt={from:0,to:0,t:0};
+function clock(){ return frozen!==null?frozen:(motion?(performance.now()-base)/1000:60); }
+function clamp(x,a,b){ return Math.min(b,Math.max(a,x)); }
+function eo(p){ p=clamp(p,0,1); return 1-Math.pow(1-p,3); }
+function eio(p){ p=clamp(p,0,1); return p*p*p*(p*(p*6-15)+10); }
+var HT=[0,.4,1,1];
+function heatNow(c){ var e=eio((c-heat.t)/1.8); return heat.from+(heat.to-heat.from)*e; }
+function camNow(c){ var e=eio((c-camSt.t)/1.6); return camSt.from+(camSt.to-camSt.from)*e; }
+function setStep(k,c){ var hn=heatNow(c), cn=camNow(c); step=k; for(var i=1;i<4;i++) stepAt[i]=i<=k?(stepAt[i]===null?c:stepAt[i]):null; heat={from:hn,to:HT[k],t:c}; camSt={from:cn,to:k===3?1:0,t:c}; }
+var evs=[]; if(Q_.has('st')){ var kk=+Q_.get('st'); for(var i=1;i<=kk;i++) evs.push({at:4+i*2.5,t:'n'}); } var ei=0;
+function toast(s){ var t=document.getElementById('toast'); t.textContent=s; t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); },2200); }
+if(reduce) toast('الحركة متوقفة · اضغط M لتشغيلها');
+function push(t){ evs.push({at:clock(),t:t}); }
+addEventListener('keydown',function(e){ var k=e.key; if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='Enter'||k==='PageDown'){ e.preventDefault(); push('n'); } else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); push('p'); } else if(k==='m'||k==='M'){ motion=!motion; base=performance.now(); toast(motion?'الحركة شغّالة':'الحركة متوقفة'); } else if(k==='r'||k==='R'){ motion=true; base=performance.now(); step=0; stepAt=[null,null,null,null]; heat={from:0,to:0,t:0}; camSt={from:0,to:0,t:0}; ei=evs.length; } });
+addEventListener('click',function(){ push('n'); });
+
+/* نص */
+var words=[].slice.call(document.querySelectorAll('.title .w')), sub=document.getElementById('sub'), en=document.getElementById('en'), pgEl=document.getElementById('pg'), big=document.getElementById('big'), tv=document.getElementById('tv'), bars=document.getElementById('bars'), massBar=document.getElementById('massBar'), volBar=document.getElementById('volBar');
+function text(T,c){
+  words.forEach(function(w,i){ var e=eo((T-(0.35+0.2*i))/0.95); w.style.opacity=e; w.style.filter=e<1?'blur('+((1-e)*18).toFixed(1)+'px)':'none'; w.style.transform='translateY('+((1-e)*30).toFixed(1)+'px)'; });
+  sub.style.opacity=eo((T-1)/.8); en.style.opacity=eo((T-1.3)/.8); pgEl.style.opacity=step===3?0:eo((T-.6)/.8);
+  var h=heatNow(c); big.style.opacity=eo((T-.8)/.9); tv.textContent=Math.round((15+25*h)*eo((T-.8)/1.2));
+  bars.style.opacity=eo((T-1.2)/.8); var g=eo((T-1.2)/1.0); massBar.style.width=(g*83)+'%'; volBar.style.width=(g*(346+70*h)/416*100)+'%';
+}
+
+/* مشهد */
+var HH0=3.1, tmpO=new T3.Object3D(), TARGET=new T3.Vector3();
+function frame(){
+  var c=clock(); while(ei<evs.length&&evs[ei].at<=c){ var ev=evs[ei++]; if(ev.t==='n'&&step<3) setStep(step+1,ev.at); else if(ev.t==='p'&&step>0) setStep(step-1,ev.at); }
+  var T=c, h=heatNow(c), cm=camNow(c);
+  var fill=eo(T/1.4), Hh=(HH0+.62*h)*fill+.02, sy=.12+Hh;
+  liquid.scale.y=Math.max(Hh,.01); liquid.position.y=.12+Hh/2; ring.position.y=sy; ring.visible=fill>.2;
+  var ent=eo((T-.5)/1.7), Ls=2.55+.5*h, bob=Math.sin(T*1.7)*.025*eio((T-2)/1.5);
+  hyd.position.y=sy-Ls+(1-ent)*7+bob; hyd.rotation.z=Math.sin(T*1.2)*.006*eio((T-2.2)/1.5);
+  /* الجزيئات */
+  var amp=.012+.055*h, ap=eo((T-.5)/1);
+  for(var i=0;i<NP;i++){ var p=P0[i], yb=.12+.2+(p.l+.5)*(Hh-.34)/14, w1=3+p.h*5, ph=p.h*6.283;
+    tmpO.position.set(Math.cos(p.a)*p.r+Math.sin(T*w1+ph)*amp, yb+Math.cos(T*(w1+1)+ph)*amp, Math.sin(p.a)*p.r+Math.sin(T*(w1-1)+ph*2)*amp);
+    var sc=eo((T-.6-p.h*1.1)/.6)*ap; tmpO.scale.setScalar(Math.max(sc,.0001)); tmpO.updateMatrix(); parts.setMatrixAt(i,tmpO.matrix); }
+  parts.instanceMatrix.needsUpdate=true;
+  /* الكاميرا: انجراف خفيف، وخطوة 3 تقرّب على الجزيئات */
+  var sway=Math.sin(T*.25)*.5, z=15.5-(15.5-6.4)*cm, y=3.1-(3.1-2.7)*cm; camera.position.set(sway*(1-cm),y,z); TARGET.set(0,2.9-(.2*cm),0); camera.lookAt(TARGET);
+  camera.setViewOffset(1920,1080,-380+(cm*40),0,1920,1080);
+  renderer.render(scene,camera);
+  text(T,c); window.__ready=true;
+  if(frozen===null) requestAnimationFrame(frame);
+}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(frame);
+})();
+</script>
