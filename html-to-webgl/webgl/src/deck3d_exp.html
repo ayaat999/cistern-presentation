@@ -18,8 +18,8 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
 .title .w{display:inline-block;will-change:transform}
 .sub{display:none;margin:6px 0 0;direction:rtl;text-align:right;font-size:44px;font-weight:600;color:var(--c-muted);opacity:0}
 .en2{margin:0;font-family:'IBM Plex Sans';font-size:30px;font-weight:500;color:var(--c-muted);direction:ltr;opacity:0}
-.pg{position:absolute;right:96px;top:72px;font-family:'IBM Plex Sans';font-size:22px;font-weight:600;letter-spacing:.16em;color:var(--c-muted);direction:ltr;opacity:0}
-.bottom{position:absolute;left:120px;bottom:96px;display:flex;flex-direction:column;gap:30px;direction:ltr}
+.pg{position:absolute;left:120px;bottom:64px;font-family:'IBM Plex Sans';font-size:22px;font-weight:600;letter-spacing:.16em;color:var(--c-muted);direction:ltr;opacity:0}
+.bottom{position:absolute;left:120px;top:96px;display:flex;flex-direction:column;align-items:flex-start;gap:22px;direction:ltr}
 .big{font-family:'IBM Plex Sans';font-weight:600;font-size:150px;line-height:1;color:var(--c-accent);font-variant-numeric:tabular-nums;opacity:0}
 .big small{font-size:56px;color:var(--c-muted);margin-left:14px;font-weight:600}
 #b1 small{margin:0 18px 0 0}
@@ -52,6 +52,7 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
 .notes{position:absolute;left:0;right:0;bottom:0;padding:22px 120px;background:rgba(30,42,90,.94);color:#fff;font-size:30px;direction:rtl;display:none}
 .notes.on{display:block}
 .tt-paper .tb2{background:#fbfaf6;padding:30px 40px 34px;margin:-30px -40px;box-shadow:0 18px 40px rgba(30,42,90,.18),0 2px 0 rgba(30,42,90,.08);transform:rotate(-.6deg)}
+.tt-marker .big,.tt-marker .bn,.tt-marker .nums9 div,.tt-marker .list.num li{width:fit-content;padding:0 .08em;background:linear-gradient(transparent 52%,rgba(227,180,40,.55) 52%,rgba(227,180,40,.55) 88%,transparent 88%)}
 .tt-marker .title .ln{width:fit-content;background:linear-gradient(transparent 58%,rgba(227,180,40,.55) 58%,rgba(227,180,40,.55) 90%,transparent 90%)}
 .tt-band .tb2{background:#1E2A5A;padding:26px 40px 30px;margin:-26px -40px}.tt-band .title{color:#fff}.tt-band .en2{color:#C9D3E6}
 .fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:32px;color:var(--c-muted)}
@@ -285,7 +286,7 @@ HL.forEach(function(h){ var w=h[2]*PW, hh=h[3]*PH, cx=(h[0]+h[2]/2-.5)*PW, cy=(.
 paper.rotation.y=-.1; rig.add(paper);
 
 /* ───────── الحالة والزمن ───────── */
-var Q_=new URLSearchParams(location.search); if(Q_.get('tt')) stage.classList.add('tt-'+Q_.get('tt')); var frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
+var Q_=new URLSearchParams(location.search); stage.classList.add('tt-'+(Q_.get('tt')||'marker')); var frozen=Q_.has('t')?parseFloat(Q_.get('t')):null;
 if(frozen!==null) stage.classList.add('nt');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, motion=!reduce, base=performance.now();
 var STEPS=[3,3,4,6,3,3,3,3,3], NSL=9;
@@ -343,7 +344,7 @@ function diveAmt(c){ return 0; }
 function camNow(c){ return camRec.kind==='walk'?walkCam(c):camLin(c); }
 function goSlide(n,at,done){ var from=camNow(at), old={cur:S.cur,prev:S.prev,enter:S.enter,step:S.step,stepAt:S.stepAt.slice(),mid:-1,old:null};
   var A=standOf(old.cur), B=standOf(n), C=walkCtrl(A.p,B.p), len=0, q0=A.p; for(var j=1;j<=20;j++){ var q=bez(A.p,C,B.p,j/20); len+=Math.hypot(q[0]-q0[0],q[2]-q0[2]); q0=q; }
-  var d=Math.min(8.5,3.2+len/1.1);
+  var d=Math.min(13,5.5+len/0.75);
   S.old=old; S.prev=S.cur; S.cur=n; S.mid=at+d*.45; S.step=0; S.stepAt=NS(); S.leave=at; S.enter=S.mid;
   if(done){ S.step=STEPS[n]; for(var i=1;i<=S.step;i++) S.stepAt[i]=-100; S.enter=S.mid-30; }
   camRec={kind:'walk',from:from,A:A,B:B,C:C,len:len,to:poseFor(n,S.step),t:at,d:d}; }
@@ -351,8 +352,8 @@ function goSlide(n,at,done){ var from=camNow(at), old={cur:S.cur,prev:S.prev,ent
 
 function apply(ev){
   if(ev.t==='go'){ goSlide(ev.n,ev.at,false); return; }
-  if(ev.t==='n'){ if(S.step<STEPS[S.cur]){ S.step++; S.stepAt[S.step]=ev.at; setPose(poseFor(S.cur,S.step),ev.at,1.6); } else if(S.cur<NSL-1) goSlide(S.cur+1,ev.at,false); }
-  else if(ev.t==='p'){ if(S.step>0){ for(var i=S.step;i<8;i++) S.stepAt[i]=null; S.step--; setPose(poseFor(S.cur,S.step),ev.at,1.6); } else if(S.cur>0) goSlide(S.cur-1,ev.at,true); }
+  if(ev.t==='n'){ if(S.step<STEPS[S.cur]){ S.step++; S.stepAt[S.step]=ev.at; setPose(poseFor(S.cur,S.step),ev.at,2.8); } else if(S.cur<NSL-1) goSlide(S.cur+1,ev.at,false); }
+  else if(ev.t==='p'){ if(S.step>0){ for(var i=S.step;i<8;i++) S.stepAt[i]=null; S.step--; setPose(poseFor(S.cur,S.step),ev.at,2.8); } else if(S.cur>0) goSlide(S.cur-1,ev.at,true); }
 }
 function push(t){ evs.push({at:clock(),t:t}); }
 var toastEl=null, toastTimer=0;
@@ -371,7 +372,7 @@ var DEFS=[
  {t:['Density by','Hydrometer'],sub:'',en:'ASTM D1298',x:'<div class="bottom"><div class="big" id="b1"><small>ASTM</small>D<span id="cnt1">1298</span></div></div>',tc:''},
  {t:['How it','floats'],sub:'',en:'Archimedes’ principle',x:'<div class="bottom"><ol class="list" id="l2"><li><b>01</b>Graduated stem</li><li><b>02</b>Bulb</li><li><b>03</b>Ballast</li></ol></div>'},
  {t:['Heat','expands it'],sub:'',en:'Same mass, more volume',x:'<div class="bottom"><div class="bars" id="bars3"><div class="row"><span class="bl">Mass</span><div class="track"><i id="massBar"></i></div></div><div class="row"><span class="bl">Volume</span><div class="track"><i id="volBar"></i></div></div></div><div class="big" id="b3"><span id="tv3">15</span><small>°C</small></div></div><svg id="selsvg" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:1920px;height:1080px;overflow:visible"><rect id="selr" fill="rgba(31,143,214,.07)" stroke="#1F8FD6" stroke-width="2.8" opacity="0"/><g id="selh" opacity="0"></g></svg>'},
- {t:['The','procedure'],sub:'',en:'ASTM D1298 sequence',x:'<div class="bottom"><div class="stepbox"><div class="bn" id="bn4">01</div><div class="bt" id="bt4"></div></div><div class="tl" id="tl4"><i class="ln"><b id="tlfill"></b></i><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span></div></div><div class="big s" id="b4t" style="position:absolute;left:1000px;top:70px;direction:ltr">26.5<small>°C</small></div>'},
+ {t:['The','procedure'],sub:'',en:'ASTM D1298 sequence',x:'<div class="bottom"><div class="stepbox"><div class="bn" id="bn4">01</div><div class="bt" id="bt4"></div></div><div class="tl" id="tl4"><i class="ln"><b id="tlfill"></b></i><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span></div></div><div class="big s" id="b4t" style="position:absolute;left:120px;top:330px;direction:ltr">26.5<small>°C</small></div>'},
  {t:['Table 53B'],sub:'',en:'Observed reading → density at 15 °C',x:'<div class="bottom"><ol class="list num" id="l5"><li><b>01</b>731.0</li><li><b>02</b>26.5</li><li><b>03</b><span style="color:var(--c-accent)">741.3</span></li></ol></div>'},
  {t:['Reading','at 15 °C'],sub:'',en:'Observed → corrected',x:'<div class="bottom"><div class="lab" id="lab6a">Temperature °C</div><div class="big s" id="b6a">26.5</div><div class="lab" id="lab6b">Density kg/m³</div><div class="big s" id="b6b">731.0</div></div>'},
  {t:['Common','errors'],sub:'',en:'During measurement',x:'<div class="bottom"><ol class="list" id="l7"><li><b>01</b>Parallax</li><li><b>02</b>Air bubbles</li><li><b>03</b>Adhesion to the wall</li></ol></div>'},
@@ -389,6 +390,15 @@ if(reduce) toast('الحركة متوقفة · اضغط M لتشغيلها');
 function $(id){ return document.getElementById(id); }
 var EXITQ=0; function o4(p){ p=clamp(p,0,1); return 1-Math.pow(1-p,4); }
 function wordsIn(ws,T,t0){ ws.forEach(function(w,i){ var e=o4((T-(t0+0.028*i))/0.9), x=EXITQ>0?Math.pow(clamp(EXITQ*1.6-i*.025,0,1),3):0; w.style.transform='translateY('+((1-e)*115-x*115).toFixed(1)+'%)'; }); }
+function oneText(st,c){ var L=LY[st.cur], b=L.querySelector('.bottom'), n9=L.querySelector('.nums9'), body=b||n9; if(!body) return;
+  var t1=st.stepAt[1], out=(st.step>0&&t1!==null)?clamp((c-t1)/0.9,0,1):0, inn=(st.step>0&&t1!==null)?eio((c-t1-0.7)/1.1):0;
+  L.querySelector('.title').style.opacity=(1-out)*(1-EXITQ);
+  if(out>0){ var keep=EXITQ; EXITQ=Math.max(EXITQ,out); wordsIn(WD[st.cur],99,0); L.querySelector('.en2').style.opacity=1-out; EXITQ=keep; }
+  var k=(1-EXITQ)*inn; body.style.opacity=k; if(st.step===0){ body.style.opacity=0; return; }
+  var items=b?[].slice.call(b.querySelectorAll('.list li')):[]; items.forEach(function(li,i){ li.style.opacity=(st.step===i+1)?1:0; li.style.display=(st.step===i+1)?'flex':'none'; });
+  if(st.cur===5){ var tp=st.step!==3, dn=st.step!==2; [$('lab6a'),$('b6a')].forEach(function(e){ e.style.display=tp?'':'none'; }); [$('lab6b'),$('b6b')].forEach(function(e){ e.style.display=dn?'':'none'; }); }
+  var b4=$('b4t'); if(b4&&st.cur===3) b4.style.top='330px';
+}
 function common(i,T){ var L=LY[i], k=1-EXITQ; wordsIn(WD[i],T,0.3); L.querySelector('.sub').style.opacity=eo((T-1)/.8)*k; L.querySelector('.en2').style.opacity=eo((T-1.0)/.7)*k; L.querySelector('.pg').style.opacity=eo((T-.6)/.8)*k; var b=L.querySelector('.bottom'); if(b) b.style.opacity=k; }
 var selr=null, selh=null;
 
@@ -414,7 +424,7 @@ R[0]=function(T,c){
 };
 R[1]=function(T,c){
   var surf=.12+HH0, e=eo(T/1.2); setCyl(C0,HH0*e,hydB(surf,T+4.2)-0); C0.hyd.position.y=(HYB)+(1-eo((T-.3)/1.6))*7+Math.sin(T*1.7)*.02*smt(1.8,3,T);
-  var hb=C0.hyd.position.y, ta=T-1.9, g=eo(ta/.5), tt=Math.max(ta,0), osc=.32*Math.exp(-2.4*tt)*Math.cos(9*tt);
+  var hb=C0.hyd.position.y, ta=T-1.9, g=eo(ta/.5), tt=Math.max(ta,0), osc=.25*Math.exp(-1.2*tt)*Math.cos(4*tt);
   setArrow(arrDn,1.5*g*(1+osc),-1); setArrow(arrUp,1.5*g*(1-osc),1); arrDn.position.set(1.9,2.0,.3); arrUp.position.set(1.9,2.0,.3);
   arrMatB.emissive.setHex(S.step===2?0x1F8FD6:0x000000); arrMatW.emissive.setHex(S.step===3?0x1F8FD6:0x000000); arrMatB.color.setHex(S.step===2?0x1F8FD6:0x1E2A5A); arrMatW.color.setHex(S.step===3?0x1F8FD6:0x1E2A5A);
   [[4.3,.11,.11],[1.6,.3,.3],[.22,.21,.21]].forEach(function(m,i){ var k=i+1; var p=S.stepAt[k]!==null?eo(tk(k)/.7):0; var r=ringMark[i]; r.visible=p>.01&&S.step===k; r.position.set(0,hb+m[0],0); r.scale.set(m[1]*(1.5-.5*p),m[2]*(1.5-.5*p),1); r.material.emissiveIntensity=.5*p; });
@@ -504,7 +514,7 @@ R[7]=function(T,c){
 R[8]=function(T,c){
   var surf=.12+HH0; setCyl(C0,HH0,HYB+Math.sin(c*1.7)*.02);
   common(8,T); var n=[$('n91'),$('n92'),$('n93')], g=S.stepAt[1]!==null?eio(tk(1)/1.8):0;
-  var FROM=[[120,780],[1450,120],[1380,820]], TO=[[120,330],[120,520],[120,710]];
+  var FROM=[[120,780],[1450,120],[1380,820]], TO=[[120,96],[120,286],[120,476]]; FROM=TO;
   n.forEach(function(el,i){ var x=FROM[i][0]+(TO[i][0]-FROM[i][0])*g, y=FROM[i][1]+(TO[i][1]-FROM[i][1])*g; el.style.left=x+'px'; el.style.top=y+'px'; el.style.opacity=g; });
   var dim=S.stepAt[2]!==null?eio(tk(2)/2.4):0; key.intensity=2.6*(1-.8*dim); hemi.intensity=1*(1-.7*dim); rim.intensity=2.2*(1-dim); vio.intensity=1.8*(1-dim);
   fadeEl.style.opacity=S.stepAt[3]!==null?eio(tk(3)/2.5)*.92:0;
@@ -523,10 +533,10 @@ function frame(){
   placeRig(c); resetExtras(); fadeEl.style.opacity=0;
   /* الزمن المحلي ونصوص الشريحة الحالية */
   LY.forEach(function(L,i){ L.style.display=(i===SH.cur)?'block':'none'; }); notesEl.textContent=NOTES[SH.cur];
-  EXITQ=pre?clamp((c-camRec.t)/0.8,0,1):0; var keepS=S; S=SH; R[S.cur](c-S.enter,c); S=keepS;
+  EXITQ=pre?clamp((c-camRec.t)/0.8,0,1):0; var keepS=S; S=SH; R[S.cur](c-S.enter,c); oneText(SH,c); S=keepS;
   diveEl.style.opacity=diveAmt(c);
   /* الكاميرا */
-  var cm=camNow(c), sway=Math.sin(c*.25)*.06*(S.step===0?1:.3);
+  var cm=camNow(c), sway=Math.sin(c*.18)*.03;
   camera.position.set(cm.p[0]+sway,cm.p[1],cm.p[2]); camera.fov=cm.f; TG.set(cm.l[0],cm.l[1],cm.l[2]); camera.lookAt(TG); camera.setViewOffset(1920,1080,cm.o,0,1920,1080);
   ceil.forEach(function(l){ l.intensity=5*rim.intensity/2.2; }); ceilPanels.forEach(function(m){ m.material.emissiveIntensity=.8*rim.intensity/2.2; });
   renderer.render(scene,camera);
