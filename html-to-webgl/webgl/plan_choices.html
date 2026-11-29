@@ -1,0 +1,123 @@
+<title>خطة الشرائح</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans:wght@500;600&display=swap">
+<style>
+/* التوزيع: عمود واحد، كل شريحة قسم: النصوص الثابتة فوق، وتحتها قائمتين (عناصر | حركات) للاختيار */
+:root{
+  --bg:#F3F3F1; --surface:#FFFFFF; --fg:#1A1A1A; --muted:#65686B; --line:#DADBD6; --accent:#4F7A00; --accent-ink:#FFFFFF; --tick:#E7EEDC;
+  --font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif; --font-num:'IBM Plex Sans','Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#141414; --surface:#1E1E1E; --fg:#EDEDED; --muted:#9A9A9A; --line:#2E2E2E; --accent:#B6E03C; --accent-ink:#141414; --tick:#26301A; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#141414; --surface:#1E1E1E; --fg:#EDEDED; --muted:#9A9A9A; --line:#2E2E2E; --accent:#B6E03C; --accent-ink:#141414; --tick:#26301A; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:17px;line-height:1.6;direction:rtl;
+  padding-block:0 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+header{padding-top:40px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:clamp(34px,6vw,56px);line-height:1.15;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.count{font-family:var(--font-num);font-weight:600;font-size:15px;color:var(--muted)}
+.count b{color:var(--accent)}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+main{display:flex;flex-direction:column;gap:56px}
+section.sl{display:flex;flex-direction:column;gap:16px}
+.head{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.no{font-family:var(--font-num);font-weight:600;font-size:15px;letter-spacing:.14em;color:var(--accent);direction:ltr}
+h2{margin:0;font-size:clamp(24px,3.6vw,34px);font-weight:700;text-wrap:balance}
+.txt{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--muted);font-size:15px}
+.txt .en{font-family:var(--font-num);direction:ltr}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){ .cols{grid-template-columns:1fr} }
+.col{min-width:0;display:flex;flex-direction:column;gap:8px}
+.col h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--muted)}
+label.it{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;min-width:0;position:relative}
+label.it:has(input:checked){border-color:var(--accent);background:var(--tick)}
+label.it:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+label.it input{position:absolute;opacity:0;pointer-events:none}
+label.it .n{font-family:var(--font-num);font-weight:600;font-size:13px;min-width:26px;height:26px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);flex:none}
+label.it:has(input:checked) .n{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+label.it .t{min-width:0;overflow-wrap:anywhere}
+.out{display:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;white-space:pre-wrap;font-size:15px}
+.out.on{display:block}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>خطة الشرائح</h1>
+    <p>لكل شريحة 10 اقتراحات للعناصر و10 للحركات. النصوص ثابتة وما تتغير (الصندوق الأول بكل شريحة). علّمي اللي يعجبج، بعدين اضغطي «انسخ اختياراتي» والصقيها لي.</p>
+  </header>
+  <div class="bar">
+    <div class="count">المختار: <b id="cnt">0</b></div>
+    <div class="btns"><button id="copy">انسخ اختياراتي</button><button class="ghost" id="clear">امسحي الكل</button></div>
+  </div>
+  <div class="out" id="out"></div>
+  <main id="slides"></main>
+</div>
+
+<script>
+var DATA=[
+{n:1,t:'قياس الكثافة بالهيدروميتر',txt:['ASTM D1298','Density by Hydrometer · ASTM D1298'],
+ el:['هيدروميتر يطيح داخل أسطوانة ضخمة (الحالي)','قطرة عملاقة تتشكل وتتحول لهيدروميتر','الرقم 1298 يتكوّن من فقاعات','عدسة دائرية تفتح على المختبر','ظل الهيدروميتر يتمدد على سطح الطاولة','خط السائل مثل أفق بحر والهيدروميتر مثل منارة','ثلاث هيدروميترات بأعماق مختلفة بالخلفية','مسطرة تدريج عملاقة تنزل من فوق','ورقة مخبرية تذوب وتصير سائل','قطرات تتجمع وتبني الأسطوانة'],
+ mo:['سقوط وارتطام وموجات دائرية (الحالي)','تقريب على سطح السائل (الحالي)','نزول لـ البصيلة مع فقاعات (الحالي)','العنوان يتكسر لحروف وتتجمع','عدّاد 1298 يدور مثل عدّاد سيارة','السائل يعلى ويغمر العنوان وبعدين يرجع','الأسطوانة تدور 360° ثلاثية الأبعاد','الهيدروميتر يطفو لفوق ولتحت بين سائلين','اهتزاز خفيف للشاشة مع كل نقرة','ضوء ليموني يمسح التدريج من تحت لفوق']},
+{n:2,t:'مبدأ عمل الهيدروميتر',txt:['قاعدة أرخميدس','How the Hydrometer Works · Archimedes’ Principle','الساق المدرّجة · البصيلة · الثقل'],
+ el:['هيدروميتر عمودي وسهمي الوزن والطفو (الحالي)','ميزان كفتين: الوزن مقابل الماء المزاح','حجم الماء المزاح يظهر كمكعب شفاف','قارب صغير يطفو للمقارنة','الهيدروميتر مقطوع بالنص وتشوفين جوّاه','البصيلة تتضخم وتتقلص مع الغمر','خط ليموني يوصل كل جزء بأسمه','سلسلة أسهم قوى تتوازن وتهدأ','هيدروميتر بسائلين: خفيف وثقيل جنب بعض','تدريج يتضخم ويتحول لمقياس كثافة'],
+ mo:['تقريب على الساق ثم البصيلة ثم الثقل (الحالي)','السهمين يتأرجحون ويتوازنون (الحالي)','الهيدروميتر يغطس أعمق مع ثقل إضافي','سائل ثقيل يرفع الهيدروميتر لفوق','الماء المزاح يتلون ويتحرك مع الغمر','الأجزاء تنفصل مثل انفجار هندسي ثم تتجمع','الكاميرا تدور حول الهيدروميتر','الأسهم تكبر وتصغر مع نبض هادئ','الساق تطلع منها قراءات تتغير','لقطة بطيئة لحظة الاستقرار']},
+{n:3,t:'التمدد الحراري للسوائل',txt:['الكتلة والحجم','Thermal Expansion of Liquids · Mass and Volume'],
+ el:['جزيئات تتباعد مع الحرارة وأسطوانة وحدة (الحالي)','أسطوانتين: باردة وحارة جنب بعض','ميزان حرارة كبير والزئبق يطلع','شريطين: الكتلة ثابتة والحجم يطول (الحالي)','مكعب سائل يتمدد مثل بالون','لهب خفيف تحت الأسطوانة','ثلج يذوب وسخونة تسخن','جزيئات بألوان من بارد لحار','مقياس حجم جانبي بخطوط','عدد الجزيئات يتعدّ وما يتغير'],
+ mo:['السائل يعلى مع كل درجة (الحالي)','الجزيئات تهتز أسرع (الحالي)','تقريب على الجزيئات (الحالي)','الجزيئات تصطف مثل ساحة ثم تتبعثر','عدّاد حجم يدور مع الحرارة','شريط الحرارة يملا من الأزرق للأحمر','موجة حرارية تعبر السائل','الهيدروميتر ينزل أعمق بالتدريج','تأثير سراب حراري فوق السطح','مقارنة جنب بجنب: باردة مقابل حارة']},
+{n:4,t:'إجراء القياس',txt:['التسلسل المعتمد','Measurement Procedure · Standard Sequence','1 مزج العينة وضبط درجة حرارتها','2 نقل العينة إلى الأسطوانة وإزالة الفقاعات','3 تثبيت الأسطوانة عمودياً','4 قياس درجة الحرارة','5 إنزال الهيدروميتر وتركه يطفو بحرية','6 القراءة بمستوى العين'],
+ el:['أسطوانة وخط زمني بست نقاط (الحالي)','إناء مزج مستقل جنب الأسطوانة','ميزان حرارة وشاشة رقمية','فقاعات تنزاح بملعقة/ماصة','يد تثبّت الأسطوانة بميزان ماء','عين ومسطرة نظر أفقية','ست بطاقات تنقلب وحدة ورا الثانية','سكة خطوات يمشي عليها الهيدروميتر','عدّاد خطوات دائري','ست أسطوانات صغيرة صف وحدة'],
+ mo:['الخطوات الست بنقرات (الحالي)','الأسطوانة تنملي من إناء المزج بصب واضح','الفقاعات تطلع وتفقع (الحالي)','الأسطوانة تتمايل وتستقر مع شاقول (الحالي)','الميزان ينزل والزئبق يطلع (الحالي)','الهيدروميتر يطيح ويطفو (الحالي)','خط العين يتحرك لين يلتقي بالسطح (الحالي)','الكاميرا تمشي مع الخط الزمني','كل خطوة تقفل بإشارة ✓ ليمونية','تلخيص الخطوات الست بحركة سريعة بالنهاية']},
+{n:5,t:'الجدول 53B',txt:['طريقة الاستخدام','Table 53B · How to Use','731.0 · 26.5 · 741.3'],
+ el:['صفحة الجدول وتحديد الخلية (الحالي بالأصل)','الجدول مكبّر وتتقاطع خطوط على الخلية','صف درجة الحرارة وعمود الكثافة ملوّنين','عدسة تمشي فوق الأرقام','الرقم 741.3 يطير من الخلية','ثلاث بطاقات: 731.0 و26.5 و741.3','سهم من الكثافة المقروءة للمصححة','ورقة الجدول تنطوي وتنفتح','أصبع يتتبع الصف والعمود','مجهر على الخلية الصحيحة'],
+ mo:['زووم تدريجي على الجدول','خطين يتقاطعون على الخلية','تحديد 731.0 ثم 26.5 ثم 741.3 (بنقرات)','الأرقام تتغير بسرعة وبعدين تثبت','الباقي من الجدول يتغبش','الرقم يطير للشريحة الجاية','الخطوط الأفقية تنزل مثل مسطرة','الخلية تنبض بالليموني','صفحة الجدول تتحرك بسلاسة لفوق وتحت','تجميع الأرقام الثلاثة بمعادلة بصرية']},
+{n:6,t:'القراءة المشاهدة والكثافة عند 15°م',txt:['Observed Reading and Density at 15°C','درجة الحرارة °C: 26.5 → 15.0','الكثافة kg/m³: 731.0 → 741.3'],
+ el:['نقطة التقاء الساق بالسطح مكبّرة (الحالي بالأصل)','عدّادين كبار للحرارة والكثافة','هيدروميتر وميزان حرارة جنب بعض','سهم من 26.5 إلى 15.0','ميزان يتأرجح ثم يستقر عند القراءة','مدرج حراري بين 15 و26.5','لوحة رقمية مثل عدّاد سيارة','مخطط صغير للتصحيح','عين تقرأ عند خط السطح','قرص حراري يدور']
+ ,mo:['زووم ×3 على نقطة السطح','الكثافة تعد من 731.0 إلى 741.3','الحرارة تنزل من 26.5 إلى 15.0','العدّادين يتزامنون','الإبرة تتأرجح وتثبت عند القراءة','الصورة تتحرك من مشهد لمشهد','انعكاس السطح يتموج','النقطة المقروءة تلمع بالليموني','تصحيح يظهر كسهم صغير','خروج: الكاميرا ترجع للأسطوانة كاملة']},
+{n:7,t:'أخطاء شائعة أثناء القياس',txt:['Common Errors · During Measurement','العين · الفقاعات · اللزوك بالجدار'],
+ el:['ثلاث حالات خطأ على رسمة وحدة (الحالي بالأصل)','ثلاث أسطوانات: خطأ بكل وحدة','قبل وبعد بشريط يتسحب','عين بمستوى غلط وبمستوى صح','فقاعات على الساق تشيل الدقة','هيدروميتر لازك بجدار الأسطوانة','علامة ✗ حمراء/ورقية تنقلب وتصير ✓ ليمونية','خط عين مائل يتصلح','إطار تحذير يومض بلطف','قائمة الأخطاء بشكل بطاقات تنقلب'],
+ mo:['الخطأ يظهر ثم ينصلح بحركة','بطاقة الخطأ تنسحب وتكشف الصح','العين تنزل لمستواها الصحيح','الفقاعات تنفقع وتنظف الساق','الهيدروميتر ينزاح بعيد عن الجدار','كل خطأ يطلع بنقرة','الخطأ يصير ظل خفيف والصح يضيء','مقارنة قبل/بعد بخط يتسحب','الشاشة تهتز لحظة الخطأ','ملخص الأخطاء الثلاثة بنهاية']},
+{n:8,t:'التطبيق العملي',txt:['الجدول 53B','Practice · Table 53B'],
+ el:['ثلاث هيدروميترات بثلاث عينات (الحالي بالأصل)','ثلاث أسطوانات بسوائل مختلفة','أمثلة محسوبة بخطوات','جدول صغير فيه ثلاث صفوف','بطاقة لكل عينة','هيدروميتر واحد ينتقل بين العينات','خيط يتحرك من الصف للقراءة','أسطوانات متدرجة الأحجام','لوحة تمرين يحلّها الجمهور','شاشة تقارن العينات الثلاث'],
+ mo:['العينات الثلاث تطلع وحدة ورا الثانية','الهيدروميترات تستقر بأعماق مختلفة','لون كل سائل يغمق','كل عينة تنقر وتفتح حسابها','الأرقام تتغير للمصححة','انتقال الكاميرا بين الأسطوانات','أسهم صغيرة تبين فرق العمق','عدّاد يجمع النتايج','ترتيب العينات من الأخف للأثقل','الجمهور يختار العينة بنقرة']},
+{n:9,t:'الخلاصة',txt:['Summary'],
+ el:['الأرقام المهمة تتجمع بالنص (الحالي بالأصل)','الأسطوانة الأولى ترجع كاملة','كل الشرائح مصغّرة بشبكة','الهيدروميتر يطفو ويغيب بالضوء','خط زمني كامل لتسع شرائح','ثلاث كلمات كبيرة بالأكسنت','الأسطوانة تتصغر وتروح لزاوية الشاشة','جدول 53B يتصغر بالزاوية','الشرائح تنطوي وحدة وحدة مثل أوراق','شاشة أخيرة هادئة وبس العنوان'],
+ mo:['الأرقام تتجمع بالنص','الضوء يطفى تدريجياً','الشرائح السابقة تتصغر وتتراص','الكاميرا تبعد للأسطوانة كاملة','الهيدروميتر يغيب بالسائل','عنوان الخلاصة يتجمع من حروف','خلفية تنقلب للأسود ببطء','الأرقام تثبت بالليموني','آخر موجة على السطح','نهاية صامتة مع تنفس خفيف']}
+];
+var KEY='plan-choices-v1', state={};
+try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ state={}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+var root=document.getElementById('slides');
+DATA.forEach(function(s){
+  var sec=document.createElement('section'); sec.className='sl';
+  var h='<div class="head"><span class="no">'+('0'+s.n).slice(-2)+' / 09</span><h2>'+s.t+'</h2></div>';
+  h+='<div class="txt">'+s.txt.map(function(x){ return '<span class="'+(/^[\x00-\x7F]/.test(x)?'en':'')+'">'+x+'</span>'; }).join('')+'</div>';
+  function col(kind,title,arr){ return '<div class="col"><h3>'+title+'</h3>'+arr.map(function(x,i){ var id=s.n+kind+(i+1); return '<label class="it"><input type="checkbox" id="c-'+id+'" data-id="'+id+'"'+(state[id]?' checked':'')+'><span class="n">'+(i+1)+'</span><span class="t">'+x+'</span></label>'; }).join('')+'</div>'; }
+  h+='<div class="cols">'+col('e','10 اقتراحات للعناصر',s.el)+col('m','10 اقتراحات للحركات',s.mo)+'</div>';
+  sec.innerHTML=h; root.appendChild(sec);
+});
+function total(){ return Object.keys(state).filter(function(k){ return state[k]; }).length; }
+function refresh(){ document.getElementById('cnt').textContent=total(); }
+root.addEventListener('change',function(e){ var id=e.target.getAttribute('data-id'); if(!id) return; state[id]=e.target.checked; if(!e.target.checked) delete state[id]; save(); refresh(); });
+function summary(){
+  var lines=['اختياراتي:'];
+  DATA.forEach(function(s){
+    var el=[],mo=[]; for(var i=1;i<=10;i++){ if(state[s.n+'e'+i]) el.push(i); if(state[s.n+'m'+i]) mo.push(i); }
+    lines.push('شريحة '+s.n+' — عناصر: '+(el.join(',')||'-')+' | حركات: '+(mo.join(',')||'-'));
+  });
+  return lines.join('\n');
+}
+var out=document.getElementById('out');
+document.getElementById('copy').addEventListener('click',function(){
+  var t=summary(); out.textContent=t; out.classList.add('on');
+  try{ navigator.clipboard.writeText(t).then(function(){ document.getElementById('copy').textContent='اننسخت'; setTimeout(function(){ document.getElementById('copy').textContent='انسخ اختياراتي'; },1800); },function(){ sel(); }); }catch(e){ sel(); }
+  function sel(){ var r=document.createRange(); r.selectNodeContents(out); var g=window.getSelection(); g.removeAllRanges(); g.addRange(r); }
+});
+document.getElementById('clear').addEventListener('click',function(){ state={}; save(); [].slice.call(document.querySelectorAll('input[type=checkbox]')).forEach(function(c){ c.checked=false; }); out.classList.remove('on'); refresh(); });
+refresh();
+</script>
