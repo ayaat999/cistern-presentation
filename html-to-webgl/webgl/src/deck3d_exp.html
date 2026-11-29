@@ -414,7 +414,7 @@ var selr=null, selh=null;
 /* ───────── الهيدروميتر: جدول السقوط (عمق بالنسبة للسطح) ───────── */
 var DT=[]; (function(){ var G=26,K=40,Cc=10,Ls=2.55,d=-8,v=0,dt=1/240; for(var i=0;i<240*10;i++){ var a=d<=0?-G:0; if(d>0) a=0; var vy=v; /* d مقاس لتحت */ var acc=(d<=0)?G:(-K*(d-Ls)-Cc*v); v+=acc*dt; d+=v*dt; DT.push(d); } })();
 function dAt(t){ if(t<0) return -8; var f=t*240,i=Math.floor(f); if(i>=DT.length-1) return DT[DT.length-1]; return DT[i]+(DT[i+1]-DT[i])*(f-i); }
-function hydB(surf,t,Ls){ var k=(Ls||SCY(731))/2.55; return surf-dAt(t)*k; }
+function hydB(surf,t,Ls){ var k=(Ls||SCY(731))/DT[DT.length-1]; /* يستقر بالضبط على القراءة */ return surf-dAt(t)*k; }
 
 /* ───────── رسم كل شريحة ───────── */
 var HH0=5.2, TG=new T3.Vector3(), tmpO=new T3.Object3D();
