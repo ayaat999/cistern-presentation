@@ -178,7 +178,15 @@ var rig=new T3.Group(); scene.add(rig);
   /* 2. دولاب خشب بباب زجاج، جوّاه هيدروميترات واقفة */
   (function(){ var g=new T3.Group(); g.position.set(-3.25,0,-4.68); scene.add(g);
     box(1.2,.06,.5,woodM,0,1.93,0,g); box(1.2,.08,.5,woodM,0,.04,0,g); box(.05,1.9,.5,woodM,-.575,.97,0,g); box(.05,1.9,.5,woodM,.575,.97,0,g); box(1.1,1.9,.02,M(0xEDEFF1),0,.97,-.24,g);
-    [.55,1.05,1.5].forEach(function(y){ box(1.1,.03,.44,woodM,0,y,0,g); for(var i=0;i<7;i++){ var hx=-.42+i*.14; add(new T3.CylinderGeometry(.008,.008,.28,8),M(0xffffff,{transparent:true,opacity:.7}),hx,y+.2,0,g); add(new T3.CylinderGeometry(.022,.022,.12,12),M(0xdfe6ec,{transparent:true,opacity:.75}),hx,y+.08,0,g); } });
+    /* أدوات مختبر بالرفوف: بيكرات، دوارق مخروطية، أسطوانات مدرّجة، قمع، دوارق حجمية */
+    var gl=new T3.MeshPhysicalMaterial({color:0xe9eef2,transparent:true,opacity:.5,roughness:.05,clearcoat:1,envMapIntensity:2,side:T3.DoubleSide,depthWrite:false});
+    function lathe(pts,x,y,z){ return add(new T3.LatheGeometry(pts.map(function(q){ return new T3.Vector2(q[0],q[1]); }),28),gl,x,y,z,g); }
+    var beaker=[[0,0],[.05,0],[.05,.12],[.056,.13]], flask=[[0,0],[.06,0],[.065,.01],[.02,.11],[.016,.12],[.016,.15],[.02,.155]], cyl=[[0,0],[.022,0],[.022,.26],[.026,.27]], funnel=[[.006,0],[.006,.06],[.055,.13],[.058,.135]], vol=[[0,0],[.03,0],[.052,.04],[.03,.09],[.009,.1],[.009,.22]];
+    [.55,1.05,1.5].forEach(function(y,r){ box(1.1,.03,.44,woodM,0,y,0,g); var yy=y+.016;
+      if(r===0){ [-.4,-.25,-.1].forEach(function(x){ lathe(beaker,x,yy,0); }); [.08,.25,.42].forEach(function(x){ lathe(flask,x,yy,.02); }); }
+      if(r===1){ [-.42,-.32,-.22,-.12].forEach(function(x){ lathe(cyl,x,yy,0); add(new T3.CylinderGeometry(.035,.04,.01,6),gl,x,yy+.005,0,g); }); [.08,.28].forEach(function(x){ lathe(funnel,x,yy,0); }); lathe(beaker,.44,yy,0); }
+      if(r===2){ [-.38,-.18].forEach(function(x){ lathe(vol,x,yy,0); }); [.04,.18].forEach(function(x){ lathe(beaker,x,yy,0); }); [.36].forEach(function(x){ lathe(flask,x,yy,0); }); }
+    });
     add(new T3.PlaneGeometry(1.1,1.85),new T3.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:0,clearcoat:1,envMapIntensity:2}),0,.97,.255,g);
     box(.02,.18,.03,M(0xC9D0D8,{metalness:.9,roughness:.25}),.5,1.0,.27,g); })();
   /* 3. حمّام مائي على طرف طاولة الأخطاء، شاشته تأشر 15.0 */
