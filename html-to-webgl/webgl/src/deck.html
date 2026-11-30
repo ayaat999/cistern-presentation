@@ -261,8 +261,8 @@ var FST=['#version 300 es','precision highp float;',
 ' else if(uMode==3){ float e=eio(p)*1.14-.05; float w=.02*(1.-p)*sin(uv.x*11.+p*9.)+.008*(1.-p)*sin(uv.x*27.-p*13.); float d=e+w-uv.y; float m=smoothstep(-.002,.002,d);',
 '   c=mix(A(uv),B(uv),m); c=mix(c,LIQ,.6*exp(-max(d,0.)*20.)*m); c+=LIQ*.3*exp(-max(-d,0.)*28.)*(1.-m); float l=1.-smoothstep(1.,2.6,abs(d)*uRes.y); c=mix(c,LIME,l*(1.-smoothstep(.85,1.,p))); }',
 // fold
-' else if(uMode==4){ float xx=uv.x*4.; float i=floor(xx); float u=fract(xx); float t=eio((p*1.55-i*.18)/.6); float ang=(1.-t)*1.45; float cph=cos(ang);',
-'   if(u>cph||t<=0.){ c=A(uv); } else { float uu=u/cph; float h=1.-.09*(1.-t)*uu; float yy=(uv.y-.5)/h+.5; if(yy<0.||yy>1.){ c=A(uv); } else { c=B(vec2((i+uu)/4.,yy)); c*=mix(.35,1.,t)*(1.-.25*(1.-t)*uu); } } }',
+' else if(uMode==4){ float xx=uv.x*4.; float i=floor(xx); float u=1.-fract(xx); float t=eio((p*1.55-(3.-i)*.18)/.6); float ang=(1.-t)*1.45; float cph=cos(ang);',
+'   if(u>cph||t<=0.){ c=A(uv); } else { float uu=u/cph; float h=1.-.09*(1.-t)*uu; float yy=(uv.y-.5)/h+.5; if(yy<0.||yy>1.){ c=A(uv); } else { c=B(vec2((i+1.-uu)/4.,yy)); c*=mix(.35,1.,t)*(1.-.25*(1.-t)*uu); } } }',
 // iris
 ' else if(uMode==5){ vec2 q=(uv-cc)*vec2(ASP,1.); float r=length(q); float R=eio(p)*1.25; float m=1.-smoothstep(R-.004,R+.004,r);',
 '   c=mix(A(cc+(uv-cc)*(1.+.10*eio(p))),B(uv),m); float l=1.-smoothstep(1.,2.6,abs(r-R)*uRes.y); c=mix(c,LIME,l*(1.-smoothstep(.85,1.,p))); }',
