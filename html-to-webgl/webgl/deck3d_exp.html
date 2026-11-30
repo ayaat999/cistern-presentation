@@ -366,6 +366,9 @@ function goSlide(n,at,done,fromIntro){ var from=camNow(at), old={cur:S.cur,prev:
 
 
 function apply(ev){
+  /* رجوع: من أول الشريحة 1 للقطة الغرفة، ومن الغرفة للغلاف */
+  if(ev.t==='p'&&S.intro&&!S.cover){ S.cover=true; return; }
+  if(ev.t==='p'&&!S.intro&&S.cur===0&&S.step===0){ S.intro=true; S.old=null; camRec={from:camNow(ev.at),to:OVERVIEW,t:ev.at,d:4}; return; }
   if(S.cover&&ev.t==='n'){ S.cover=false; S.coverOut=ev.at; return; }
   if(S.cover&&ev.t==='go'){ S.cover=false; S.coverOut=-99; }
   if(S.intro&&(ev.t==='n'||ev.t==='go')){ S.intro=false; goSlide(ev.t==='go'?ev.n:0,ev.at,false,true); return; }
