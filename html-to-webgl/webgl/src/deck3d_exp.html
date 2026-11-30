@@ -55,6 +55,14 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
 .tt-marker .big,.tt-marker .bn,.tt-marker .nums9 div,.tt-marker .list.num li{width:fit-content;padding:0 .08em;background:linear-gradient(transparent 52%,rgba(227,180,40,.55) 52%,rgba(227,180,40,.55) 88%,transparent 88%)}
 .tt-marker .title .ln{width:fit-content;background:linear-gradient(transparent 58%,rgba(227,180,40,.55) 58%,rgba(227,180,40,.55) 90%,transparent 90%)}
 .tt-band .tb2{background:#1E2A5A;padding:26px 40px 30px;margin:-26px -40px}.tt-band .title{color:#fff}.tt-band .en2{color:#C9D3E6}
+.cover{position:absolute;inset:0;background:#DDE2E7;pointer-events:none}
+.cover .cv{position:absolute;left:120px;top:300px;display:flex;flex-direction:column;align-items:flex-start;gap:0;direction:ltr;font-family:'IBM Plex Sans',sans-serif;color:var(--c-ink)}
+.cover .ct{margin:0 0 72px;font-size:120px;line-height:1.05;font-weight:700;letter-spacing:-.025em}
+.cover .ct .ln{display:block;overflow:hidden;width:fit-content;padding:0 0 .12em;margin-bottom:-.12em;background:linear-gradient(transparent 58%,rgba(227,180,40,.55) 58%,rgba(227,180,40,.55) 90%,transparent 90%)}
+.cover .ct .w{display:inline-block}
+.cover .pb{font-size:26px;font-weight:500;color:var(--c-muted);letter-spacing:.14em;text-transform:uppercase}
+.cover .nm{font-size:56px;font-weight:600;margin:6px 0 10px}
+.cover .un{font-size:30px;font-weight:500;color:var(--c-muted)}
 .fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:32px;color:var(--c-muted)}
 .nt .list li,.nt .tl .ln b,.nt .tl .dt{transition:none}
 </style>
@@ -326,7 +334,7 @@ function camLin(c){ var r=camRec,e=eio((c-r.t)/r.d); function L(a,b){ return a+(
 function setPose(to,at,d,arc){ camRec={from:camNow(at),to:to,t:at,d:d||1.6,arc:arc||0}; }
 var OVERVIEW={p:[6.6,3.5,4.4],l:[-1.2,.9,-1.6],f:44,o:0};
 function reset(){
-  S={cur:0,prev:-1,enter:0,step:0,stepAt:NS(),mid:-1,old:null,intro:!Q_.has('go')}; camRec={from:OVERVIEW,to:OVERVIEW,t:-99,d:1}; rigRec={a:0,b:0,t:-99,d:1}; evs=[]; ei=0;
+  S={cur:0,prev:-1,enter:0,step:0,stepAt:NS(),mid:-1,old:null,intro:!Q_.has('go'),cover:!Q_.has('go'),coverOut:-1}; camRec={from:OVERVIEW,to:OVERVIEW,t:-99,d:1}; rigRec={a:0,b:0,t:-99,d:1}; evs=[]; ei=0;
   if(Q_.has('go')) evs.push({at:.1,t:'go',n:+Q_.get('go')});
   if(Q_.has('st')){ var k=+Q_.get('st'); for(var i=1;i<=k;i++) evs.push({at:4.1+i*2.6,t:'n'}); }
 }
@@ -358,6 +366,8 @@ function goSlide(n,at,done,fromIntro){ var from=camNow(at), old={cur:S.cur,prev:
 
 
 function apply(ev){
+  if(S.cover&&ev.t==='n'){ S.cover=false; S.coverOut=ev.at; return; }
+  if(S.cover&&ev.t==='go'){ S.cover=false; S.coverOut=-99; }
   if(S.intro&&(ev.t==='n'||ev.t==='go')){ S.intro=false; goSlide(ev.t==='go'?ev.n:0,ev.at,false,true); return; }
   if(S.intro) return;
   if(ev.t==='go'){ goSlide(ev.n,ev.at,false); return; }
@@ -394,6 +404,9 @@ DEFS.forEach(function(d,i){ var el=document.createElement('div'); el.className='
 var fadeEl=document.createElement('div'); fadeEl.className='fade'; ui.appendChild(fadeEl);
 var diveEl=document.createElement('div'); diveEl.className='dive'; ui.appendChild(diveEl);
 var notesEl=document.createElement('div'); notesEl.className='notes'; ui.appendChild(notesEl);
+/* شريحة الغلاف قبل الغرفة */
+var coverEl=document.createElement('div'); coverEl.className='cover'; coverEl.innerHTML='<div class="cv"><h1 class="ct">'+wordsHtml(['ASTM D1298','Step by Step'])+'</h1><div class="pb">Prepared by</div><div class="nm">Ayaat Abbas Fadhil</div><div class="un">Quality Control Unit</div></div>'; ui.insertBefore(coverEl,fadeEl);
+var CW=[].slice.call(coverEl.querySelectorAll('.w')), CL=[].slice.call(coverEl.querySelectorAll('.pb,.nm,.un'));
 toastEl=document.createElement('div'); toastEl.className='toast'; ui.appendChild(toastEl);
 if(reduce) toast('الحركة متوقفة · اضغط M لتشغيلها');
 function $(id){ return document.getElementById(id); }
@@ -546,6 +559,9 @@ function frame(){
   LY.forEach(function(L,i){ L.style.display=(i===SH.cur&&!S.intro&&!SH.intro)?'block':'none'; }); notesEl.textContent=NOTES[SH.cur];
   EXITQ=pre?clamp((c-camRec.t)/0.8,0,1):0; var keepS=S; S=SH; R[S.cur]((S.intro||SH.intro)?0:c-S.enter,c); oneText(SH,c); S=keepS; if(pre){ eyeLine.visible=false; dash7.visible=false; eye.visible=false; }
   diveEl.style.opacity=diveAmt(c);
+  /* الغلاف: العنوان يطلع حرف حرف، والاسم والوحدة يطلعون وراه؛ بأول نقرة يصعد ويختفي وتنفتح الغرفة */
+  var co=S.cover?0:clamp((c-S.coverOut)/1.6,0,1); coverEl.style.display=co>=1?'none':'block'; coverEl.style.opacity=1-eio(clamp((co-.35)/.65,0,1));
+  if(co<1){ var keepX=EXITQ; EXITQ=co; wordsIn(CW,c,.4); EXITQ=keepX; CL.forEach(function(e,i){ var a=eo((c-1.6-i*.35)/.9)*(1-eio(co*1.6)); e.style.opacity=a; e.style.transform='translateY('+((1-eo((c-1.6-i*.35)/.9))*18).toFixed(1)+'px)'; }); }
   /* الكاميرا */
   var cm=camNow(c), sway=Math.sin(c*.18)*.03;
   camera.position.set(cm.p[0]+sway,cm.p[1],cm.p[2]); camera.fov=cm.f; TG.set(cm.l[0],cm.l[1],cm.l[2]); camera.lookAt(TG); camera.setViewOffset(1920,1080,cm.o,0,1920,1080);
