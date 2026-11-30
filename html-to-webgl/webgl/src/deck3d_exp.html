@@ -56,6 +56,9 @@ canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}
 .tt-marker .title .ln{width:fit-content;background:linear-gradient(transparent 58%,rgba(227,180,40,.55) 58%,rgba(227,180,40,.55) 90%,transparent 90%)}
 .tt-band .tb2{background:#1E2A5A;padding:26px 40px 30px;margin:-26px -40px}.tt-band .title{color:#fff}.tt-band .en2{color:#C9D3E6}
 .cover{position:absolute;inset:0;background:#DDE2E7;pointer-events:none}
+.cover .cart{position:absolute;right:170px;top:90px;width:600px;height:900px}
+.cover{transform-origin:0 50%}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,42,90,0),rgba(30,42,90,.35));opacity:0}
 .cover .cv{position:absolute;left:120px;top:300px;display:flex;flex-direction:column;align-items:flex-start;gap:0;direction:ltr;font-family:'IBM Plex Sans',sans-serif;color:var(--c-ink)}
 .cover .ct{margin:0 0 72px;font-size:120px;line-height:1.05;font-weight:700;letter-spacing:-.025em}
 .cover .ct .ln{display:block;overflow:hidden;width:fit-content;padding:0 0 .12em;margin-bottom:-.12em;background:linear-gradient(transparent 58%,rgba(227,180,40,.55) 58%,rgba(227,180,40,.55) 90%,transparent 90%)}
@@ -167,6 +170,33 @@ var rig=new T3.Group(); scene.add(rig);
   /* طاولة التطبيق (الشريحة 8) والرف فوقها */
   bench(3.4,1.2,-5.6,4.3,Math.PI);
   var s2=new T3.Group(); s2.position.set(-6.85,0,4.55); s2.rotation.y=Math.PI; s2.scale.setScalar(.6); scene.add(s2); bottles(s2,.98/.6,[0xF2DC6B,0xE3B428,0xB87A06]);
+  /* ───── إضافات الغرفة ───── */
+  function label(w,h,draw){ return new T3.MeshBasicMaterial({map:tex(w,h,draw)}); }
+  /* 1. ميزان حرارة الغرفة على الحايط اليسار: يأشر 26.5°م */
+  (function(){ var g=new T3.Group(); g.position.set(-7.93,1.75,-1.6); g.rotation.y=Math.PI/2; scene.add(g);
+    add(new T3.PlaneGeometry(.2,.72),label(80,288,function(x,w,h){ x.fillStyle='#fbfaf6'; x.fillRect(0,0,w,h); x.strokeStyle='#1E2A5A'; x.lineWidth=2; x.strokeRect(2,2,w-4,h-4); x.fillStyle='#1E2A5A'; for(var i=0;i<=10;i++){ var y=40+i*20; x.fillRect(44,y,i%5?8:14,2); if(i%5===0){ x.font='600 12px sans-serif'; x.fillText(String(40-i*4),58,y+4); } } x.fillStyle='#d9dde2'; x.fillRect(36,30,6,220); x.fillStyle='#C9A227'; x.fillRect(36,95,6,155); x.beginPath(); x.arc(39,258,10,0,7); x.fill(); x.font='700 14px sans-serif'; x.fillStyle='#1E2A5A'; x.fillText('26.5°C',14,282); }),0,0,.005,g); })();
+  /* 2. دولاب خشب بباب زجاج، جوّاه هيدروميترات واقفة */
+  (function(){ var g=new T3.Group(); g.position.set(-3.25,0,-4.68); scene.add(g);
+    box(1.2,.06,.5,woodM,0,1.93,0,g); box(1.2,.08,.5,woodM,0,.04,0,g); box(.05,1.9,.5,woodM,-.575,.97,0,g); box(.05,1.9,.5,woodM,.575,.97,0,g); box(1.1,1.9,.02,M(0xEDEFF1),0,.97,-.24,g);
+    [.55,1.05,1.5].forEach(function(y){ box(1.1,.03,.44,woodM,0,y,0,g); for(var i=0;i<7;i++){ var hx=-.42+i*.14; add(new T3.CylinderGeometry(.008,.008,.28,8),M(0xffffff,{transparent:true,opacity:.7}),hx,y+.2,0,g); add(new T3.CylinderGeometry(.022,.022,.12,12),M(0xdfe6ec,{transparent:true,opacity:.75}),hx,y+.08,0,g); } });
+    add(new T3.PlaneGeometry(1.1,1.85),new T3.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:0,clearcoat:1,envMapIntensity:2}),0,.97,.255,g);
+    box(.02,.18,.03,M(0xC9D0D8,{metalness:.9,roughness:.25}),.5,1.0,.27,g); })();
+  /* 3. حمّام مائي على طرف طاولة الأخطاء، شاشته تأشر 15.0 */
+  (function(){ var g=new T3.Group(); g.position.set(7.1,.98,-4.4); scene.add(g);
+    box(.5,.28,.36,M(0xF3F5F7,{roughness:.4}),0,.14,0,g); box(.44,.02,.3,M(0xC9D0D8,{metalness:.9,roughness:.25}),0,.285,0,g);
+    add(new T3.PlaneGeometry(.16,.07),label(160,70,function(x,w,h){ x.fillStyle='#1a1f26'; x.fillRect(0,0,w,h); x.fillStyle='#E3B428'; x.font='700 44px monospace'; x.fillText('15.0',14,50); }),-.1,.17,.181,g);
+    add(new T3.CylinderGeometry(.018,.018,.03,16),darkM,.14,.15,.19,g).rotation.x=Math.PI/2; })();
+  /* 4. كرسي مختبر عالي يم طاولة الوسط */
+  (function(){ var g=new T3.Group(); g.position.set(1.5,0,1.45); scene.add(g); var st=M(0xC9D0D8,{metalness:.9,roughness:.3});
+    add(new T3.CylinderGeometry(.19,.19,.06,32),M(0x3a4048,{roughness:.6}),0,.68,0,g); add(new T3.CylinderGeometry(.025,.025,.6,12),st,0,.36,0,g);
+    for(var i=0;i<4;i++){ var a=i*Math.PI/2+.4, l=add(new T3.CylinderGeometry(.015,.015,.5,8),st,Math.cos(a)*.13,.22,Math.sin(a)*.13,g); l.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5); }
+    var ring=add(new T3.TorusGeometry(.2,.012,8,32),st,0,.28,0,g); ring.rotation.x=Math.PI/2; })();
+  /* 5. روب مختبر أبيض معلّق يم الباب */
+  (function(){ var g=new T3.Group(); g.position.set(2.15,0,4.9); g.rotation.y=Math.PI; scene.add(g); var cl=M(0xffffff,{roughness:.8});
+    box(.06,.04,.12,M(0xC9D0D8,{metalness:.9,roughness:.3}),0,1.8,.05,g);
+    var body=add(new T3.CylinderGeometry(.17,.27,.95,24,1,false,-Math.PI/2,Math.PI),cl,0,1.28,.05,g); body.scale.z=.35;
+    box(.36,.06,.05,cl,0,1.75,.04,g); [-1,1].forEach(function(sd){ var s=add(new T3.CylinderGeometry(.05,.07,.7,12),cl,sd*.22,1.38,.06,g); s.rotation.z=sd*.12; });
+    box(.008,.6,.01,M(0xD7DCE1),0,1.2,.13,g); })();
 })();
 /* مكان كل شريحة بالغرفة: [x,y,z,دوران] ، والمشهد بمقياس 0.2 */
 var RS=.06, STN=[[0,.98,0,0],[0,.98,0,0],[-5.5,.98,-4.2,0],[-7.25,.98,1.5,Math.PI/2],[7.8,1.68,-.2,-Math.PI/2,.2],[1.2,.98,.3,-Math.PI/2],[5.8,.98,-4.3,0],[-5.6,.98,4.3,Math.PI],[0,.98,0,0]];
@@ -408,7 +438,7 @@ var fadeEl=document.createElement('div'); fadeEl.className='fade'; ui.appendChil
 var diveEl=document.createElement('div'); diveEl.className='dive'; ui.appendChild(diveEl);
 var notesEl=document.createElement('div'); notesEl.className='notes'; ui.appendChild(notesEl);
 /* شريحة الغلاف قبل الغرفة */
-var coverEl=document.createElement('div'); coverEl.className='cover'; coverEl.innerHTML='<div class="cv"><h1 class="ct">'+wordsHtml(['ASTM D1298','Step by Step'])+'</h1><div class="pb">Prepared by</div><div class="nm">Ayaat Abbas Fadhil</div><div class="un">Quality Control Unit</div></div>'; ui.insertBefore(coverEl,fadeEl);
+var coverEl=document.createElement('div'); coverEl.className='cover'; coverEl.innerHTML='<svg class="cart" viewBox="0 0 600 900" fill="none" stroke="#1E2A5A" stroke-linecap="round"><rect x="232" y="300" width="136" height="470" fill="#E3B428" fill-opacity=".45" stroke="none"/><path d="M230 120 V770 M370 120 V770" stroke-width="3"/><path d="M222 120 H378" stroke-width="3"/><path d="M200 770 H400 L430 810 H170 Z" stroke-width="3"/><path d="M232 300 Q300 312 368 300" stroke-width="2"/><g stroke-width="2"><path d="M300 150 V470"/><path d="M291 150 V470"/><path d="M291 470 Q291 500 278 520 V700 Q278 728 296 728 Q314 728 314 700 V520 Q301 500 300 470"/></g><g stroke-width="1.5"><path d="M370 180 H390 M370 240 H382 M370 300 H390 M370 360 H382 M370 420 H390 M370 480 H382 M370 540 H390 M370 600 H382 M370 660 H390 M370 720 H382"/><path d="M140 300 H222" stroke-dasharray="8 7"/><path d="M470 120 V770 M462 120 H478 M462 770 H478"/><path d="M230 840 H370 M230 832 V848 M370 832 V848"/></g><circle cx="118" cy="300" r="20" stroke-width="2"/><circle cx="124" cy="300" r="7" fill="#1E2A5A"/><g fill="#1E2A5A" stroke="none" font-family="IBM Plex Mono,monospace" font-size="20"><text x="490" y="450">380 mm</text><text x="258" y="880">Ø 50 mm</text><text x="400" y="306">731.0</text></g><g fill="#5A6688" stroke="none"><circle cx="286" cy="690" r="4"/><circle cx="298" cy="700" r="4"/><circle cx="308" cy="688" r="4"/><circle cx="292" cy="710" r="4"/><circle cx="304" cy="712" r="4"/></g></svg><div class="cv"><h1 class="ct">'+wordsHtml(['ASTM D1298','Step by Step'])+'</h1><div class="pb">Prepared by</div><div class="nm">Ayaat Abbas Fadhil</div><div class="un">Quality Control Unit</div></div><div class="shade"></div>'; ui.insertBefore(coverEl,fadeEl);
 var CW=[].slice.call(coverEl.querySelectorAll('.w')), CL=[].slice.call(coverEl.querySelectorAll('.pb,.nm,.un'));
 toastEl=document.createElement('div'); toastEl.className='toast'; ui.appendChild(toastEl);
 if(reduce) toast('الحركة متوقفة · اضغط M لتشغيلها');
@@ -563,8 +593,8 @@ function frame(){
   EXITQ=pre?clamp((c-camRec.t)/0.8,0,1):0; var keepS=S; S=SH; R[S.cur]((S.intro||SH.intro)?0:c-S.enter,c); oneText(SH,c); S=keepS; if(pre){ eyeLine.visible=false; dash7.visible=false; eye.visible=false; }
   diveEl.style.opacity=diveAmt(c);
   /* الغلاف: العنوان يطلع حرف حرف، والاسم والوحدة يطلعون وراه؛ بأول نقرة يصعد ويختفي وتنفتح الغرفة */
-  var co=S.cover?0:clamp((c-S.coverOut)/1.6,0,1); coverEl.style.display=co>=1?'none':'block'; coverEl.style.opacity=1-eio(clamp((co-.35)/.65,0,1));
-  if(co<1){ var keepX=EXITQ; EXITQ=co; wordsIn(CW,c,.4); EXITQ=keepX; CL.forEach(function(e,i){ var a=eo((c-1.6-i*.35)/.9)*(1-eio(co*1.6)); e.style.opacity=a; e.style.transform='translateY('+((1-eo((c-1.6-i*.35)/.9))*18).toFixed(1)+'px)'; }); }
+  var co=S.cover?0:clamp((c-S.coverOut)/2.2,0,1); coverEl.style.display=co>=1?'none':'block'; var turn=eio(clamp((co-.1)/.9,0,1)); /* الورقة تنطوي من اليمين لليسار: المفصلة على اليسار */ coverEl.style.transform='perspective(2400px) rotateY('+(-176*turn).toFixed(2)+'deg)'; coverEl.querySelector('.shade').style.opacity=Math.sin(Math.PI*turn).toFixed(3);
+  if(co<1){ var keepX=EXITQ; EXITQ=0; wordsIn(CW,c,.4); EXITQ=keepX; CL.forEach(function(e,i){ var a=eo((c-1.6-i*.35)/.9); e.style.opacity=a; e.style.transform='translateY('+((1-eo((c-1.6-i*.35)/.9))*18).toFixed(1)+'px)'; }); }
   /* الكاميرا */
   var cm=camNow(c), sway=Math.sin(c*.18)*.03;
   camera.position.set(cm.p[0]+sway,cm.p[1],cm.p[2]); camera.fov=cm.f; TG.set(cm.l[0],cm.l[1],cm.l[2]); camera.lookAt(TG); camera.setViewOffset(1920,1080,cm.o,0,1920,1080);
