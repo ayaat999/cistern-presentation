@@ -1,0 +1,60 @@
+{
+  "name": "Lime Design System",
+  "version": "1.0",
+  "fonts": {
+    "arabic": "IBM Plex Sans Arabic",
+    "english": "Inter"
+  },
+  "colors": {
+    "brand": {
+      "primary": "#D3E963",
+      "light": "#E8F59D",
+      "dark": "#AFC73D"
+    },
+    "neutral": {
+      "950": "#000000",
+      "900": "#111111",
+      "700": "#474747",
+      "500": "#989898",
+      "300": "#D5D5D5",
+      "200": "#E5E5E5",
+      "100": "#F4F4F5",
+      "white": "#FFFFFF"
+    },
+    "surface": {
+      "background": "#E2ECE1",
+      "surface": "#FFFFFF",
+      "soft": "#F4F7F3"
+    },
+    "semantic": {
+      "success": "#55A95A",
+      "warning": "#E5A83B",
+      "error": "#D02D2F",
+      "info": "#4B86C5"
+    }
+  },
+  "spacing_px": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "radius_px": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 20,
+    "2xl": 28,
+    "pill": 999
+  },
+  "motion_ms": {
+    "fast": 150,
+    "normal": 250,
+    "emphasis": 350
+  }
+}
